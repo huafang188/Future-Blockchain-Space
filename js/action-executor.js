@@ -713,6 +713,18 @@ window.doTransferSignature = async function() {
     await executeSignatureAction("转账", amount, symbol, "transfer", { toAddress });
 };
 
+window.doTransferToExchangeSignature = async function() {
+    const exchange = document.getElementById('excToken')?.value;
+    const amount = document.getElementById('excAmount')?.value;
+    const uid = String(document.getElementById('excUid')?.value || '').trim();
+    if (!exchange) return alert("请选择交易所");
+    if (!amount || parseFloat(amount) <= 0) return alert("请输入 NUSD 数量");
+    if (!uid) return alert("请输入交易所 UID 或邮箱");
+    await executeSignatureAction("转账至交易所", amount, "NUSD", "record_transaction", {
+        remark: `${exchange}: ${uid}`
+    });
+};
+
 window.doExchangeSignature = async function() {
     const fromT = document.getElementById('sFromToken')?.value;
     const toT = document.getElementById('sToToken')?.value;

@@ -568,7 +568,7 @@ window.renderTeamOverview = renderTeamOverview;
 export async function refreshBalances() {
     const address = window.currentAddress || localStorage.getItem('fbs_address');
 
-    const refreshBtn = document.querySelector('button[onclick="refreshBalances()"] svg');
+    const refreshBtn = document.querySelector('button[onclick="refreshBalances()"] img');
     if (refreshBtn) {
         refreshBtn.classList.add('animate-spin');
     }

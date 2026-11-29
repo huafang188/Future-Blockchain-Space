@@ -215,18 +215,19 @@ export function mountModalHandlers() {
     window.openTransferModal = function() {
         const transferTokens = { ...tokenConfig, NEOC: { logo: 'assets/neoc.webp', chartUrl: '' } };
         const symbols = Object.keys(transferTokens).filter(s => s !== 'BNB');
+        const defaultSymbol = symbols.includes('NEOC') ? 'NEOC' : symbols[0];
         window.showModal("transfer", `
             <div class="space-y-4 text-left">
 
                 <div class="flex items-center gap-2 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm relative">
-                    <img id="trfLogo" src="${transferTokens[symbols[0]].logo}" class="w-8 h-8 object-contain rounded-full">
+                    <img id="trfLogo" src="${transferTokens[defaultSymbol].logo}" class="w-8 h-8 object-contain rounded-full">
                     <div id="trfTokenWrap" class="relative flex-1">
                         <button type="button" id="trfTokenBtn" onclick="window.toggleTrfDropdown(event)" class="w-full flex items-center justify-between gap-1 bg-transparent font-black text-base text-left outline-none cursor-pointer">
-                            <span id="trfTokenText">${symbols[0]}</span>
-                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-300"></i>
+                            <span id="trfTokenText">${defaultSymbol}</span>
+                            <i class="fa-solid fa-chevron-down text-sm text-orange-400 transition-transform duration-200"></i>
                         </button>
-                        <input type="hidden" id="trfToken" value="${symbols[0]}">
-                        <div id="trfTokenMenu" class="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-100 shadow-lg hidden z-30 max-h-56 overflow-y-auto">
+                        <input type="hidden" id="trfToken" value="${defaultSymbol}">
+                        <div id="trfTokenMenu" class="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-100 shadow-lg hidden z-30">
                             ${symbols.map(symbol => 
                                 `<button type="button" data-token="${symbol}" onclick="window.pickTrfToken('${symbol}')" class="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 transition-colors text-left">
                                     <img src="${transferTokens[symbol].logo}" class="w-6 h-6 object-contain rounded-full">
@@ -258,11 +259,14 @@ export function mountModalHandlers() {
         const menu = document.getElementById('trfTokenMenu');
         if (!menu) return;
         const willOpen = menu.classList.contains('hidden');
+        const chevron = document.querySelector('#trfTokenBtn .fa-chevron-down');
         if (willOpen) {
             menu.classList.remove('hidden');
+            if (chevron) chevron.classList.add('rotate-180');
             document.addEventListener('click', closeTrfDropdown, true);
         } else {
             menu.classList.add('hidden');
+            if (chevron) chevron.classList.remove('rotate-180');
             document.removeEventListener('click', closeTrfDropdown, true);
         }
     };
@@ -272,6 +276,8 @@ export function mountModalHandlers() {
         if (wrap && wrap.contains(e.target)) return;
         const menu = document.getElementById('trfTokenMenu');
         if (menu) menu.classList.add('hidden');
+        const chevron = document.querySelector('#trfTokenBtn .fa-chevron-down');
+        if (chevron) chevron.classList.remove('rotate-180');
         document.removeEventListener('click', closeTrfDropdown, true);
     }
 
@@ -284,18 +290,123 @@ export function mountModalHandlers() {
         if (text) text.textContent = symbol;
         if (logo && window.__trfTokens && window.__trfTokens[symbol]) logo.src = window.__trfTokens[symbol].logo;
         if (menu) menu.classList.add('hidden');
+        const chevron = document.querySelector('#trfTokenBtn .fa-chevron-down');
+        if (chevron) chevron.classList.remove('rotate-180');
         document.removeEventListener('click', closeTrfDropdown, true);
         window.updateTrfBalanceHint();
     };
 
     window.updateTrfBalanceHint = function() {
-        const symbol = document.getElementById('trfToken')?.value || 'NEO';
+        const symbol = document.getElementById('trfToken')?.value || 'NEOC';
         const balances = window.userBalances || {};
         const balance = parseFloat(balances[symbol] || 0).toFixed(6);
         const hintEl = document.getElementById('trfBalanceHint');
         if (hintEl) {
             hintEl.textContent = `可用余额：${balance} ${symbol}`;
         }
+    };
+
+    const EXCHANGES = {
+        'Binance': { logo: 'assets/bajys.png' },
+        'OKX': { logo: 'assets/ouyi.webp' },
+        'Bitget': { logo: 'assets/bitget.png' }
+    };
+
+    window.openTransferToExchangeModal = function() {
+        const defaultEx = 'Binance';
+        window.__excExchanges = EXCHANGES;
+        window.showModal("transfer_to_exchange", `
+            <div class="space-y-4 text-left">
+                <p class="text-[11px] font-bold text-slate-500 flex items-center gap-1.5">
+                    <img src="assets/nusd.webp" class="w-5 h-5 object-contain rounded-full shrink-0">
+                    <span data-i18n="trf_exchange_desc">将 NUSD 转入以下交易所账户</span>
+                </p>
+
+                <div class="flex items-center gap-2 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm relative">
+                    <img id="excLogo" src="${EXCHANGES[defaultEx].logo}" class="w-8 h-8 object-contain rounded-full">
+                    <div id="excWrap" class="relative flex-1">
+                        <button type="button" id="excBtn" onclick="window.toggleExcDropdown(event)" class="w-full flex items-center justify-between gap-1 bg-transparent font-black text-base text-left outline-none cursor-pointer">
+                            <span id="excText">${defaultEx}</span>
+                            <i class="fa-solid fa-chevron-down text-sm text-orange-400 transition-transform duration-200"></i>
+                        </button>
+                        <input type="hidden" id="excToken" value="${defaultEx}">
+                        <div id="excMenu" class="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-100 shadow-lg hidden z-30">
+                            ${Object.keys(EXCHANGES).map(ex =>
+                                `<button type="button" data-ex="${ex}" onclick="window.pickExc('${ex}')" class="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 transition-colors text-left">
+                                    <img src="${EXCHANGES[ex].logo}" class="w-6 h-6 object-contain rounded-full">
+                                    <span class="font-black text-sm text-slate-700">${ex}</span>
+                                </button>`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-1 -mb-2">
+                    <span class="text-[11px] font-bold text-slate-700"><span data-i18n="trf_exchange_balance">可用余额</span>: <span id="excBalanceVal">0.000000</span> NUSD</span>
+                </div>
+                <div class="px-1 -mb-2">
+                    <span class="text-[11px] font-bold text-orange-500" data-i18n="trf_exchange_fee">手续费 0.9 NUSD/笔</span>
+                </div>
+
+                <input type="number" id="excAmount" data-i18n-placeholder="trf_exchange_amount" placeholder="NUSD 数量" class="w-full p-4 bg-slate-50 rounded-2xl font-black border-none outline-none">
+                <input type="text" id="excUid" data-i18n-placeholder="trf_exchange_uid" placeholder="交易所 UID 或邮箱" class="w-full p-4 bg-slate-50 rounded-2xl font-black border-none outline-none">
+
+                <button type="button" onclick="window.doTransferToExchangeSignature()" class="action-btn w-full mt-2"><span data-i18n="trf_exchange_confirm">确认转账</span></button>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1" data-i18n="trf_exchange_coming">即将支持的交易所</p>
+                    <p class="text-[10px] font-bold text-slate-500 leading-relaxed">Coinbase Exchange · Upbit · Bybit · Gate · KuCoin</p>
+                </div>
+            </div>`);
+        setTimeout(() => window.updateExcBalanceHint(), 50);
+    };
+
+    window.toggleExcDropdown = function(event) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById('excMenu');
+        if (!menu) return;
+        const willOpen = menu.classList.contains('hidden');
+        const chevron = document.querySelector('#excBtn .fa-chevron-down');
+        if (willOpen) {
+            menu.classList.remove('hidden');
+            if (chevron) chevron.classList.add('rotate-180');
+            document.addEventListener('click', closeExcDropdown, true);
+        } else {
+            menu.classList.add('hidden');
+            if (chevron) chevron.classList.remove('rotate-180');
+            document.removeEventListener('click', closeExcDropdown, true);
+        }
+    };
+
+    function closeExcDropdown(e) {
+        const wrap = document.getElementById('excWrap');
+        if (wrap && wrap.contains(e.target)) return;
+        const menu = document.getElementById('excMenu');
+        if (menu) menu.classList.add('hidden');
+        const chevron = document.querySelector('#excBtn .fa-chevron-down');
+        if (chevron) chevron.classList.remove('rotate-180');
+        document.removeEventListener('click', closeExcDropdown, true);
+    }
+
+    window.pickExc = function(ex) {
+        const hidden = document.getElementById('excToken');
+        const text = document.getElementById('excText');
+        const menu = document.getElementById('excMenu');
+        const logo = document.getElementById('excLogo');
+        if (hidden) hidden.value = ex;
+        if (text) text.textContent = ex;
+        if (logo && window.__excExchanges && window.__excExchanges[ex]) logo.src = window.__excExchanges[ex].logo;
+        if (menu) menu.classList.add('hidden');
+        const chevron = document.querySelector('#excBtn .fa-chevron-down');
+        if (chevron) chevron.classList.remove('rotate-180');
+        document.removeEventListener('click', closeExcDropdown, true);
+    };
+
+    window.updateExcBalanceHint = function() {
+        const balances = window.userBalances || {};
+        const balance = parseFloat(balances['NUSD'] || 0).toFixed(6);
+        const el = document.getElementById('excBalanceVal');
+        if (el) el.textContent = balance;
     };
 
     window.openReceiveModal = function() {
