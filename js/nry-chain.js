@@ -901,7 +901,7 @@
     }
 
     function syncNryGlobalPrice() {
-        if (!state.klineReady) return;
+
         if (state.pairSymbol !== 'NRY') return;
         if (!window.currentPrices) window.currentPrices = {};
         window.currentPrices['NRY'] = state.price;

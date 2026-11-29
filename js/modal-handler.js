@@ -218,22 +218,30 @@ export function mountModalHandlers() {
         window.showModal("transfer", `
             <div class="space-y-4 text-left">
 
-                <div class="flex items-center gap-2 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+                <div class="flex items-center gap-2 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm relative">
                     <img id="trfLogo" src="${transferTokens[symbols[0]].logo}" class="w-8 h-8 object-contain rounded-full">
-                    <select id="trfToken" class="flex-1 font-black text-base text-left bg-transparent outline-none cursor-pointer"
-                            onchange="if(window.__trfTokens[this.value]){document.getElementById('trfLogo').src = window.__trfTokens[this.value].logo;} window.updateTrfBalanceHint();">
-                        ${symbols.map(symbol => 
-                            `<option value="${symbol}" ${symbol === symbols[0] ? 'selected' : ''}>${symbol}</option>`
-                        ).join('')}
-                    </select>
-                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-300"></i>
+                    <div id="trfTokenWrap" class="relative flex-1">
+                        <button type="button" id="trfTokenBtn" onclick="window.toggleTrfDropdown(event)" class="w-full flex items-center justify-between gap-1 bg-transparent font-black text-base text-left outline-none cursor-pointer">
+                            <span id="trfTokenText">${symbols[0]}</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-300"></i>
+                        </button>
+                        <input type="hidden" id="trfToken" value="${symbols[0]}">
+                        <div id="trfTokenMenu" class="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-100 shadow-lg hidden z-30 max-h-56 overflow-y-auto">
+                            ${symbols.map(symbol => 
+                                `<button type="button" data-token="${symbol}" onclick="window.pickTrfToken('${symbol}')" class="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 transition-colors text-left">
+                                    <img src="${transferTokens[symbol].logo}" class="w-6 h-6 object-contain rounded-full">
+                                    <span class="font-black text-sm text-slate-700">${symbol}</span>
+                                </button>`
+                            ).join('')}
+                        </div>
+                    </div>
                 </div>
                 <div class="px-1 -mb-2">
                     <span id="trfBalanceHint" class="text-[11px] font-bold text-slate-700">可用余额：0.000000</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <input type="text" id="trfTo" placeholder="对方钱包地址 (neo...)" class="flex-1 min-w-0 p-4 bg-slate-50 rounded-2xl font-black border-none outline-none">
-                    <button type="button" onclick="window.openScanner()" class="shrink-0 w-12 h-12 flex items-center justify-center rounded-2xl bg-slate-50 text-slate-500 border border-slate-100 hover:bg-slate-100 transition-colors" data-i18n="scan" title="扫码">
+                    <button type="button" onclick="window.openScanner()" class="shrink-0 w-12 h-12 flex items-center justify-center rounded-2xl bg-slate-50 text-slate-500 border border-slate-100 hover:bg-slate-100 transition-colors" title="扫码">
                         <i class="fa-solid fa-qrcode text-lg"></i>
                     </button>
                 </div>
@@ -243,6 +251,41 @@ export function mountModalHandlers() {
 
         window.__trfTokens = transferTokens;
         setTimeout(() => window.updateTrfBalanceHint(), 50);
+    };
+
+    window.toggleTrfDropdown = function(event) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById('trfTokenMenu');
+        if (!menu) return;
+        const willOpen = menu.classList.contains('hidden');
+        if (willOpen) {
+            menu.classList.remove('hidden');
+            document.addEventListener('click', closeTrfDropdown, true);
+        } else {
+            menu.classList.add('hidden');
+            document.removeEventListener('click', closeTrfDropdown, true);
+        }
+    };
+
+    function closeTrfDropdown(e) {
+        const wrap = document.getElementById('trfTokenWrap');
+        if (wrap && wrap.contains(e.target)) return;
+        const menu = document.getElementById('trfTokenMenu');
+        if (menu) menu.classList.add('hidden');
+        document.removeEventListener('click', closeTrfDropdown, true);
+    }
+
+    window.pickTrfToken = function(symbol) {
+        const hidden = document.getElementById('trfToken');
+        const text = document.getElementById('trfTokenText');
+        const menu = document.getElementById('trfTokenMenu');
+        const logo = document.getElementById('trfLogo');
+        if (hidden) hidden.value = symbol;
+        if (text) text.textContent = symbol;
+        if (logo && window.__trfTokens && window.__trfTokens[symbol]) logo.src = window.__trfTokens[symbol].logo;
+        if (menu) menu.classList.add('hidden');
+        document.removeEventListener('click', closeTrfDropdown, true);
+        window.updateTrfBalanceHint();
     };
 
     window.updateTrfBalanceHint = function() {
@@ -325,10 +368,10 @@ export function mountModalHandlers() {
     function drawCenterLogo(ctx, size) {
         const cx = size / 2;
         const cy = size / 2;
-        const logoRadius = size * 0.13;
+        const logoRadius = size * 0.085;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(cx, cy, logoRadius * 1.15, 0, Math.PI * 2);
+        ctx.arc(cx, cy, logoRadius * 1.28, 0, Math.PI * 2);
         ctx.fill();
 
         const img = new Image();

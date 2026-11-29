@@ -275,8 +275,12 @@ export async function fetchUserData(address, options = {}) {
         if (data.allPrices) {
             const normalizedPrices = {};
             Object.keys(data.allPrices).forEach(key => {
+                if (key === 'NRY') return;
                 normalizedPrices[key.toUpperCase()] = parseFloat(data.allPrices[key]);
             });
+            if (window.currentPrices && window.currentPrices.NRY) {
+                normalizedPrices['NRY'] = window.currentPrices.NRY;
+            }
             window.currentPrices = normalizedPrices; 
 
             if (window.updateNeoPriceDisplay) {

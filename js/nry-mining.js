@@ -6,35 +6,52 @@
     var NRY_SHAREHOLDER_API = 'https://api.neoneo.ink/api/nry-shareholder';
 
     window.copyAddress = function (addr, el) {
-        try {
+        var ok = syncCopyText(addr);
+        if (ok) {
+            showCopyFeedback(el, true);
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(addr).then(function () {
-                showCopyFeedback(el);
+                showCopyFeedback(el, true);
             }).catch(function () {
-                fallbackCopy(addr);
-                showCopyFeedback(el);
+                showCopyFeedback(el, false);
             });
-        } catch (e) {
-            fallbackCopy(addr);
-            showCopyFeedback(el);
+        } else {
+            showCopyFeedback(el, false);
         }
     };
-    function fallbackCopy(text) {
+    function syncCopyText(text) {
         var ta = document.createElement('textarea');
         ta.value = text;
+        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
+        ta.focus();
         ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
+        try {
+            ta.setSelectionRange(0, text.length);
+        } catch (e) {}
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
         document.body.removeChild(ta);
+        return ok;
     }
-    function showCopyFeedback(el) {
+    function showCopyFeedback(el, ok) {
         if (!el) return;
         var icon = el.querySelector('.fa-copy');
-        if (!icon) return;
-        var origClass = icon.className;
-        icon.className = 'fa-solid fa-check text-green-500 text-[9px]';
-        setTimeout(function () { icon.className = origClass; }, 1500);
+        if (icon) {
+            var origClass = icon.className;
+            icon.className = ok ? 'fa-solid fa-check text-green-500 text-[9px]' : 'fa-solid fa-xmark text-red-500 text-[9px]';
+            setTimeout(function () { icon.className = origClass; }, 1500);
+            return;
+        }
+        var orig = el.textContent;
+        el.textContent = ok ? '✅ 已复制' : '复制失败';
+        setTimeout(function () { el.textContent = orig; }, 1500);
     }
 
     window.fetchNryMiningInfo = async function (address) {
