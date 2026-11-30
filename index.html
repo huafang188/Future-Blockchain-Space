@@ -343,7 +343,7 @@
                 <i class="fas fa-server text-lg text-violet-500"></i>
                 <span class="text-[10px] font-black text-slate-700" data-i18n="nav_device">设备</span>
             </button>
-            <button type="button" onclick="openChainMenu()" class="relative flex flex-col items-center justify-center gap-1.5 aspect-square rounded-full transition-transform active:scale-95">
+            <button type="button" onclick="location.href='explorer.html'" class="relative flex flex-col items-center justify-center gap-1.5 aspect-square rounded-full transition-transform active:scale-95">
                 <span class="absolute -top-0.5 right-1 text-[8px] font-black text-white bg-emerald-500 px-1.5 py-0.5 rounded-full leading-none shadow-sm" data-i18n="nav_chain_beta">公测</span>
                 <i class="fas fa-link text-lg text-rose-500"></i>
                 <span class="text-[10px] font-black text-slate-700" data-i18n="nav_chain">公链</span>
@@ -1844,6 +1844,95 @@
     </div>
 </section>
 
+<section class="miner-card mt-6" id="ai-server-section">
+    <div class="miner-grid-bg"></div>
+    <img src="assets/AIfuwuqi.webp" alt="AI" class="ai-server-bg" onerror="this.style.display='none'" loading="lazy" decoding="async">
+    <div class="ai-server-bg-tint"></div>
+    <div class="relative z-10">
+        <div class="flex items-center justify-between mb-4">
+            <span class="inline-block text-sm font-black text-orange-600 uppercase tracking-widest bg-white/70 backdrop-blur-sm px-2.5 py-1 rounded-full" data-i18n="ai_server_title">我的AI算力服务器</span>
+            <button type="button" onclick="refreshAiServer()" class="p-1.5 rounded-full text-orange-400 hover:bg-orange-50 transition-all" title="刷新数据">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="mb-3">
+            <span class="inline-block text-[9px] font-black text-slate-500 uppercase tracking-wider bg-white/60 backdrop-blur-sm px-2 py-0.5 rounded-full" data-i18n="ai_server_config_title">我的配置</span>
+        </div>
+        <div class="miner-stats-grid">
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_gpu">GPU</span>
+                <span id="ai_server_gpu" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_cpu">CPU</span>
+                <span id="ai_server_cpu" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_board">母板/机箱</span>
+                <span id="ai_server_board" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_ram">内存</span>
+                <span id="ai_server_ram" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_network">网络</span>
+                <span id="ai_server_network" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_storage">存储</span>
+                <span id="ai_server_storage" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_power">电源/散热</span>
+                <span id="ai_server_power" class="stat-value">--</span>
+            </div>
+        </div>
+
+        <div class="mb-3 mt-4">
+            <span class="inline-block text-[9px] font-black text-slate-500 uppercase tracking-wider bg-white/60 backdrop-blur-sm px-2 py-0.5 rounded-full" data-i18n="ai_server_asset_title">算力与收益</span>
+        </div>
+        <div class="miner-stats-grid">
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_electricity_fee">我的电费</span>
+                <span id="ai_server_electricity_fee" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_expiry">到期时间</span>
+                <span id="ai_server_expiry" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_hashrate">我的算力</span>
+                <span id="ai_server_hashrate" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_est_daily">预估日收益</span>
+                <span id="ai_server_est_daily" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_total_income">累计收益</span>
+                <span id="ai_server_total_income" class="stat-value">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label" data-i18n="ai_server_pending_income">待领取收益</span>
+                <span id="ai_server_pending_income" class="stat-value">--</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-3">
+            <button type="button" onclick="payAiServerElectricity()" class="action-btn">
+                <span data-i18n="ai_server_btn_pay_fee">缴纳电费</span>
+            </button>
+            <button type="button" onclick="withdrawAiServerIncome()" class="action-btn lp-btn-secondary">
+                <span data-i18n="ai_server_btn_withdraw">提取收益</span>
+            </button>
+        </div>
+    </div>
+</section>
+
 <section class="miner-card mt-6" id="lp-stake-section">
     <div class="miner-grid-bg"></div>
     <img src="assets/Gemini_Generated_Image_oxt4oboxt4oboxt4.webp" alt="LP" class="absolute top-2 right-2 w-40 h-40 rounded-2xl object-cover opacity-70 z-[2]" onerror="this.style.display='none'" loading="lazy" decoding="async">
@@ -2561,27 +2650,6 @@
     </div>
     </main>
 
-    <div id="chainMenuModal" class="nc-chain-modal hidden">
-        <div class="nc-chain-modal-bg" onclick="closeChainMenu()"></div>
-        <div class="nc-chain-modal-box">
-            <div class="nc-chain-modal-head">
-                <h3 data-i18n="cm_title">NEOC 公链</h3>
-                <button type="button" class="nc-chain-modal-close" onclick="closeChainMenu()" aria-label="close">&times;</button>
-            </div>
-            <div class="nc-chain-modal-grid">
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-file-lines"></i><span data-i18n="chain_tag_whitepaper">白皮书</span></button>
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-magnifying-glass"></i><span data-i18n="chain_tag_explorer">区块链浏览器</span></button>
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-link"></i><span data-i18n="cm_neoc">NEOC</span></button>
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-coins"></i><span data-i18n="chain_tag_token">Token</span></button>
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-plug"></i><span data-i18n="chain_tag_api">API</span></button>
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-code"></i><span data-i18n="chain_tag_developer">开发者</span></button>
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-wallet"></i><span data-i18n="cm_wallet">钱包</span></button>
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-arrows-left-right"></i><span data-i18n="chain_tag_bridge">跨链桥</span></button>
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-chart-line"></i><span data-i18n="cm_exchange">交易所</span></button>
-                <button type="button" onclick="chainFeatureSoon()"><i class="fas fa-file-code"></i><span data-i18n="cm_source">源代码</span></button>
-            </div>
-        </div>
-    </div>
 
     <div class="nav-wrapper">
         <nav class="bottom-nav-pill">
@@ -2622,9 +2690,10 @@
 <script src="js/chat-agent.js?v=20260928k"></script>
 <script src="js/lp-stake.js?v=20260928k"></script>
 <script src="js/bank.js?v=20260928k"></script>
-<script src="js/nry-mining.js?v=20261127b"></script>
+<script src="js/nry-mining.js?v=20261130b"></script>
+<script src="js/ai-server.js?v=20261201a"></script>
 <script src="js/studio.js?v=20260928n"></script>
-    <script src="js/device-configurator.js?v=20261223"></script>
+    <script src="js/device-configurator.js?v=20261130a"></script>
 <script src="js/market.js?v=20260928k"></script>
 <script src="js/nry-chain.js?v=20261130a"></script>
 

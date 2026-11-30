@@ -267,6 +267,12 @@
         }
     };
 
+    function isShareholder(u) {
+        if (!u) return false;
+        return ['myNry', 'myUsdt', 'dailyDividend', 'lastMonthDividend', 'releasedDividend', 'pendingDividend']
+            .some(function (k) { return String(u[k] || '').trim() !== ''; });
+    }
+
     window.renderNryShareholder = function (data) {
         window.nryShareholderData = data || null;
         var set = function (id, v) {
@@ -274,11 +280,11 @@
             if (el) el.innerHTML = v;
         };
         var section = document.getElementById('nry_shareholder_section');
+        var u = (data && data.user) || {};
         if (section) {
-            if (data && data.user) section.classList.remove('hidden');
+            if (isShareholder(u)) section.classList.remove('hidden');
             else section.classList.add('hidden');
         }
-        var u = (data && data.user) || {};
         set('nry_my_nry', fmtNryLogo(u.myNry));
         set('nry_my_usdt', fmtUsdtLogo(u.myUsdt));
         set('nry_daily_dividend', fmtNryLogo(u.dailyDividend));

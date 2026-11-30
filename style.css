@@ -213,6 +213,46 @@ body.keyboard-open.agent-active .fbs-agent-wrap {
     padding-top: 40px;
 }
 
+/* AI 算力服务器卡片顶部背景图：完整展示，铺满容器宽度，顶部圆角 */
+.ai-server-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    opacity: 0.75;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: 28px 28px 0 0;
+}
+
+/* AI 算力服务器背景图上方渐隐层：底部淡紫色渐变自然过渡到卡片浅色背景 */
+.ai-server-bg-tint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 190px;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: 28px 28px 0 0;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 45%, rgba(196, 181, 253, 0.38) 74%, rgba(255, 251, 235, 0.94) 100%);
+}
+
+/* AI 算力服务器内容下移，露出顶部背景图 */
+#ai-server-section > .relative.z-10 {
+    padding-top: 34px;
+}
+
+/* AI 算力服务器数据网格：淡白色半透明底，提升压在背景图上的文字可读性 */
+#ai-server-section .miner-stats-grid {
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 16px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
 /* NRY 算力挖矿数据网格：下移露出顶部图片 */
 .miner-stats-grid.nry-stats-grid {
     margin-top: 20px;

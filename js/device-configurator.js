@@ -99,7 +99,11 @@
 
     function thumbHTML(sku, cls) {
         var cat = CATS.filter(function (c) { return c.id === sku.cat; })[0];
-        return '<div class="cfg-thumb cfg-thumb-' + sku.cat + ' ' + (cls || '') + ' flex flex-col items-center justify-center gap-1">' +
+        var img = sku.img
+            ? '<img src="' + sku.img + '" alt="' + sku.name + '" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">'
+            : '';
+        return '<div class="cfg-thumb cfg-thumb-' + sku.cat + ' ' + (cls || '') + ' relative overflow-hidden flex flex-col items-center justify-center gap-1">' +
+            img +
             '<i class="fas ' + cat.icon + ' text-white/90 text-3xl"></i>' +
             '<span class="text-[8px] font-mono text-white/70 tracking-widest">' + sku.id + '</span></div>';
     }
@@ -181,7 +185,7 @@
     setInterval(function () {
         var app = document.getElementById('cfgApp');
         if (app && !app.closest('.hidden')) updateNryLabels();
-    }, 15000);
+    }, 2000);
 
     function renderAll() {
         renderTabs();
@@ -354,12 +358,35 @@
         document.body.removeChild(ta);
     }
 
-    window.cfgOrderNow = function () {
-        if (summary().count === 0) {
+    window.cfgOrderNow = async function () {
+        var s = summary();
+        if (s.count === 0) {
             if (window.showToast) window.showToast(t('cfg_empty'), 'warning', 2000);
             return;
         }
-        window.cfgExport();
+        if (!localStorage.getItem('fbs_address')) {
+            alert('请先连接钱包');
+            return;
+        }
+        var nryPrice = getNryUsd();
+        if (!(nryPrice > 0)) {
+            alert('NRY 价格获取中，请稍后重试');
+            return;
+        }
+        var nryNeed = s.total / nryPrice;
+        var nryBal = parseFloat((window.userBalances || {})['NRY'] || 0);
+        if (nryNeed > nryBal) {
+            alert('NRY 余额不足\n\n需消耗：' + nryNeed.toFixed(6) + ' NRY\n可用余额：' + nryBal.toFixed(6) + ' NRY\n\n请先充值或调整配置');
+            return;
+        }
+        if (!window.executeSignatureAction) {
+            alert('提交模块未加载，请刷新页面重试');
+            return;
+        }
+        var items = Object.keys(sel).map(function (id) { return id + 'x' + sel[id]; }).join(',');
+        var remark = '算力整机订单 ' + items + '，合计 $' + s.total + ' ≈ ' + nryNeed.toFixed(6) + ' NRY';
+        if (remark.length > 200) remark = remark.slice(0, 200);
+        await window.executeSignatureAction('购买设备', nryNeed.toFixed(6), 'NRY', 'record_transaction', { remark: remark });
     };
 
     var _origRender = window.i18nRender;

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="NEOC Explorer — блокчейн-обозреватель сети NEOC. Блоки, транзакции, адреса и токены.">
+    <meta name="theme-color" content="#05080a">
+    <title>NEOC Explorer — блокчейн-обозреватель</title>
+    <link rel="icon" type="image/webp" href="assets/neoc.webp">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Orbitron:wght@600;700;900&display=swap">
+    <link rel="stylesheet" href="explorer.css?v=20261130a">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="index.html" aria-label="На главную">
+                <img src="assets/neoc.webp" alt="NEOC" class="brand-logo">
+                <span class="brand-name">NEOC <em>Explorer</em></span>
+            </a>
+            <div class="topbar-right">
+                <div class="net-pill">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span class="net-label">Основная сеть</span>
+                </div>
+                <a class="back-link" href="index.html"><i class="fas fa-arrow-left"></i><span class="back-text">Главная</span></a>
+            </div>
+        </div>
+        <nav class="nav" aria-label="Основная навигация">
+            <div class="nav-inner">
+                <a class="nav-item" href="index.html" title="Технический документ NEOC">
+                    <span class="nav-top"><i class="fas fa-file-lines"></i><span class="nav-label">Белая книга</span></span>
+                    <span class="nav-desc">Технический документ</span>
+                </a>
+                <span class="nav-item active" aria-current="page" title="Блоки, транзакции и адреса">
+                    <span class="nav-top"><i class="fas fa-magnifying-glass"></i><span class="nav-label">Обозреватель</span></span>
+                    <span class="nav-desc">Блоки и транзакции</span>
+                </span>
+                <a class="nav-item" href="index.html" title="New Energy Ore Chain">
+                    <span class="nav-top"><i class="fas fa-link"></i><span class="nav-label">NEOC</span></span>
+                    <span class="nav-desc">Экосистема</span>
+                </a>
+                <a class="nav-item" href="index.html" title="Все токены сети">
+                    <span class="nav-top"><i class="fas fa-coins"></i><span class="nav-label">Токен</span></span>
+                    <span class="nav-desc">Токены сети</span>
+                </a>
+                <a class="nav-item" href="index.html" title="Интерфейс разработчика">
+                    <span class="nav-top"><i class="fas fa-plug"></i><span class="nav-label">API</span></span>
+                    <span class="nav-desc">Интерфейс</span>
+                </a>
+                <a class="nav-item" href="index.html" title="Документация и инструменты">
+                    <span class="nav-top"><i class="fas fa-code"></i><span class="nav-label">Разработчикам</span></span>
+                    <span class="nav-desc">Инструменты</span>
+                </a>
+                <a class="nav-item" href="index.html" title="Управление активами">
+                    <span class="nav-top"><i class="fas fa-wallet"></i><span class="nav-label">Кошелёк</span></span>
+                    <span class="nav-desc">Управление активами</span>
+                </a>
+                <a class="nav-item" href="index.html" title="Перевод активов между сетями">
+                    <span class="nav-top"><i class="fas fa-arrows-left-right"></i><span class="nav-label">Мост</span></span>
+                    <span class="nav-desc">Между сетями</span>
+                </a>
+                <a class="nav-item" href="index.html" title="Торговля и обмен">
+                    <span class="nav-top"><i class="fas fa-chart-line"></i><span class="nav-label">Биржа</span></span>
+                    <span class="nav-desc">Торговля</span>
+                </a>
+                <a class="nav-item" href="index.html" title="Репозитории проекта">
+                    <span class="nav-top"><i class="fas fa-file-code"></i><span class="nav-label">Исходный код</span></span>
+                    <span class="nav-desc">Репозитории</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="wrap">
+        <section class="hero">
+            <h1 class="hero-title">Блокчейн-обозреватель NEOC</h1>
+            <p class="hero-sub">Прозрачный реестр блоков, транзакций и адресов сети NEOC в реальном времени</p>
+            <div class="search">
+                <i class="fas fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                <input id="searchInput" class="search-input" type="text" autocomplete="off" spellcheck="false"
+                       placeholder="Поиск по адресу, хешу, номеру блока или токену...">
+                <button id="searchBtn" class="search-btn" type="button">Найти</button>
+            </div>
+            <div id="searchError" class="search-error" hidden></div>
+        </section>
+
+        <section class="stats" id="statsGrid"></section>
+
+        <section class="columns">
+            <div class="panel">
+                <div class="panel-head">
+                    <h2 class="panel-title"><i class="fas fa-cubes"></i> Последние блоки</h2>
+                    <span class="panel-meta" id="blockAgeMeta"></span>
+                </div>
+                <div class="list" id="blockList"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-head">
+                    <h2 class="panel-title"><i class="fas fa-arrows-left-right"></i> Последние транзакции</h2>
+                    <span class="panel-meta" id="txAgeMeta"></span>
+                </div>
+                <div class="list" id="txList"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <span>NEOC Explorer · Основная сеть</span>
+            <span class="footer-sep">·</span>
+            <span>Среднее время блока ~3.0s</span>
+        </div>
+    </footer>
+
+    <div id="detailOverlay" class="overlay" hidden>
+        <div class="overlay-backdrop" onclick="Explorer.closeDetail()"></div>
+        <div class="overlay-card" id="detailCard"></div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="js/explorer.js?v=20261130a"></script>
+</body>
+</html>
