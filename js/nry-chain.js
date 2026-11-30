@@ -67,6 +67,7 @@
         hourlyStamp: '',
         candleCache: {},
         currentHourKey: null,
+        assetRanges: {},
 
         pairSymbol: 'NRY',
         viewOffset: 0,
@@ -897,22 +898,100 @@
         }
         var priceInput = $('ncOrderPrice');
         if (priceInput) priceInput.value = state.price.toFixed(6);
-        syncNryGlobalPrice();
+        syncGlobalPrice();
     }
 
-    function syncNryGlobalPrice() {
-
-        if (state.pairSymbol !== 'NRY') return;
+    function syncGlobalPrice() {
+        var sym = state.pairSymbol;
+        if (!sym) return;
         if (!window.currentPrices) window.currentPrices = {};
-        window.currentPrices['NRY'] = state.price;
-        var priceEl = document.getElementById('price_NRY');
+        window.currentPrices[sym] = state.price;
+        var priceEl = document.getElementById('price_' + sym);
         if (priceEl) priceEl.textContent = '$' + state.price.toFixed(6);
-        var nryBal = parseFloat(window.userBalances && window.userBalances.NRY) || 0;
-        var valEl = document.getElementById('val_NRY');
-        if (valEl) valEl.textContent = '$' + (nryBal * state.price).toFixed(6);
-        var infoEl = document.getElementById('nryPriceInfo');
-        if (infoEl) infoEl.textContent = '1 NRY ≈ $' + state.price.toFixed(4);
+        var bal = parseFloat(window.userBalances && window.userBalances[sym]) || 0;
+        var valEl = document.getElementById('val_' + sym);
+        if (valEl) valEl.textContent = '$' + (bal * state.price).toFixed(6);
+        if (sym === 'NRY') {
+            var infoEl = document.getElementById('nryPriceInfo');
+            if (infoEl) infoEl.textContent = '1 NRY ≈ $' + state.price.toFixed(4);
+        }
         if (window.updateTotalValue) window.updateTotalValue();
+    }
+
+    /* ---------- 钱包资产多币实时价格（与交易页同源：「{symbol}价格」表 K 线区间） ---------- */
+
+    var ASSET_PRICE_SYMBOLS = ['NEO', 'NCL', 'NEOC'];
+
+    function assetKlineUrl(sym) {
+        var base = window.API_BASE || 'https://api.neoneo.ink/api/user';
+        return base.replace('/api/user', '/api/nry-klines') + '?symbol=' + sym + '&t=' + Date.now();
+    }
+
+    window.ncLoadAssetKlines = async function () {
+        for (var i = 0; i < ASSET_PRICE_SYMBOLS.length; i++) {
+            var sym = ASSET_PRICE_SYMBOLS[i];
+            try {
+                var res = await fetch(assetKlineUrl(sym), { cache: 'no-store' });
+                if (!res.ok) continue;
+                var json = await res.json();
+                if (!json || !json.success || !Array.isArray(json.data) || !json.data.length) continue;
+                var last = json.data[json.data.length - 1];
+                var lo = Math.min(last.l, last.c, last.o);
+                var hi = Math.max(last.h, last.c, last.o);
+                if (!(hi > lo)) hi = lo + Math.max(lo * 0.0001, 0.000001);
+                state.assetRanges[sym] = { lo: lo, hi: hi };
+                if (!window.currentPrices) window.currentPrices = {};
+                var cur = parseFloat(window.currentPrices[sym]);
+                if (!(cur >= lo && cur <= hi)) {
+                    window.currentPrices[sym] = lo + Math.random() * (hi - lo);
+                }
+            } catch (e) {
+                console.warn('[AssetKline] ' + sym + ' 读取失败:', e && e.message);
+            }
+        }
+        applyAssetPrices();
+    };
+
+    function applyAssetPrices() {
+        var changed = false;
+        for (var i = 0; i < ASSET_PRICE_SYMBOLS.length; i++) {
+            var sym = ASSET_PRICE_SYMBOLS[i];
+            if (sym === state.pairSymbol) continue;
+            var p = parseFloat(window.currentPrices && window.currentPrices[sym]);
+            if (!(p > 0)) continue;
+            var priceEl = document.getElementById('price_' + sym);
+            if (priceEl) priceEl.textContent = '$' + p.toFixed(6);
+            var bal = parseFloat(window.userBalances && window.userBalances[sym]) || 0;
+            var valEl = document.getElementById('val_' + sym);
+            if (valEl) valEl.textContent = '$' + (bal * p).toFixed(6);
+            changed = true;
+        }
+        if (changed && window.updateTotalValue) window.updateTotalValue();
+    }
+
+    function tickAssetPrices() {
+        var changed = false;
+        for (var i = 0; i < ASSET_PRICE_SYMBOLS.length; i++) {
+            var sym = ASSET_PRICE_SYMBOLS[i];
+            if (sym === state.pairSymbol) continue;
+            var rg = state.assetRanges[sym];
+            if (!rg) continue;
+            if (!window.currentPrices) window.currentPrices = {};
+            var cur = parseFloat(window.currentPrices[sym]);
+            if (!(cur > 0)) cur = rg.lo + Math.random() * (rg.hi - rg.lo);
+            var span = Math.max(rg.hi - rg.lo, cur * 0.00003);
+            var next = cur + (Math.random() - 0.5) * span * 0.5;
+            if (next < rg.lo) next = rg.lo;
+            if (next > rg.hi) next = rg.hi;
+            window.currentPrices[sym] = next;
+            var priceEl = document.getElementById('price_' + sym);
+            if (priceEl) priceEl.textContent = '$' + next.toFixed(6);
+            var bal = parseFloat(window.userBalances && window.userBalances[sym]) || 0;
+            var valEl = document.getElementById('val_' + sym);
+            if (valEl) valEl.textContent = '$' + (bal * next).toFixed(6);
+            changed = true;
+        }
+        if (changed && window.updateTotalValue) window.updateTotalValue();
     }
 
     /* ---------- NEOC 行情表格数据 ---------- */
@@ -1304,6 +1383,7 @@
         renderPair();
         window.ncLoadMarket();
         window.ncLoadKlines();
+        window.ncLoadAssetKlines();
         renderBridge();
         window.ncBridgeCalc();
         window.ncSetSide('buy');
@@ -1316,11 +1396,15 @@
         if (pEl) pEl.value = state.price.toFixed(6);
 
         setInterval(tickCandle, 4000);
+        setInterval(tickAssetPrices, 4000);
         setInterval(function () {
             if (document.visibilityState === 'visible') window.ncLoadMarket();
         }, 60000);
         setInterval(function () {
-            if (document.visibilityState === 'visible') window.ncLoadKlines();
+            if (document.visibilityState === 'visible') {
+                window.ncLoadKlines();
+                window.ncLoadAssetKlines();
+            }
         }, 300000);
         setInterval(function () {
             if (document.visibilityState === 'visible') {
