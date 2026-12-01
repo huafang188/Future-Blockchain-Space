@@ -42,14 +42,6 @@ window.goToLPStake = function() {
     });
 };
 
-window.goToNryMining = function() {
-    var target = document.getElementById('nry-mining-section');
-    if (!target) return;
-    window.switchPage('mine');
-    requestAnimationFrame(function() {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-};
 
 window.handleNav = function(key) {
     if (key === 'whitepaper') {
