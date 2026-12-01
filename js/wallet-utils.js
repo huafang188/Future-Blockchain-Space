@@ -250,7 +250,7 @@ export async function connectWallet() {
 async function connectEVMWallet() {
     const provider = await getEVMProviderWithRetry(8, 1500);
     if (!provider) {
-        alert("请在钱包内置浏览器中打开\n\n支持的钱包：\n• 小狐狸 (MetaMask)\n• 比特儿 (Bitget)\n• TokenPocket\n• Trust Wallet\n• OKX Wallet");
+        alert("请在Bitget钱包内置浏览器中打开（电脑用户请在Chrome商店中安装Bitget钱包插件）");
         return;
     }
 

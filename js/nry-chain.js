@@ -996,11 +996,6 @@
 
     /* ---------- NEOC 行情表格数据 ---------- */
 
-    function marketUrl() {
-        var base = window.API_BASE || 'https://api.neoneo.ink/api/user';
-        return base.replace('/api/user', '/api/nry-market');
-    }
-
     function setMarketNumber(id, val, digits) {
         var el = $(id);
         if (!el) return;
@@ -1028,29 +1023,102 @@
         }
     }
 
-    window.ncLoadMarket = async function () {
-        try {
-            var res = await fetch(marketUrl() + '?symbol=' + state.pairSymbol + '&t=' + Date.now(), { cache: 'no-store' });
-            if (!res.ok) return;
-            var json = await res.json();
-            if (!json || !json.success || !json.data) return;
-            var d = json.data;
-            var has = function (k) { return d[k] != null && String(d[k]).trim() !== ''; };
-            if (has('high24h')) setMarketNumber('ncHigh', d.high24h, 6);
-            if (has('low24h')) setMarketNumber('ncLow', d.low24h, 6);
-            if (has('holders')) setMarketNumber('ncHolders', d.holders, 0);
-            if (has('volume24h')) setMarketNumber('ncVol', d.volume24h, 2);
-            if (has('buys24h')) setMarketNumber('ncBuys', d.buys24h, 0);
-            if (has('sells24h')) setMarketNumber('ncSells', d.sells24h, 0);
-            if (has('trades24h')) setMarketNumber('ncTrades', d.trades24h, 0);
-            if (has('change24h')) applyMarketChange(d.change24h);
-            if (has('liquidity')) setMarketNumber('ncLiquidity', d.liquidity, 2);
-            var uEl = $('ncUpdated');
-            if (uEl) uEl.textContent = has('updated') ? d.updated : clock();
-            state.marketOverride = true;
-        } catch (e) {
-            console.warn('[Market] 行情表格读取失败:', e && e.message);
+    /* ---------- 本地模拟基准值（脱离后台） ---------- */
+
+    var MARKET_BASE = {
+        holders: 12846,
+        liquidity: 30932685.46,
+        vol: 1284930,
+        buys: 3421,
+        sells: 2987,
+        trades: 6408,
+        change: 2.86,
+        high: 0.008204,
+        low: 0.006482
+    };
+    var MARKET_EPOCH_DAY = Math.floor(Date.UTC(2026, 11, 1) / 86400000);
+
+    function hashStr(s) {
+        var h = 2166136261;
+        for (var i = 0; i < s.length; i++) {
+            h ^= s.charCodeAt(i);
+            h = Math.imul(h, 16777619);
         }
+        return h >>> 0;
+    }
+
+    function seededRand(seed) {
+        var a = seed >>> 0;
+        return function () {
+            a |= 0; a = (a + 0x6D2B79F5) | 0;
+            var t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    function moscowNow(ts) {
+        if (ts === undefined) ts = Date.now();
+        return new Date(ts + 3 * 3600 * 1000);
+    }
+
+    function moscowMinute(ts) {
+        var d = moscowNow(ts);
+        function p2(v) { return String(v).padStart(2, '0'); }
+        return p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes());
+    }
+
+    function marketDayKey(ts) {
+        var d = moscowNow(ts);
+        return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+    }
+
+    function marketHourKey(ts) {
+        var d = moscowNow(ts);
+        return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate() + '-' + d.getUTCHours();
+    }
+
+    function simulateMarket() {
+        var now = Date.now();
+        var hr = seededRand(hashStr(marketHourKey(now)));
+        var dy = seededRand(hashStr(marketDayKey(now)));
+
+        var dayNum = Math.floor((now + 3 * 3600 * 1000) / 86400000) - MARKET_EPOCH_DAY;
+        if (dayNum < 0) dayNum = 0;
+
+        var liq = MARKET_BASE.liquidity;
+        for (var i = 0; i < dayNum; i++) {
+            liq *= 1 + 0.01 + seededRand(hashStr('liq-' + i))() * 0.01;
+        }
+        liq *= 1 + (hr() - 0.5) * 0.002;
+
+        var holders = Math.round(MARKET_BASE.holders * (1 + dayNum * 0.0012) + (hr() - 0.5) * 60);
+        var vol = MARKET_BASE.vol * (1 + dayNum * 0.008) * (1 + (hr() - 0.5) * 0.14);
+        var buys = Math.round(MARKET_BASE.buys * (1 + dayNum * 0.006) * (1 + (hr() - 0.5) * 0.12));
+        var sells = Math.round(MARKET_BASE.sells * (1 + dayNum * 0.006) * (1 + (hr() - 0.5) * 0.12));
+        var trades = Math.round(MARKET_BASE.trades * (1 + dayNum * 0.006) * (1 + (hr() - 0.5) * 0.12));
+        var change = MARKET_BASE.change + (hr() - 0.5) * 8 + (dy() - 0.5) * 1.5;
+        var high = MARKET_BASE.high * (1 + (hr() - 0.5) * 0.05);
+        var low = MARKET_BASE.low * (1 - hr() * 0.05);
+
+        setMarketNumber('ncHigh', high, 6);
+        setMarketNumber('ncLow', low, 6);
+        setMarketNumber('ncHolders', holders, 0);
+        setMarketNumber('ncVol', vol, 2);
+        setMarketNumber('ncBuys', buys, 0);
+        setMarketNumber('ncSells', sells, 0);
+        setMarketNumber('ncTrades', trades, 0);
+        applyMarketChange(change);
+        setMarketNumber('ncLiquidity', liq, 2);
+
+        var uEl = $('ncUpdated');
+        if (uEl) uEl.textContent = moscowMinute(now);
+
+        state.marketOverride = true;
+    }
+
+    window.ncLoadMarket = function () {
+        simulateMarket();
     };
 
     function rebuildFromHourly() {
@@ -1384,7 +1452,7 @@
         setInterval(tickAssetPrices, 4000);
         setInterval(function () {
             if (document.visibilityState === 'visible') window.ncLoadMarket();
-        }, 60000);
+        }, 20000);
         setInterval(function () {
             if (document.visibilityState === 'visible') {
                 window.ncLoadKlines();
