@@ -167,6 +167,8 @@ window.i18nData['zh-CN'] = {
     neo_burned: "NEO销毁数量",
 
     assets_list: "资产列表",
+    release_notice_title: "关于近期NEOC公链资产释放的说明",
+    release_notice_body: "部分用户的收益未释放到账，或资产出现异常及跨链周期过长的问题，部分到账数据不准确。这是因为新公链价格抓取出现异常及链路未通，部分场景下出现异步合约同步错位的情况导致。我们正在紧急修复该问题。",
     recharge: "充值",
     withdraw: "提现",
     transfer: "转账",

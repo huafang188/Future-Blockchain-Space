@@ -166,6 +166,8 @@ window.i18nData['zh-HK'] = {
     neo_burned: "NEO銷毀數量",
 
     assets_list: "資產列表",
+    release_notice_title: "關於近期NEOC公鏈資產釋放的說明",
+    release_notice_body: "部分用戶的收益未釋放到賬，或資產出現異常及跨鏈周期過長的問題，部分到賬數據不準確。這是因為新公鏈價格抓取出現異常及鏈路未通，部分場景下出現異步合約同步錯位的情況導致。我們正在緊急修復該問題。",
     recharge: "充值",
     withdraw: "提幣",
     transfer: "轉賬",

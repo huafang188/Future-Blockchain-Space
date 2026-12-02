@@ -167,6 +167,8 @@ window.i18nData['ug'] = {
     neo_burned: "NEO كۆيدۈرۈلگەن سانى",
 
     assets_list: "مۈلۈك تىزىملىكى",
+    release_notice_title: "Notice on NEOC Public Chain Asset Release",
+    release_notice_body: "Some users' earnings have not been released to their accounts, or their assets show anomalies and extended cross-chain cycles, with some credited data being inaccurate. This is caused by anomalies in price retrieval for the new public chain, incomplete chain connectivity, and asynchronous contract synchronization misalignment in some scenarios. We are urgently fixing these issues.",
     recharge: "قاچىلاش",
     withdraw: "پۇل چىقىرىش",
     transfer: "يۆتكەش",

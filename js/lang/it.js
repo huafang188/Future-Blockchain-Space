@@ -167,6 +167,8 @@ window.i18nData['it'] = {
     neo_burned: "NEO Bruciato",
 
     assets_list: "Elenco Asset",
+    release_notice_title: "Notice on NEOC Public Chain Asset Release",
+    release_notice_body: "Some users' earnings have not been released to their accounts, or their assets show anomalies and extended cross-chain cycles, with some credited data being inaccurate. This is caused by anomalies in price retrieval for the new public chain, incomplete chain connectivity, and asynchronous contract synchronization misalignment in some scenarios. We are urgently fixing these issues.",
     recharge: "Deposito",
     withdraw: "Prelievo",
     transfer: "Trasferimento",
