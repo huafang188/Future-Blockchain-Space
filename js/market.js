@@ -12,8 +12,6 @@
 
     var state = {
         neoPrice: 0.325,
-        balanceUSDT: 8642.50,
-        balanceNEO: 326.18,
         side: 'buy',
         asks: [],
         bids: [],
@@ -21,16 +19,33 @@
         powerList: []
     };
 
+    function neoPrice() {
+        var p = parseFloat(window.currentPrices && window.currentPrices['NEO']);
+        return (p > 0) ? p : state.neoPrice;
+    }
+
+    function neoBalance() {
+        var v = parseFloat(window.userBalances && window.userBalances['NEO']);
+        return isNaN(v) ? 0 : v;
+    }
+
+    function nusdBalance() {
+        var b = window.userBalances || {};
+        var v = parseFloat(b['NUSD'] != null ? b['NUSD'] : b['USDT']);
+        return isNaN(v) ? 0 : v;
+    }
+
     function initOrderBook() {
         state.asks = [];
         state.bids = [];
+        var base = neoPrice();
         for (var i = 0; i < 8; i++) {
             state.asks.push({
-                price: state.neoPrice * (1 + 0.002 * (i + 1) + rand(0, 0.001)),
+                price: base * (1 + 0.002 * (i + 1) + rand(0, 0.001)),
                 amount: rand(10, 200)
             });
             state.bids.push({
-                price: state.neoPrice * (1 - 0.002 * (i + 1) - rand(0, 0.001)),
+                price: base * (1 - 0.002 * (i + 1) - rand(0, 0.001)),
                 amount: rand(10, 200)
             });
         }
@@ -40,9 +55,10 @@
 
     function initRecent() {
         state.recent = [];
+        var base = neoPrice();
         for (var i = 0; i < 10; i++) {
             state.recent.push({
-                price: state.neoPrice * (1 + rand(-0.01, 0.01)),
+                price: base * (1 + rand(-0.01, 0.01)),
                 amount: rand(1, 80),
                 time: nowHM()
             });
@@ -74,11 +90,18 @@
     }
 
     function renderPrice() {
-        if ($('marketNeoPrice')) $('marketNeoPrice').textContent = fmt(state.neoPrice, 4) + ' USDT';
+        var p = neoPrice();
+        state.neoPrice = p;
+        var el = $('marketNeoPrice');
+        if (el) el.textContent = fmt(p, 4) + ' NUSD';
+        var priceInput = $('marketOrderPrice');
+        if (priceInput) priceInput.value = fmt(p, 4);
     }
 
-    function renderBalance() {
-        if ($('marketBalance')) $('marketBalance').textContent = fmt(state.balanceUSDT, 2);
+    function renderBalanceForSide() {
+        var balEl = $('marketBalance');
+        if (!balEl) return;
+        balEl.textContent = state.side === 'buy' ? fmt(nusdBalance(), 2) + ' NUSD' : fmt(neoBalance(), 2) + ' NEO';
     }
 
     function renderOrderBook() {
@@ -103,7 +126,7 @@
         var el = $('marketRecentList');
         if (!el) return;
         el.innerHTML = state.recent.slice(0, 10).map(function (r) {
-            var cls = r.price >= state.neoPrice ? 'market-recent-up' : 'market-recent-down';
+            var cls = r.price >= neoPrice() ? 'market-recent-up' : 'market-recent-down';
             return '<div class="market-recent-row ' + cls + '">' +
                 '<span>' + fmt(r.price, 4) + '</span>' +
                 '<span>' + fmt(r.amount, 2) + '</span>' +
@@ -135,9 +158,20 @@
     }
 
     function renderTotal() {
-        var p = parseFloat($('marketOrderPrice').value) || 0;
+        var p = parseFloat($('marketOrderPrice').value) || neoPrice();
         var a = parseFloat($('marketOrderAmount').value) || 0;
-        if ($('marketOrderTotal')) $('marketOrderTotal').textContent = fmt(p * a, 2) + ' USDT';
+        if ($('marketOrderTotal')) $('marketOrderTotal').textContent = fmt(p * a, 2) + ' NUSD';
+    }
+
+    function placeOrderLabel() {
+        var key = state.side === 'buy' ? 'market_place_buy' : 'market_place_sell';
+        var fallback = state.side === 'buy' ? '买入 NEO' : '卖出 NEO';
+        try {
+            var lang = localStorage.getItem('fbs_lang') || 'zh-CN';
+            var d = window.i18nData && window.i18nData[lang];
+            if (d && d[key]) return d[key];
+        } catch (e) {}
+        return fallback;
     }
 
     function switchSide(side) {
@@ -145,63 +179,48 @@
         var buyBtn = document.querySelector('.market-tab-buy');
         var sellBtn = document.querySelector('.market-tab-sell');
         var placeBtn = $('marketPlaceOrder');
-        var labelKey = side === 'buy' ? 'market_place_buy' : 'market_place_sell';
-        var label = '挂单买入';
-        try {
-            var lang = localStorage.getItem('fbs_lang') || 'zh-CN';
-            var d = window.i18nData && window.i18nData[lang];
-            if (d && d[labelKey]) label = d[labelKey];
-        } catch (e) {}
         if (side === 'buy') {
-            buyBtn.classList.add('active');
-            sellBtn.classList.remove('active');
-            placeBtn.classList.add('market-place-buy');
-            placeBtn.classList.remove('market-place-sell');
+            if (buyBtn) buyBtn.classList.add('active');
+            if (sellBtn) sellBtn.classList.remove('active');
+            if (placeBtn) {
+                placeBtn.classList.add('market-place-buy');
+                placeBtn.classList.remove('market-place-sell');
+            }
         } else {
-            sellBtn.classList.add('active');
-            buyBtn.classList.remove('active');
-            placeBtn.classList.add('market-place-sell');
-            placeBtn.classList.remove('market-place-buy');
+            if (sellBtn) sellBtn.classList.add('active');
+            if (buyBtn) buyBtn.classList.remove('active');
+            if (placeBtn) {
+                placeBtn.classList.add('market-place-sell');
+                placeBtn.classList.remove('market-place-buy');
+            }
         }
-        placeBtn.querySelector('span').textContent = label;
+        if (placeBtn) {
+            var span = placeBtn.querySelector('span');
+            if (span) span.textContent = placeOrderLabel();
+        }
         renderBalanceForSide();
     }
 
-    function renderBalanceForSide() {
-        var balEl = $('marketBalance');
-        if (!balEl) return;
-        balEl.textContent = state.side === 'buy' ? fmt(state.balanceUSDT, 2) + ' USDT' : fmt(state.balanceNEO, 2) + ' NEO';
-    }
-
-    function placeOrder() {
-        var p = parseFloat($('marketOrderPrice').value);
+    async function placeOrder() {
+        var p = parseFloat($('marketOrderPrice').value) || neoPrice();
         var a = parseFloat($('marketOrderAmount').value);
-        if (!p || p <= 0 || !a || a <= 0) {
-            if (window.showModal) window.showModal('提示', '<div class="p-6 text-center">请输入有效的价格和数量</div>');
+        if (!(a > 0)) {
+            if (window.showModal) window.showModal('提示', '<div class="p-6 text-center">请输入数量</div>');
             return;
         }
-        var side = state.side;
-        var msg = (side === 'buy' ? '买入' : '卖出') + ' ' + fmt(a, 4) + ' NEO @ ' + fmt(p, 4) + ' USDT';
-        if (window.showModal) window.showModal('挂单已提交', '<div class="p-6 text-center">' + msg + '<br><span class="text-xs text-slate-400">链上撮合中…</span></div>');
-        state.recent.unshift({ price: p, amount: a, time: nowHM() });
-        if (side === 'buy') {
-            state.bids.unshift({ price: p, amount: a });
-            state.bids.sort(function (x, y) { return y.price - x.price; });
-        } else {
-            state.asks.unshift({ price: p, amount: a });
-            state.asks.sort(function (x, y) { return y.price - x.price; });
+        var ok = await window.ncSubmitNeoOrder(state.side, a, p);
+        if (ok) {
+            $('marketOrderAmount').value = '';
+            renderTotal();
+            renderBalanceForSide();
         }
-        renderOrderBook();
-        renderRecent();
-        $('marketOrderPrice').value = '';
-        $('marketOrderAmount').value = '';
-        renderTotal();
     }
 
     function applyQuickPct(pct) {
-        var price = parseFloat($('marketOrderPrice').value) || state.neoPrice;
-        if (!$('marketOrderPrice').value) $('marketOrderPrice').value = fmt(price, 4);
-        var maxAmt = state.side === 'buy' ? state.balanceUSDT / price : state.balanceNEO;
+        var price = neoPrice();
+        var priceInput = $('marketOrderPrice');
+        if (!priceInput.value) priceInput.value = fmt(price, 4);
+        var maxAmt = state.side === 'buy' ? nusdBalance() / price : neoBalance();
         $('marketOrderAmount').value = fmt(maxAmt * pct / 100, 4);
         renderTotal();
     }
@@ -240,19 +259,24 @@
     }
 
     function tick() {
-        state.neoPrice += rand(-0.001, 0.001);
-        if (state.neoPrice < 0.32) state.neoPrice = 0.32 + rand(0, 0.002);
-        if (state.neoPrice > 0.33) state.neoPrice = 0.33 - rand(0, 0.002);
-        renderPrice();
+        var prev = state.neoPrice;
+        var cur = neoPrice();
+        state.neoPrice = cur;
+        if (cur !== prev) {
+            renderPrice();
+            initOrderBook();
+            renderOrderBook();
+        }
         if (Math.random() < 0.6) {
             state.recent.unshift({
-                price: state.neoPrice * (1 + rand(-0.005, 0.005)),
+                price: cur * (1 + rand(-0.005, 0.005)),
                 amount: rand(1, 80),
                 time: nowHM()
             });
             if (state.recent.length > 20) state.recent.length = 20;
             renderRecent();
         }
+        renderBalanceForSide();
     }
 
     function init() {
@@ -260,7 +284,6 @@
         initRecent();
         initPowerList();
         renderPrice();
-        renderBalance();
         renderBalanceForSide();
         renderOrderBook();
         renderRecent();
@@ -277,9 +300,7 @@
         var placeBtn = $('marketPlaceOrder');
         if (placeBtn) placeBtn.addEventListener('click', placeOrder);
 
-        var priceInput = $('marketOrderPrice');
         var amtInput = $('marketOrderAmount');
-        if (priceInput) priceInput.addEventListener('input', renderTotal);
         if (amtInput) amtInput.addEventListener('input', renderTotal);
 
         var quickBtns = document.querySelectorAll('.market-form-quick button');
@@ -310,10 +331,8 @@
             renderBalanceForSide();
             var placeBtn = $('marketPlaceOrder');
             if (placeBtn) {
-                var labelKey = state.side === 'buy' ? 'market_place_buy' : 'market_place_sell';
-                var lang = localStorage.getItem('fbs_lang') || 'zh-CN';
-                var d = window.i18nData && window.i18nData[lang];
-                if (d && d[labelKey]) placeBtn.querySelector('span').textContent = d[labelKey];
+                var span = placeBtn.querySelector('span');
+                if (span) span.textContent = placeOrderLabel();
             }
         });
 

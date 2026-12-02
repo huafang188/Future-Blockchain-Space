@@ -1301,6 +1301,68 @@
         }
     };
 
+    window.ncSubmitNeoOrder = async function (side, amount, price) {
+        if (state.submitting) return false;
+        var isBuy = side === 'buy';
+        var sym = 'NEO';
+        var a = parseFloat(amount) || 0;
+        var p = parseFloat(price) || 0;
+        if (!(a > 0)) {
+            flash(t('nc_enter_amount', '请输入数量'), false);
+            return false;
+        }
+        if (!(p > 0)) {
+            flash(t('nc_enter_amount', '价格加载中，请稍后'), false);
+            return false;
+        }
+        var total = p * a;
+        if (isBuy && total > tradeBalance('NUSD')) {
+            flash(t('nc_trade_fail_balance', '余额不足'), false);
+            return false;
+        }
+        if (!isBuy && a > tradeBalance(sym)) {
+            flash(t('nc_trade_fail_balance', '余额不足'), false);
+            return false;
+        }
+        var provider = getProvider();
+        var addr = walletAddr();
+        if (!provider || !addr) {
+            flash(t('nc_bridge_connect', '请先连接钱包'), false);
+            return false;
+        }
+        try {
+            var chainId = await provider.request({ method: 'eth_chainId' });
+            if (chainId && chainId !== '0x38') {
+                flash(t('nc_bridge_network', '请切换到 BSC 网络'), false);
+                return false;
+            }
+        } catch (e) { }
+
+        state.submitting = true;
+        try {
+            var feeHash = await payBnbFee(provider, addr);
+            var type = (isBuy ? '买入' : '卖出') + sym;
+            var action = isBuy ? 'buy' : 'sell';
+            var res = await window.postTransactionRecord(type, a, sym, action, {
+                bnbPayTxHash: feeHash,
+                remark: String(p)
+            });
+            if (res && res.success) {
+
+                flash(t('nc_trade_success', '下单成功'), true);
+                return true;
+            }
+            return false;
+        } catch (e) {
+            var msg = (e && e.message) || '';
+            if (e && e.code === 4001) msg = t('nc_bridge_rejected', '您已取消签名');
+            flash(msg || t('nc_trade_failed', '下单失败'), false);
+            return false;
+        } finally {
+            state.submitting = false;
+        }
+    };
+
     var board = { bids: [], asks: [], trades: [] };
     var mskFmt = null;
 
