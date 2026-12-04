@@ -351,6 +351,17 @@
                 <span class="text-[10px] font-black text-slate-700" data-i18n="nav_chain">公链</span>
             </button>
         </div>
+        <details id="fbsSecurityNotice" class="fbs-security-notice mt-3">
+            <summary>
+                <span class="fbs-security-notice-icon"><i class="fas fa-shield-halved"></i></span>
+                <span class="fbs-security-notice-text">
+                    <span class="fbs-security-notice-title" data-i18n="security_notice_title">重要公告</span>
+                    <span class="fbs-security-notice-short" data-i18n="security_notice_short">新公链安全告警：请保护好助记词与私钥，点击查看详情</span>
+                </span>
+                <span class="fbs-security-notice-chevron"><i class="fas fa-chevron-down"></i></span>
+            </summary>
+            <div class="fbs-security-notice-body" data-i18n="security_notice_body"></div>
+        </details>
         <div id="homeTabBar" class="flex gap-1 overflow-x-auto mt-3 p-1 no-scrollbar bg-white/70 backdrop-blur-md rounded-full shadow-sm">
             <button type="button" data-tab="plaza" onclick="switchHomeTab('plaza')" data-i18n="tab_plaza" class="home-tab-btn flex-shrink-0 px-4 py-1.5 rounded-full bg-orange-500 text-white text-[11px] font-black whitespace-nowrap transition-colors">NEO广场</button>
             <button type="button" data-tab="foundation" onclick="switchHomeTab('foundation')" data-i18n="tab_foundation" class="home-tab-btn flex-shrink-0 px-4 py-1.5 rounded-full text-slate-600 text-[11px] font-black whitespace-nowrap transition-colors">生态基金会</button>
@@ -2326,13 +2337,7 @@
 
 </div><div id="page-user" class="page-view hidden space-y-6">
             <section class="glass-card rounded-[2.5rem] overflow-hidden">
-                <div class="mx-5 mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
-                    <span class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-amber-400 text-[11px] font-black text-white">!</span>
-                    <div class="min-w-0">
-                        <div class="text-sm font-black text-amber-800" data-i18n="release_notice_title">关于近期NEOC公链资产释放的说明</div>
-                        <p class="mt-1 text-xs leading-relaxed text-amber-700" data-i18n="release_notice_body">部分用户的收益未释放到账，或资产出现异常及跨链周期过长的问题，部分到账数据不准确。这是因为新公链价格抓取出现异常及链路未通，部分场景下出现异步合约同步错位的情况导致。我们正在紧急修复该问题。</p>
-                    </div>
-                </div>
+
                 <div class="p-5 font-black text-xl text-slate-900 uppercase tracking-widest">
                     <span data-i18n="assets_list">资产列表</span>
                 </div>
