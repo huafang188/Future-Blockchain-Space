@@ -291,14 +291,7 @@ async function connectEVMWallet() {
         var hexMsg = '0x' + Array.from(new TextEncoder().encode(msg)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
 
         const signMethods = [
-            { method: 'personal_sign', params: [hexMsg, address] },
-            { method: 'eth_sign', params: [address, hexMsg] },
-            { method: 'eth_signTypedData_v4', params: [address, JSON.stringify({
-                types: { EIP712Domain: [], Message: [{ name: 'message', type: 'string' }] },
-                domain: {},
-                primaryType: 'Message',
-                message: { message: msg }
-            })] }
+            { method: 'personal_sign', params: [hexMsg, address] }
         ];
 
         var signed = false;
@@ -313,7 +306,9 @@ async function connectEVMWallet() {
         }
 
         if (!signed) {
-            console.log('[Wallet] 所有签名方法均失败，跳过签名验证');
+            console.warn('[Wallet] 所有签名方法均失败，取消连接');
+            alert('连接失败：未完成钱包签名授权\n\n请重新连接，并在钱包弹窗中确认签名');
+            return;
         }
 
         localStorage.setItem('fbs_address', address);
