@@ -28,7 +28,53 @@ function snapshotBalances() {
   return JSON.stringify(snap);
 }
 
-async function smartRefreshAfterTransaction(type, action, address) {
+// 🚀 乐观更新：提交成功本地立即改余额并重渲染，后端 GAS 结算后再校准（避免等 1 分钟定时结算）
+// 规则与 GAS-6.js 结算保持一致：
+//   买入X（NRY/NEO/NCL/NEOC）：扣 NUSD = amount×price，加 X = amount×0.93
+//   卖出X：扣 X = amount，加 NUSD = amount×price×0.93
+//   质押/转账：扣对应币种；提取NRY/分红：加 NRY×0.95；领取补助：加 NUSD
+function applyOptimisticBalance(type, amount, symbol, remark) {
+    const b = window.userBalances;
+    if (!b) return false;
+
+    const t = String(type || '');
+    const sym = String(symbol || '').toUpperCase();
+    const amt = parseFloat(amount) || 0;
+    const price = parseFloat(remark) || 0;
+    const round6 = (n) => Math.round(n * 1e6) / 1e6;
+    const cur = (k) => parseFloat(b[k]) || 0;
+
+    const m = t.match(/^(买入|卖出)(nry|neo|ncl|neoc)$/i);
+    if (m) {
+        const isBuy = m[1] === '买入';
+        const tk = m[2].toUpperCase();
+        if (isBuy) {
+            b.NUSD = round6(Math.max(0, cur('NUSD') - amt * price));
+            b[tk] = round6(cur(tk) + amt * 0.93);
+        } else {
+            b[tk] = round6(Math.max(0, cur(tk) - amt));
+            b.NUSD = round6(cur('NUSD') + amt * price * 0.93);
+        }
+    } else if (t === '质押' || t === '质押NRY' || t === '质押NUSD') {
+        b[sym] = round6(Math.max(0, cur(sym) - amt));
+    } else if (t === '转账' || t === '转账至交易所') {
+        b[sym] = round6(Math.max(0, cur(sym) - amt));
+    } else if (t === '提取NRY' || t === '提取NRY分红' || t === '提取收益' || t === '提取奖励') {
+        b.NRY = round6(cur('NRY') + amt * 0.95);
+    } else if (t === '领取补助') {
+        b.NUSD = round6(cur('NUSD') + amt);
+    } else {
+        return false;
+    }
+
+    if (b.NUSD != null) b.USDT = b.NUSD;
+
+    if (window.renderTokenList) window.renderTokenList(b);
+    console.log(`[API][乐观更新] ${t} 本地余额已更新（${sym} ${amt}）`);
+    return true;
+}
+
+async function smartRefreshAfterTransaction(type, action, address, optimisticApplied = false) {
   if (!address) return;
   const needPolling = isSettlementSubmission(type, action);
 
@@ -43,14 +89,26 @@ async function smartRefreshAfterTransaction(type, action, address) {
     }
   };
 
+  // 乐观更新已生效：本地余额已即时变化，延迟到 30 秒后再向后端校准，避免被未结算的旧余额覆盖
+  if (optimisticApplied) {
+    console.log(`[API][校准] ${type} 已乐观更新，30 秒后向后端校准余额`);
+    const schedule = [30000, 60000, 120000];
+    for (let i = 0; i < schedule.length; i++) {
+      const delay = schedule[i];
+      await new Promise(r => setTimeout(r, delay));
+      await doRefresh(`校准${i + 1}/${schedule.length} (T+${delay}ms)`);
+    }
+    return;
+  }
+
   if (!needPolling) {
     await doRefresh("立即");
     setTimeout(() => doRefresh("补刷(500ms)"), 500);
     return;
   }
 
-  console.log(`[API][轮询] 检测到结算类操作 ${type}，启动 4 次轮询刷新`);
-  const schedule = [0, 3000, 8000, 15000];
+  console.log(`[API][轮询] 检测到结算类操作 ${type}，启动 6 次轮询刷新`);
+  const schedule = [0, 1200, 2500, 4000, 6000, 9000];
   let initialSnapshot = null;
 
   for (let i = 0; i < schedule.length; i++) {
@@ -163,9 +221,12 @@ export async function postTransactionRecord(type, amount, symbol, action = "reco
     } catch (e) {
         console.error("[API] 提交签名失败:", e);
         if (e && (e.code === 4001 || e.code === 'ACTION_REJECTED' || String(e.message || '').includes('reject') || String(e.message || '').includes('拒绝'))) {
+            handleApiError("您已取消签名，本次提交未完成");
             return { success: false, msg: '您已取消签名' };
         }
-        return { success: false, msg: '钱包签名失败，请重试: ' + (e.message || e) };
+        const signErr = (e && e.message) || String(e);
+        handleApiError("钱包签名失败：" + signErr);
+        return { success: false, msg: '钱包签名失败，请重试: ' + signErr };
     }
 
     console.log(`[API] 发起 POST 请求 [${action}]:`, payload);
@@ -195,6 +256,8 @@ export async function postTransactionRecord(type, amount, symbol, action = "reco
 
             if (window.closeModal) window.closeModal();
 
+            const optimisticApplied = applyOptimisticBalance(type, amount, symbol, payload.remark);
+
             if (type === "绑定关系") {
                 try {
                     await fetchUserData(address, { silent: true });
@@ -212,7 +275,7 @@ export async function postTransactionRecord(type, amount, symbol, action = "reco
 
             if (type !== "绑定关系") {
                 setTimeout(() => {
-                    smartRefreshAfterTransaction(type, action, address).catch(e =>
+                    smartRefreshAfterTransaction(type, action, address, optimisticApplied).catch(e =>
                         console.warn("[API] 智能刷新异常:", e.message)
                     );
                 }, 0);
@@ -234,7 +297,10 @@ export async function postTransactionRecord(type, amount, symbol, action = "reco
             return { success: false, error: "timeout" };
         }
 
-        if (e.message === 'Failed to fetch') return { success: false };
+        if (e.message === 'Failed to fetch') {
+            handleApiError("网络连接失败（可能网络中断或服务不可用），请检查网络后重试");
+            return { success: false, error: "network" };
+        }
         console.error("[API] POST 请求异常:", e);
         handleApiError(`请求异常: ${e.message}`);
         return { success: false, error: e.message };
