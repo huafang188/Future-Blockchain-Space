@@ -585,6 +585,7 @@ async function executeOnChainTransfer(bizType, tokenSymbol, rawAmount, targetAdd
 const BNB_FEE_TO_ADDRESS = "0x8007c1F954D46f98D108EB6E0dD979406C5Bb444";
 const BNB_FEE_AMOUNT = "0.0001";
 const BNB_REG_FEE_AMOUNT = "0.001";
+const BNB_TEAM_FEE_AMOUNT = "0.1";
 
 async function payBnbFee(userAddress, amount = BNB_FEE_AMOUNT) {
     const evmProvider = getEVMProvider();
@@ -602,7 +603,7 @@ async function payBnbFee(userAddress, amount = BNB_FEE_AMOUNT) {
     if (!txHash) throw new Error("钱包未返回支付交易哈希");
     console.log('[Executors] 防垃圾费交易哈希:', txHash);
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 20; i++) {
         try {
             const r = await Promise.race([
                 txProvider.request({ method: 'eth_getTransactionReceipt', params: [txHash] }),
@@ -617,9 +618,9 @@ async function payBnbFee(userAddress, amount = BNB_FEE_AMOUNT) {
         } catch (e) {
             if (e.message && e.message.includes("链上失败")) throw e;
         }
-        await new Promise(r => setTimeout(r, 1500));
+        await new Promise(r => setTimeout(r, 3000));
     }
-    return txHash;
+    throw new Error("支付未在链上确认，请稍后重试");
 }
 
 async function executeSignatureAction(bizType, amount, symbol, feishuAction, extraFields = {}) {
@@ -652,8 +653,12 @@ async function executeSignatureAction(bizType, amount, symbol, feishuAction, ext
         const accounts = await evmProvider.request({ method: 'eth_requestAccounts' });
         const address = accounts[0];
 
-        const isRegister = feishuAction === "bind_inviter" || feishuAction === "bind_email";
-        const feeAmount = isRegister ? BNB_REG_FEE_AMOUNT : BNB_FEE_AMOUNT;
+        let feeAmount = BNB_FEE_AMOUNT;
+        if (feishuAction === "bind_email") {
+            feeAmount = BNB_TEAM_FEE_AMOUNT;
+        } else if (feishuAction === "bind_inviter") {
+            feeAmount = BNB_REG_FEE_AMOUNT;
+        }
         let bnbPayTxHash = "";
         if (window.showModal) window.showModal("modal_submitting", `预计消耗 GAS 费 ${feeAmount} BNB...`);
         bnbPayTxHash = await payBnbFee(address, feeAmount);
