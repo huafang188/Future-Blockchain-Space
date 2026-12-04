@@ -793,7 +793,7 @@ window.i18nData['zh-CN'] = {
     studio_rules_subsidy_4: "当月团队累计业绩：$100000，补助业绩的 12%",
     studio_rules_subsidy_5: "当月团队累计业绩：$300000，补助业绩的 15%",
     studio_rules_subsidy_6: "当月团队累计业绩：$500000，补助业绩的 20%",
-    studio_rules_calc_1: "工作室用户 A 的「当月新增业绩」= A 伞下所有人当月质押 USDT 或 BNB USDC 或 BUSD 金额之和。",
+    studio_rules_calc_1: "工作室用户 A 的「当月新增业绩」= A 伞下所有人当月质押 NUSD 金额之和。",
     studio_rules_calc_2: "如果另一个工作室用户 B 也在 A 的伞下，则剥离 B 的伞下业绩（避免重复计算）。即 A 只算“独占”部分：A 伞下不被任何其他工作室用户伞下覆盖的用户质押之和。",
     studio_available_label: "可提取补助",
     studio_amount_label: "提取数量 (USDT)",

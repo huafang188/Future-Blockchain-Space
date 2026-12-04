@@ -780,7 +780,7 @@ window.i18nData['zh-HK'] = {
     studio_rules_subsidy_4: "當月團隊累計業績：$100000，補助業績的 12%",
     studio_rules_subsidy_5: "當月團隊累計業績：$300000，補助業績的 15%",
     studio_rules_subsidy_6: "當月團隊累計業績：$500000，補助業績的 20%",
-    studio_rules_calc_1: "工作室用戶 A 的「當月新增業績」= A 傘下所有人當月質押 USDT 或 BNB USDC 或 BUSD 金額之和。",
+    studio_rules_calc_1: "工作室用戶 A 的「當月新增業績」= A 傘下所有人當月質押 NUSD 金額之和。",
     studio_rules_calc_2: "如果另一個工作室用戶 B 也在 A 的傘下，則剝離 B 的傘下業績（避免重複計算）。即 A 只算“獨佔”部分：A 傘下不被任何其他工作室用戶傘下覆蓋的用戶質押之和。",
     studio_available_label: "可提取補助",
     studio_amount_label: "提取數量 (USDT)",

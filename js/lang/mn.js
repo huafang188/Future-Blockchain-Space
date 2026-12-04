@@ -668,7 +668,7 @@ window.i18nData['mn'] = {
     studio_rules_subsidy_4: "Monthly team volume: $100,000, subsidy 12% of volume",
     studio_rules_subsidy_5: "Monthly team volume: $300,000, subsidy 15% of volume",
     studio_rules_subsidy_6: "Monthly team volume: $500,000, subsidy 20% of volume",
-    studio_rules_calc_1: "Studio user A's 'Monthly New Volume' = sum of all downline users' monthly staked USDT or BNB USDC or BUSD amounts.",
+    studio_rules_calc_1: "Studio user A's 'Monthly New Volume' = sum of all downline users' monthly staked NUSD amounts.",
     studio_rules_calc_2: "If another studio user B is also under A's downline, B's downline volume is stripped (to avoid double counting). A only counts the 'exclusive' part: staking by users under A not covered by any other studio user's downline.",
     studio_available_label: "Available Subsidy",
     studio_amount_label: "Amount (USDT)",
