@@ -89,6 +89,52 @@ function handleApiError(message) {
     }
 }
 
+function getEVMProvider() {
+    try {
+        if (window.bitkeep && window.bitkeep.ethereum && typeof window.bitkeep.ethereum.request === 'function') {
+            return window.bitkeep.ethereum;
+        }
+    } catch (e) { }
+    try {
+        if (window.ethereum && typeof window.ethereum.request === 'function') {
+            return window.ethereum;
+        }
+    } catch (e) { }
+    return null;
+}
+
+function toHex(msg) {
+    return '0x' + Array.from(new TextEncoder().encode(msg)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// 与后端 worker.js buildSubmitMessage 保持完全一致（字段顺序、分隔符、前缀）
+function buildSubmitMessage(p) {
+    return [
+        'FBS-SUBMIT-V1',
+        String(p.address || '').toLowerCase(),
+        String(p.chain || '').toUpperCase(),
+        String(p.action || ''),
+        String(p.type || ''),
+        String(p.amount ?? ''),
+        String(p.symbol || ''),
+        String(p.bnbPayTxHash || ''),
+        String(p.txHash || ''),
+        String(p.remark || ''),
+        String(p.inviterId || ''),
+        String(p.myInviteCode || ''),
+        String(p.email || ''),
+        String(p.toAddress || '')
+    ].join('\n');
+}
+
+async function signSubmitPayload(p, walletAddress) {
+    const provider = getEVMProvider();
+    if (!provider) throw new Error('未检测到钱包，请重新连接钱包后重试');
+    const message = buildSubmitMessage(p);
+    const hexMsg = toHex(message);
+    return await provider.request({ method: 'personal_sign', params: [hexMsg, walletAddress] });
+}
+
 export async function postTransactionRecord(type, amount, symbol, action = "record_transaction", extraFields = {}) {
     const address = localStorage.getItem('fbs_address');
 
@@ -110,6 +156,17 @@ export async function postTransactionRecord(type, amount, symbol, action = "reco
         turnstileToken: window.getTurnstileToken ? window.getTurnstileToken() : "", 
         ...extraFields
     };
+
+    // 🛑 钱包签名（防盗用支付哈希重放）：对提交内容 personal_sign，后端 ecrecover 验证签名地址 = address
+    try {
+        payload.signature = await signSubmitPayload(payload, address);
+    } catch (e) {
+        console.error("[API] 提交签名失败:", e);
+        if (e && (e.code === 4001 || e.code === 'ACTION_REJECTED' || String(e.message || '').includes('reject') || String(e.message || '').includes('拒绝'))) {
+            return { success: false, msg: '您已取消签名' };
+        }
+        return { success: false, msg: '钱包签名失败，请重试: ' + (e.message || e) };
+    }
 
     console.log(`[API] 发起 POST 请求 [${action}]:`, payload);
 
