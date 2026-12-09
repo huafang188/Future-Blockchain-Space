@@ -640,14 +640,12 @@ function renderPriceCharts() {
     if (typeof Chart === 'undefined') return;
 
     const prices = window.currentPrices || {};
-    const tokenSymbols = ['NEO', 'NEX', 'NET', 'NEA', 'NRY', 'NCL'];
+    const tokenSymbols = ['NEO', 'NCL', 'NRY', 'NEOC'];
     const trendColors = {
         NEO: { line: '#22c55e', fill: 'rgba(34,197,94,0.15)' },
-        NEX: { line: '#06b6d4', fill: 'rgba(6,182,212,0.1)' },
-        NET: { line: '#10b981', fill: 'rgba(16,185,129,0.1)' },
-        NEA: { line: '#f59e0b', fill: 'rgba(245,158,11,0.1)' },
+        NCL: { line: '#8b5cf6', fill: 'rgba(139,92,246,0.1)' },
         NRY: { line: '#ef4444', fill: 'rgba(239,68,68,0.1)' },
-        NCL: { line: '#8b5cf6', fill: 'rgba(139,92,246,0.1)' }
+        NEOC: { line: '#06b6d4', fill: 'rgba(6,182,212,0.1)' }
     };
 
     // 渲染行情页 K 线图
