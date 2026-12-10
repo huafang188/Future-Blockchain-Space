@@ -404,6 +404,18 @@ export function renderHistory(history = []) {
         return fallback[type] || type;
     }
 
+    // 交易分类标签（质押/提取/交易/转账/跨链/其他）
+    function getCategory(type) {
+        const t = String(type || '').trim();
+        const isZh = lang === 'zh-CN' || lang === 'zh-HK';
+        if (/质押/.test(t)) return { label: isZh ? '质押' : 'Stake', cls: 'background:#ede9fe;color:#7c3aed;' };
+        if (/提取|领取补助/.test(t)) return { label: isZh ? '提取' : 'Withdraw', cls: 'background:#ffedd5;color:#ea580c;' };
+        if (/买入|卖出|兑换/.test(t)) return { label: isZh ? '交易' : 'Trade', cls: 'background:#dbeafe;color:#2563eb;' };
+        if (/转账|收款/.test(t)) return { label: isZh ? '转账' : 'Transfer', cls: 'background:#d1fae5;color:#059669;' };
+        if (/跨链/.test(t)) return { label: isZh ? '跨链' : 'Bridge', cls: 'background:#e0e7ff;color:#4f46e5;' };
+        return { label: isZh ? '其他' : 'Other', cls: 'background:#f1f5f9;color:#64748b;' };
+    }
+
     // 状态颜色映射
     function getStatusStyle(status) {
         const s = status.trim();
@@ -443,6 +455,7 @@ export function renderHistory(history = []) {
         const isPositive = amount > 0 || type.includes('充值') || type.includes('奖励') || type.includes('收益') || type.includes('挖矿');
 
         const translatedType = translateType(type);
+        const category = getCategory(type);
         const translatedStatus = translateStatus(status);
         const statusStyle = getStatusStyle(status);
         // 去掉 +/- 符号
@@ -455,7 +468,10 @@ export function renderHistory(history = []) {
                     ${tokenLogo}
                 </div>
                 <div class="min-w-0">
-                    <p class="text-[11px] font-black text-slate-800 tracking-tight">${translatedType}</p>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <p class="text-[11px] font-black text-slate-800 tracking-tight">${translatedType}</p>
+                        <span class="text-[7px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0" style="${category.cls}">${category.label}</span>
+                    </div>
                     <p class="text-[8px] text-slate-400 font-bold uppercase">${time}</p>
                     ${note ? `<p class="text-[8px] text-slate-500 font-bold break-all">${note}</p>` : ''}
                 </div>
