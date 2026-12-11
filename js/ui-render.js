@@ -358,6 +358,9 @@ function getTokenLogo(symbol) {
         'NEA': '<img src="assets/NEA.webp" alt="NEA" class="w-full h-full object-contain rounded-full">',
         'NRY': '<img src="assets/NRY.webp" alt="NRY" class="w-full h-full object-contain rounded-full">',
         'NCL': '<img src="assets/NCL.webp" alt="NCL" class="w-full h-full object-contain rounded-full">',
+        'NET': '<img src="assets/net_logo.webp" alt="NET" class="w-full h-full object-contain rounded-full">',
+        'NUSD': '<img src="assets/nusd.webp" alt="NUSD" class="w-full h-full object-contain rounded-full">',
+        'NEOC': '<img src="assets/neoc.webp" alt="NEOC" class="w-full h-full object-contain rounded-full">',
         'GAS': '⛽',
         'ETH': '🟣',
         'BTC': '₿',
@@ -512,7 +515,7 @@ function paintHistory() {
         return `
         <div class="flex items-center justify-between p-4 mb-2 bg-white/50 rounded-2xl border border-slate-50 hover:border-blue-100 transition-all">
             <div class="flex items-center gap-3 min-w-0 flex-1">
-                <div class="w-9 h-9 ${isPositive ? 'bg-emerald-50' : 'bg-blue-50'} rounded-xl flex items-center justify-center border border-white text-[18px] shrink-0">
+                <div class="w-7 h-7 ${isPositive ? 'bg-emerald-50' : 'bg-blue-50'} rounded-lg flex items-center justify-center border border-white text-[14px] shrink-0">
                     ${tokenLogo}
                 </div>
                 <div class="min-w-0">
