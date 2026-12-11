@@ -50,7 +50,7 @@ export function encodeNeoAddress(addr) {
     if (!/^[0-9a-f]{40}$/.test(hex)) return '';
     const bytes = [];
     for (let i = 0; i < 40; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16));
-    return 'neo' + bytesToBase58(bytes);
+    return 'NEO' + bytesToBase58(bytes);
 }
 
 export function decodeNeoAddress(neoAddr) {
