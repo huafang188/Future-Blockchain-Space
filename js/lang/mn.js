@@ -327,6 +327,13 @@ window.i18nData['mn'] = {
     账户异常: "Данс хэвийн бус",
 
     history_title: "Гүйлгээний түүх",
+    history_tab_all: "All",
+    history_tab_stake: "Stake",
+    history_tab_withdraw: "Withdraw",
+    history_tab_trade: "Trade",
+    history_tab_transfer: "Transfer",
+    history_tab_bridge: "Bridge",
+    history_tab_other: "Other",
 
     stats_title: "Токены дэлгэрэнгүй ба Параметр",
     stats_subtitle: "Токен Экономик ба Рынкийн өгөгдөл",

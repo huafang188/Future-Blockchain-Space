@@ -331,6 +331,13 @@ window.i18nData['ja'] = {
     账户异常: "アカウント異常",
 
     history_title: "取引履歴",
+    history_tab_all: "All",
+    history_tab_stake: "Stake",
+    history_tab_withdraw: "Withdraw",
+    history_tab_trade: "Trade",
+    history_tab_transfer: "Transfer",
+    history_tab_bridge: "Bridge",
+    history_tab_other: "Other",
 
     stats_title: "トークン詳細とパラメータ",
     stats_subtitle: "トークンエコノミクスと市場データ",

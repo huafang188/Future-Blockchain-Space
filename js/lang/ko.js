@@ -332,6 +332,13 @@ window.i18nData['ko'] = {
     账户异常: "계정 이상",
 
     history_title: "거래 내역",
+    history_tab_all: "All",
+    history_tab_stake: "Stake",
+    history_tab_withdraw: "Withdraw",
+    history_tab_trade: "Trade",
+    history_tab_transfer: "Transfer",
+    history_tab_bridge: "Bridge",
+    history_tab_other: "Other",
 
     stats_title: "토큰 이코노미",
     stats_subtitle: "토큰 경제 모델 및 시장 데이터",

@@ -359,6 +359,13 @@ window.i18nData['ug'] = {
     "账户异常": "ھېسابات نورمالسىز",
 
     history_title: "سودا تارىخى",
+    history_tab_all: "All",
+    history_tab_stake: "Stake",
+    history_tab_withdraw: "Withdraw",
+    history_tab_trade: "Trade",
+    history_tab_transfer: "Transfer",
+    history_tab_bridge: "Bridge",
+    history_tab_other: "Other",
 
     stats_title: "توكېن تەپسىلاتى ۋە پارامېتىرلىرى",
     stats_subtitle: "توكېن ئىقتىسادىيەتى ۋە بازار سانلىق مەلۇماتى",

@@ -327,6 +327,13 @@ window.i18nData['el'] = {
     账户异常: "Λογαριασμός σε ανωμαλία",
 
     history_title: "Ιστορικό Συναλλαγών",
+    history_tab_all: "All",
+    history_tab_stake: "Stake",
+    history_tab_withdraw: "Withdraw",
+    history_tab_trade: "Trade",
+    history_tab_transfer: "Transfer",
+    history_tab_bridge: "Bridge",
+    history_tab_other: "Other",
 
     stats_title: "Λεπτομέρειες & Παράμετροι Token",
     stats_subtitle: "Οικονομικά Token & Δεδομένα Αγοράς",

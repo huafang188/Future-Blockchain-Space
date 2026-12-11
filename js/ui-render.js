@@ -371,23 +371,79 @@ function getTokenLogo(symbol) {
     return logoMap[symbol] || '🔹';
 }
 
+// 交易历史分类缓存与当前激活的分类标签页
+let _historyCache = [];
+let _historyCategory = 'all';
+
+const HISTORY_TABS = ['all', 'stake', 'withdraw', 'trade', 'transfer', 'bridge', 'other'];
+
+// 按交易类型关键词归入分类（质押/提取/交易/转账/跨链/其他）
+function getHistoryCategoryId(type) {
+    const t = String(type || '').trim();
+    if (/质押/.test(t)) return 'stake';
+    if (/提取|领取补助/.test(t)) return 'withdraw';
+    if (/买入|卖出|兑换/.test(t)) return 'trade';
+    if (/转账|收款/.test(t)) return 'transfer';
+    if (/跨链/.test(t)) return 'bridge';
+    return 'other';
+}
+
 /**
- * 4. 渲染交易流水 (充值/提现/奖励等)
+ * 4. 渲染交易流水 (充值/提现/奖励等)，按分类标签页展示
  */
 export function renderHistory(history = []) {
     const container = document.getElementById('historyList');
     if (!container) return;
 
+    _historyCache = Array.isArray(history) ? history : [];
+
+    // 当前分类下已无数据时回退到「全部」
+    if (_historyCategory !== 'all') {
+        const has = _historyCache.some(item => getHistoryCategoryId(item['交易类型'] || item.type) === _historyCategory);
+        if (!has) _historyCategory = 'all';
+    }
+
+    paintHistory();
+}
+
+function paintHistory() {
+    const container = document.getElementById('historyList');
+    if (!container) return;
+
+    const history = _historyCache;
+    const lang = localStorage.getItem('fbs_lang') || 'zh-CN';
+    const langData = (window.i18nData && window.i18nData[lang]) || {};
+
     if (!Array.isArray(history) || history.length === 0) {
-        const lang = localStorage.getItem('fbs_lang') || 'en';
-        const noDataText = (window.i18nData && window.i18nData[lang]) ? (window.i18nData[lang].no_data || 'No Records') : 'No Records';
+        const noDataText = langData.no_data || 'No Records';
         container.innerHTML = `<div class="p-12 text-center text-slate-400 uppercase text-[10px] font-black tracking-widest opacity-40">${noDataText}</div>`;
         return;
     }
 
-    // 获取当前语言包
-    const lang = localStorage.getItem('fbs_lang') || 'zh-CN';
-    const langData = (window.i18nData && window.i18nData[lang]) || {};
+    const isZh = lang === 'zh-CN' || lang === 'zh-HK';
+
+    // 分类标签文案（优先取语言包，兜底中/英）
+    const tabLabel = {
+        all: langData.history_tab_all || (isZh ? '全部' : 'All'),
+        stake: langData.history_tab_stake || (isZh ? '质押' : 'Stake'),
+        withdraw: langData.history_tab_withdraw || (isZh ? '提取' : 'Withdraw'),
+        trade: langData.history_tab_trade || (isZh ? '交易' : 'Trade'),
+        transfer: langData.history_tab_transfer || (isZh ? '转账' : 'Transfer'),
+        bridge: langData.history_tab_bridge || (isZh ? '跨链' : 'Bridge'),
+        other: langData.history_tab_other || (isZh ? '其他' : 'Other')
+    };
+
+    // 分类标签页栏
+    const tabBar = `
+    <div class="flex flex-wrap gap-1.5 mb-3">
+        ${HISTORY_TABS.map(id => {
+            const active = id === _historyCategory;
+            const cls = active
+                ? 'bg-orange-400 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-500 hover:bg-slate-200';
+            return `<button type="button" onclick="switchHistoryCategory('${id}')" class="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${cls}">${tabLabel[id]}</button>`;
+        }).join('')}
+    </div>`;
 
     // 交易类型多语言映射
     function translateType(type) {
@@ -404,18 +460,6 @@ export function renderHistory(history = []) {
         return fallback[type] || type;
     }
 
-    // 交易分类标签（质押/提取/交易/转账/跨链/其他）
-    function getCategory(type) {
-        const t = String(type || '').trim();
-        const isZh = lang === 'zh-CN' || lang === 'zh-HK';
-        if (/质押/.test(t)) return { label: isZh ? '质押' : 'Stake', cls: 'background:#ede9fe;color:#7c3aed;' };
-        if (/提取|领取补助/.test(t)) return { label: isZh ? '提取' : 'Withdraw', cls: 'background:#ffedd5;color:#ea580c;' };
-        if (/买入|卖出|兑换/.test(t)) return { label: isZh ? '交易' : 'Trade', cls: 'background:#dbeafe;color:#2563eb;' };
-        if (/转账|收款/.test(t)) return { label: isZh ? '转账' : 'Transfer', cls: 'background:#d1fae5;color:#059669;' };
-        if (/跨链/.test(t)) return { label: isZh ? '跨链' : 'Bridge', cls: 'background:#e0e7ff;color:#4f46e5;' };
-        return { label: isZh ? '其他' : 'Other', cls: 'background:#f1f5f9;color:#64748b;' };
-    }
-
     // 状态颜色映射
     function getStatusStyle(status) {
         const s = status.trim();
@@ -429,7 +473,6 @@ export function renderHistory(history = []) {
 
     // 状态多语言映射
     function translateStatus(status) {
-        // 确保 status 是字符串
         const s = String(status || '').trim();
         if (langData[s]) return langData[s];
         const fallback = {
@@ -442,7 +485,13 @@ export function renderHistory(history = []) {
         return fallback[s] || s;
     }
 
-    container.innerHTML = history.map(item => {
+    // 按当前分类筛选
+    const filtered = history.filter(item => {
+        if (_historyCategory === 'all') return true;
+        return getHistoryCategoryId(item['交易类型'] || item.type) === _historyCategory;
+    });
+
+    const listHtml = filtered.map(item => {
         const type = escapeHtml(item['交易类型'] || item.type || 'Transaction');
         const amount = parseFloat(item['交易数量'] || item.amount || 0);
         const symbol = escapeHtml(item['交易代币'] || item.symbol || '');
@@ -455,7 +504,6 @@ export function renderHistory(history = []) {
         const isPositive = amount > 0 || type.includes('充值') || type.includes('奖励') || type.includes('收益') || type.includes('挖矿');
 
         const translatedType = translateType(type);
-        const category = getCategory(type);
         const translatedStatus = translateStatus(status);
         const statusStyle = getStatusStyle(status);
         // 去掉 +/- 符号
@@ -468,10 +516,7 @@ export function renderHistory(history = []) {
                     ${tokenLogo}
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <p class="text-[11px] font-black text-slate-800 tracking-tight">${translatedType}</p>
-                        <span class="text-[7px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0" style="${category.cls}">${category.label}</span>
-                    </div>
+                    <p class="text-[11px] font-black text-slate-800 tracking-tight">${translatedType}</p>
                     <p class="text-[8px] text-slate-400 font-bold uppercase">${time}</p>
                     ${note ? `<p class="text-[8px] text-slate-500 font-bold break-all">${note}</p>` : ''}
                 </div>
@@ -482,6 +527,10 @@ export function renderHistory(history = []) {
             </div>
         </div>`;
     }).join('');
+
+    const emptyHtml = `<div class="p-12 text-center text-slate-400 uppercase text-[10px] font-black tracking-widest opacity-40">${langData.no_data || 'No Records'}</div>`;
+
+    container.innerHTML = tabBar + (filtered.length ? listHtml : emptyHtml);
 }
 
 /**
@@ -699,6 +748,13 @@ window.renderStatsPage = renderStatsPage;
 window.renderTokenList = renderTokenList;
 window.renderHistory = renderHistory;
 window.updateTotalValue = updateTotalValue;
+
+// 切换交易历史分类标签页
+window.switchHistoryCategory = function(id) {
+    if (HISTORY_TABS.indexOf(id) === -1) id = 'all';
+    _historyCategory = id;
+    paintHistory();
+};
 
 window.renderPriceCharts = renderPriceCharts;
 window.updateNeoPriceDisplay = updateNeoPriceDisplay;

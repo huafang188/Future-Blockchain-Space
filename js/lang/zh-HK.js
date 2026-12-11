@@ -323,6 +323,13 @@ window.i18nData['zh-HK'] = {
     账户异常: "賬戶異常",
 
     history_title: "交易歷史",
+    history_tab_all: "全部",
+    history_tab_stake: "質押",
+    history_tab_withdraw: "提取",
+    history_tab_trade: "交易",
+    history_tab_transfer: "轉賬",
+    history_tab_bridge: "跨鏈",
+    history_tab_other: "其他",
 
     stats_title: "代幣詳情與參數",
     stats_subtitle: "代幣經濟學與市場數據",

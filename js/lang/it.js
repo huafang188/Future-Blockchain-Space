@@ -323,6 +323,13 @@ window.i18nData['it'] = {
     账户异常: "Account anomalo",
 
     history_title: "Cronologia Transazioni",
+    history_tab_all: "All",
+    history_tab_stake: "Stake",
+    history_tab_withdraw: "Withdraw",
+    history_tab_trade: "Trade",
+    history_tab_transfer: "Transfer",
+    history_tab_bridge: "Bridge",
+    history_tab_other: "Other",
 
     glass_d1_title: "Premium AI Compute Hardware",
     glass_d1_desc: "NEO has built a premium compute hardware matrix covering both training and inference, with data-center-class GPUs and industrial-grade stability keeping compute power always online.",

@@ -359,6 +359,13 @@ window.i18nData['zh-CN'] = {
     账户异常: "账户异常",
 
     history_title: "交易历史",
+    history_tab_all: "全部",
+    history_tab_stake: "质押",
+    history_tab_withdraw: "提取",
+    history_tab_trade: "交易",
+    history_tab_transfer: "转账",
+    history_tab_bridge: "跨链",
+    history_tab_other: "其他",
 
     stats_title: "代币详情与参数",
     stats_subtitle: "代币经济学与市场数据",

@@ -327,6 +327,13 @@ window.i18nData['hi'] = {
     账户异常: "खाता असामान्य",
 
     history_title: "लेनदेन इतिहास",
+    history_tab_all: "All",
+    history_tab_stake: "Stake",
+    history_tab_withdraw: "Withdraw",
+    history_tab_trade: "Trade",
+    history_tab_transfer: "Transfer",
+    history_tab_bridge: "Bridge",
+    history_tab_other: "Other",
 
     stats_title: "टोकन विवरण और पैरामीटर",
     stats_subtitle: "टोकन अर्थशास्त्र और बाजार डेटा",
