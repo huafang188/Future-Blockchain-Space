@@ -143,5 +143,13 @@ export const tokenConfig = {
     'NRY': { logo: 'assets/NRY.webp', chartUrl: '' },
     'NCL': { logo: 'assets/NCL.webp', chartUrl: '' },
     'NUSD': { logo: 'assets/nusd.webp', chartUrl: '' },
-    'BNB': { logo: 'assets/BNB.webp', chartUrl: '' }
+    'BNB': { logo: 'assets/BNB.webp', chartUrl: '' },
+    'NBTC': { logo: 'assets/BTC.webp', chartUrl: '' },
+    'ETH': { logo: 'assets/ETH.webp', chartUrl: '' },
+    'SOL': { logo: 'assets/Solana.webp', chartUrl: '' },
+    'DOGE': { logo: 'assets/Doge.webp', chartUrl: '' },
+    'GRAM': { logo: 'assets/GRAM.svg', chartUrl: '' },
+    'XRP': { logo: 'assets/xrp.webp', chartUrl: '' },
+    'BGB': { logo: 'assets/BGB.webp', chartUrl: '' },
+    'OKB': { logo: 'assets/OKX.webp', chartUrl: '' }
 };

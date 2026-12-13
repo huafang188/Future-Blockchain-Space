@@ -246,7 +246,7 @@ export function renderTokenList(balances = {}) {
     if (!container) return;
 
     // 不在资产列表中显示的代币
-    const HIDDEN_TOKENS = ['BNB'];
+    const HIDDEN_TOKENS = [];
 
     // 从全局变量获取 Worker 抓取的实时价格
     const livePrices = window.currentPrices || {}; 
@@ -337,7 +337,7 @@ export function renderTokenList(balances = {}) {
 export function updateTotalValue(balances) {
     const livePrices = window.currentPrices || {};
     const src = balances || window.userBalances || {};
-    const HIDDEN_TOKENS = ['BNB'];
+    const HIDDEN_TOKENS = [];
     let totalValUSD = 0;
     Object.keys(ASSET_CONFIG).forEach(symbol => {
         if (HIDDEN_TOKENS.includes(symbol)) return;
@@ -366,7 +366,14 @@ function getTokenLogo(symbol) {
         'BTC': '₿',
         'USDT': '💵',
         'USDC': '💳',
-        'BNB': '🔷',
+        'BNB': '<img src="assets/BNB.webp" alt="BNB" class="w-full h-full object-contain rounded-full">',
+        'NBTC': '<img src="assets/BTC.webp" alt="NBTC" class="w-full h-full object-contain rounded-full">',
+        'SOL': '<img src="assets/Solana.webp" alt="SOL" class="w-full h-full object-contain rounded-full">',
+        'DOGE': '<img src="assets/Doge.webp" alt="DOGE" class="w-full h-full object-contain rounded-full">',
+        'GRAM': '<img src="assets/GRAM.svg" alt="GRAM" class="w-full h-full object-contain rounded-full">',
+        'XRP': '<img src="assets/xrp.webp" alt="XRP" class="w-full h-full object-contain rounded-full">',
+        'BGB': '<img src="assets/BGB.webp" alt="BGB" class="w-full h-full object-contain rounded-full">',
+        'OKB': '<img src="assets/OKX.webp" alt="OKB" class="w-full h-full object-contain rounded-full">',
         'ADA': '🔶',
         'DOT': '🔵',
         'MATIC': '🟢'

@@ -227,7 +227,7 @@ export function mountModalHandlers() {
                             <i class="fa-solid fa-chevron-down text-sm text-orange-400 transition-transform duration-200"></i>
                         </button>
                         <input type="hidden" id="trfToken" value="${defaultSymbol}">
-                        <div id="trfTokenMenu" class="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-100 shadow-lg hidden z-30">
+                        <div id="trfTokenMenu" class="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-slate-100 shadow-lg hidden z-30 max-h-64 overflow-y-auto">
                             ${symbols.map(symbol => 
                                 `<button type="button" data-token="${symbol}" onclick="window.pickTrfToken('${symbol}')" class="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 transition-colors text-left">
                                     <img src="${transferTokens[symbol].logo}" class="w-6 h-6 object-contain rounded-full">

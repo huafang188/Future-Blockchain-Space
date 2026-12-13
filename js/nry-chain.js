@@ -111,9 +111,23 @@
         NRY: { icon: 'assets/NRY.webp' },
         NEO: { icon: 'assets/NEO.webp' },
         NCL: { icon: 'assets/NCL.webp' },
-        NEOC: { icon: 'assets/neoc.webp' }
+        NEOC: { icon: 'assets/neoc.webp' },
+        BNB: { icon: 'assets/BNB.webp' },
+        NBTC: { icon: 'assets/BTC.webp' },
+        ETH: { icon: 'assets/ETH.webp' },
+        SOL: { icon: 'assets/Solana.webp' },
+        DOGE: { icon: 'assets/Doge.webp' },
+        GRAM: { icon: 'assets/GRAM.svg' },
+        XRP: { icon: 'assets/xrp.webp' },
+        BGB: { icon: 'assets/BGB.webp' },
+        OKB: { icon: 'assets/OKX.webp' }
     };
-    var EXCHANGE_ORDER = ['NRY', 'NEO', 'NCL', 'NEOC'];
+    var EXCHANGE_ORDER = ['NRY', 'NEO', 'NCL', 'NEOC', 'BNB', 'NBTC', 'ETH', 'SOL', 'DOGE', 'GRAM', 'XRP', 'BGB', 'OKB'];
+
+    // 公开行情币：统一走 OKX K 线接口（GRAM 复用 TON 行情，BGB 为 OKX 上架的 Bitget 平台币）
+    var PUBLIC_COINS = ['BNB', 'NBTC', 'ETH', 'SOL', 'DOGE', 'XRP', 'OKB', 'GRAM', 'BGB'];
+    // Bitget 行情币：OKX 拿不到时的兜底数据源（后端自动回退，前端不再直接请求）
+    var BITGET_COINS = [];
 
     function getProvider() {
         if (window.bitkeep && window.bitkeep.ethereum && window.bitkeep.ethereum.request) return window.bitkeep.ethereum;
@@ -994,6 +1008,45 @@
         if (changed && window.updateTotalValue) window.updateTotalValue();
     }
 
+    /* ---------- 公开代币实时价（OKX/Bitget，无需连接账户即可同步） ---------- */
+
+    var PUBLIC_PRICE_SYMBOLS = ['BNB', 'NBTC', 'ETH', 'SOL', 'DOGE', 'XRP', 'OKB', 'GRAM', 'BGB'];
+
+    window.ncLoadPublicPrices = async function () {
+        try {
+            var base = window.API_BASE || 'https://api.neoneo.ink/api/user';
+            var res = await fetch(base.replace('/api/user', '/api/prices') + '?t=' + Date.now(), { cache: 'no-store' });
+            if (!res.ok) return;
+            var json = await res.json();
+            if (!json || !json.success || !json.allPrices) return;
+            if (!window.currentPrices) window.currentPrices = {};
+            for (var i = 0; i < PUBLIC_PRICE_SYMBOLS.length; i++) {
+                var sym = PUBLIC_PRICE_SYMBOLS[i];
+                var p = parseFloat(json.allPrices[sym]);
+                if (p > 0 && isFinite(p)) window.currentPrices[sym] = p;
+            }
+            applyPublicPrices();
+        } catch (e) {
+            console.warn('[PublicPrice] 读取失败:', e && e.message);
+        }
+    };
+
+    function applyPublicPrices() {
+        var changed = false;
+        for (var i = 0; i < PUBLIC_PRICE_SYMBOLS.length; i++) {
+            var sym = PUBLIC_PRICE_SYMBOLS[i];
+            var p = parseFloat(window.currentPrices && window.currentPrices[sym]);
+            if (!(p > 0)) continue;
+            var priceEl = document.getElementById('price_' + sym);
+            if (priceEl) priceEl.textContent = '$' + p.toFixed(6);
+            var bal = parseFloat(window.userBalances && window.userBalances[sym]) || 0;
+            var valEl = document.getElementById('val_' + sym);
+            if (valEl) valEl.textContent = '$' + (bal * p).toFixed(6);
+            changed = true;
+        }
+        if (changed && window.updateTotalValue) window.updateTotalValue();
+    }
+
     /* ---------- NEOC 行情表格数据 ---------- */
 
     function setMarketNumber(id, val, digits) {
@@ -1145,7 +1198,10 @@
     window.ncLoadKlines = async function () {
         try {
             var base = window.API_BASE || 'https://api.neoneo.ink/api/user';
-            var res = await fetch(base.replace('/api/user', '/api/nry-klines') + '?symbol=' + state.pairSymbol + '&t=' + Date.now(), { cache: 'no-store' });
+            var isPublic = PUBLIC_COINS.indexOf(state.pairSymbol) !== -1;
+            var isBitget = BITGET_COINS.indexOf(state.pairSymbol) !== -1;
+            var path = isPublic ? '/api/okx-klines' : (isBitget ? '/api/bitget-klines' : '/api/nry-klines');
+            var res = await fetch(base.replace('/api/user', path) + '?symbol=' + state.pairSymbol + '&t=' + Date.now(), { cache: 'no-store' });
             if (!res.ok) return;
             var json = await res.json();
             if (!json || !json.success || !Array.isArray(json.data) || !json.data.length) return;
@@ -1499,6 +1555,7 @@
         window.ncLoadMarket();
         window.ncLoadKlines();
         window.ncLoadAssetKlines();
+        window.ncLoadPublicPrices();
         renderBridge();
         window.ncBridgeCalc();
         window.ncSetSide('buy');
@@ -1514,6 +1571,9 @@
         setInterval(tickAssetPrices, 4000);
         setInterval(function () {
             if (document.visibilityState === 'visible') window.ncLoadMarket();
+        }, 20000);
+        setInterval(function () {
+            if (document.visibilityState === 'visible') window.ncLoadPublicPrices();
         }, 20000);
         setInterval(function () {
             if (document.visibilityState === 'visible') {

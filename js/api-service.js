@@ -11,7 +11,7 @@ function isSettlementSubmission(type, action) {
   if (action && settleActions.has(String(action).toLowerCase())) return true;
 
   const txType = String(type || "").toLowerCase();
-  const txKeywords = ["兑换", "卖出", "出售", "提现兑换", "实时结算", "exchange", "sell", "redeem", "withdraw"];
+  const txKeywords = ["兑换", "买入", "卖出", "出售", "提现兑换", "实时结算", "exchange", "sell", "redeem", "withdraw"];
   for (const kw of txKeywords) {
     if (txType.includes(kw.toLowerCase())) return true;
   }
@@ -44,7 +44,7 @@ function applyOptimisticBalance(type, amount, symbol, remark) {
     const round6 = (n) => Math.round(n * 1e6) / 1e6;
     const cur = (k) => parseFloat(b[k]) || 0;
 
-    const m = t.match(/^(买入|卖出)(nry|neo|ncl|neoc)$/i);
+    const m = t.match(/^(买入|卖出)(nry|neo|ncl|neoc|bnb|nbtc|eth|sol|doge|gram|xrp|bgb|okb)$/i);
     if (m) {
         const isBuy = m[1] === '买入';
         const tk = m[2].toUpperCase();
