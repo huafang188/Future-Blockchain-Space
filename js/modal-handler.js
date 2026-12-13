@@ -246,7 +246,8 @@ export function mountModalHandlers() {
                         <i class="fa-solid fa-qrcode text-lg"></i>
                     </button>
                 </div>
-                <input type="number" id="trfAmount" placeholder="转账数量" class="w-full p-4 bg-slate-50 rounded-2xl font-black border-none outline-none">
+                <input type="number" id="trfAmount" placeholder="转账数量" oninput="window.updateTrfAmountUsd()" class="w-full p-4 bg-slate-50 rounded-2xl font-black border-none outline-none">
+                <div id="trfAmountUsd" class="px-1 -mt-2 text-[11px] font-bold text-slate-400"></div>
                 <button type="button" onclick="window.doTransferSignature()" class="action-btn w-full mt-2">确认转账</button>
             </div>`);
 
@@ -294,6 +295,7 @@ export function mountModalHandlers() {
         if (chevron) chevron.classList.remove('rotate-180');
         document.removeEventListener('click', closeTrfDropdown, true);
         window.updateTrfBalanceHint();
+        window.updateTrfAmountUsd();
     };
 
     window.updateTrfBalanceHint = function() {
@@ -304,6 +306,20 @@ export function mountModalHandlers() {
         if (hintEl) {
             hintEl.textContent = `可用余额：${balance} ${symbol}`;
         }
+    };
+
+    window.updateTrfAmountUsd = function() {
+        const el = document.getElementById('trfAmountUsd');
+        if (!el) return;
+        const symbol = document.getElementById('trfToken')?.value || 'NEOC';
+        const amount = parseFloat(document.getElementById('trfAmount')?.value || 0);
+        if (!amount || amount <= 0) {
+            el.textContent = '';
+            return;
+        }
+        const price = symbol === 'NUSD' ? 1 : (parseFloat(window.currentPrices?.[symbol]) || 0);
+        const usd = amount * price;
+        el.textContent = `≈ $${usd >= 1 ? usd.toFixed(2) : usd.toFixed(4)}`;
     };
 
     const EXCHANGES = {
