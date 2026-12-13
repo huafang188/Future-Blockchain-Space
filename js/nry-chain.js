@@ -713,7 +713,7 @@
             var use = hours.slice(-need);
             for (var j = 0; j < use.length; j++) src = src.concat(refineHour(use[j], cfg.sub));
         }
-        if (src.length > cfg.count) src = src.slice(-cfg.count);
+
         return src.map(function (x) { return { t: x.t, o: x.o, h: x.h, l: x.l, c: x.c }; });
     }
 
@@ -1476,7 +1476,7 @@
             var plotW = Math.max(20, rect.width - 46);
             var count = visibleCount(plotW);
             var dx = e.clientX - startX;
-            var delta = Math.round(-dx / CANDLE_STEP);
+            var delta = Math.round(dx / CANDLE_STEP);
             var maxOff = Math.max(0, state.candles.length - count);
             state.viewOffset = Math.max(0, Math.min(maxOff, startOff + delta));
             renderCandles();
