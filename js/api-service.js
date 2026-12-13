@@ -396,10 +396,12 @@ export async function fetchUserData(address, options = {}) {
         }
 
         if (data.allPrices) {
-            const normalizedPrices = {};
+            // 合并而非整体替换：避免后端冷启动/部分缺失时覆盖掉公开价格（ncLoadPublicPrices 已拉到的价）
+            const normalizedPrices = window.currentPrices || {};
             Object.keys(data.allPrices).forEach(key => {
                 if (key === 'NRY') return;
-                normalizedPrices[key.toUpperCase()] = parseFloat(data.allPrices[key]);
+                const v = parseFloat(data.allPrices[key]);
+                if (v > 0 && isFinite(v)) normalizedPrices[key.toUpperCase()] = v;
             });
             if (window.currentPrices && window.currentPrices.NRY) {
                 normalizedPrices['NRY'] = window.currentPrices.NRY;
@@ -699,6 +701,8 @@ export async function refreshBalances() {
     try {
         if (window.ncLoadMarket) window.ncLoadMarket();
         if (window.ncLoadKlines) window.ncLoadKlines();
+        if (window.ncLoadPublicPrices) window.ncLoadPublicPrices();
+        if (window.ncLoadAssetKlines) window.ncLoadAssetKlines();
         if (address) {
             await fetchUserData(address, { silent: true });
             if (window.refreshNryMining) window.refreshNryMining(address);
