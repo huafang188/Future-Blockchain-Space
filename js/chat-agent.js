@@ -4,14 +4,62 @@
 
     const STORAGE_KEY = 'fbs_agent_history';
     const API_URL = 'https://api.neoneo.ink/api/chat';
-    const MAX_HISTORY = 20; 
+    const MAX_HISTORY = 20;
 
-    const QUICK_QUESTIONS = {
-        founder: "请详细介绍 NEO 生态的创始人 Igor Runets，包括他的教育背景、创立 BitRiver 的经历、布拉茨克矿场、与 Gazprom Neft 的合作、以及在 2026 年推动 AI 数据中心转型的动态。",
-        price: "NEO 矿机的价格是多少？电费怎么算？矿机有什么规格？日产量多少？",
-        ai: "请详细介绍 NEO 的 AI 战略，包括与 OpenAI 的合作、去中心化 AI 算力网络、隐私安全计算和 Web3 智能体生态的布局。",
-        withdraw: "NEO 提现和兑换 USDT 的规则是什么？兑换滑点是多少？提现手续费怎么收？多久到账？如果超过 2 小时未到账怎么办？"
-    };
+    const SYSTEM_PROMPT = [
+        '你是「NEO AI」，NEO AI 算力矩阵生态的官方智能助手。请用与用户相同的语言友好回答，回答简洁、结构清晰，可用条目列举。',
+        '',
+        'NEO AI 算力矩阵是一个「区块链 + AI 算力」生态平台，主要功能模块：',
+        '- 首页：行情、公告、核心数据与快捷入口。',
+        '- 算力市场（market）：矿机与算力产品选购、投资。',
+        '- 机房设备（device）：3D 服务器机柜在线选购，覆盖从单卡工作站到 48U 超算集群的多档预算，支持加入选购清单并提交订单需求。',
+        '- NEO 公链（chain）：独立的区块链浏览器（explorer.html）。',
+        '- 学院（academy）：NEO 相关知识科普与教程。',
+        '- 交易（trade）：行情与交易数据。',
+        '- 生态（mine）：质押挖矿（NRY/NUSD）、LP 质押、团队业绩、股东分红。',
+        '- 钱包（user）：余额、提现、兑换、绑定推荐人、资产管理。',
+        '',
+        '平台币种：NEO、NEX、NET、NEA、NRY、NCL、NUSD、NEOC；NUSD 为站内稳定等值单位，NRY 为生态通证。',
+        '质押/挖矿核心规则：算力 = 质押价值 × 2；每日释放 = 算力 × 1%（按当日价格折算）；直推/间推有推荐奖励；NRY 提取会扣除一定手续费。',
+        '',
+        '回答要求：',
+        '- 若用户询问某功能如何操作，给出清晰步骤，并尽量附上可跳转动作。',
+        '- 引导跳转时，使用如下格式输出（一行一个，标签简短）：',
+        '  [[page:home|返回首页]] [[page:market|算力市场]] [[page:device|机房设备]] [[page:trade|交易]] [[page:mine|生态质押]] [[page:user|钱包]] [[page:academy|学院]]',
+        '- 不要编造不存在的功能或收益承诺；涉及实时余额、算力、质押等，请结合下文「当前用户数据」作答。'
+    ].join('\n');
+
+    function buildUserContext() {
+        var parts = [];
+        var addr = window.currentAddress || (typeof localStorage !== 'undefined' && localStorage.getItem('fbs_address'));
+        if (addr) parts.push('钱包地址 ' + addr);
+
+        var b = window.userBalances || {};
+        var balKeys = ['NEO', 'NEX', 'NET', 'NEA', 'NRY', 'NCL', 'NUSD', 'NEOC', 'USDT'];
+        var balArr = [];
+        balKeys.forEach(function (k) {
+            var v = b[k];
+            if (v !== null && v !== undefined && v !== '') balArr.push(k + '=' + v);
+        });
+        if (balArr.length) parts.push('账户余额 ' + balArr.join(', '));
+
+        var info = window.currentUserInfo || {};
+        if (info.inviteCode) parts.push('推荐码 ' + info.inviteCode);
+        if (info.inviter && info.inviter !== '---') parts.push('推荐人 ' + info.inviter);
+        if (info.team) parts.push('团队 ' + info.team);
+
+        var mu = (window.nryMiningData && window.nryMiningData.user) || {};
+        var mp = [];
+        if (mu.identity) mp.push('等级 ' + mu.identity);
+        if (mu.stake !== null && mu.stake !== undefined && mu.stake !== '') mp.push('质押 ' + mu.stake + ' NUSD');
+        if (mu.hashrate !== null && mu.hashrate !== undefined && mu.hashrate !== '') mp.push('算力 ' + mu.hashrate + ' NUSD');
+        if (mu.income !== null && mu.income !== undefined && mu.income !== '') mp.push('累计收益 ' + mu.income + ' NUSD');
+        if (mu.pending !== null && mu.pending !== undefined && mu.pending !== '') mp.push('待领取 ' + mu.pending + ' NRY');
+        if (mp.length) parts.push('质押挖矿 ' + mp.join(', '));
+
+        if (!parts.length) return '';
+        return '【当前用户数据】' + parts.join('；') + '。';
+    }
 
     let isResponding = false;
 
@@ -50,6 +98,25 @@
         }).join('');
     }
 
+    const VALID_PAGES = ['home', 'agent', 'trade', 'mine', 'user', 'academy', 'market', 'device'];
+
+    function renderRichText(text) {
+        const actions = [];
+        const withPlaceholders = String(text).replace(/\[\[page:([a-zA-Z_-]+)\|([^\]]+)\]\]/g, function (m, page, label) {
+            if (VALID_PAGES.indexOf(page) === -1) return m;
+            actions.push({ page: page, label: label });
+            return '\u0000' + (actions.length - 1) + '\u0000';
+        });
+        let html = formatAgentText(withPlaceholders);
+        for (let i = 0; i < actions.length; i++) {
+            const a = actions[i];
+            const btn = '<button type="button" class="fbs-action-btn" onclick="window.switchPage(\'' + a.page + '\')">' +
+                escapeHtml(a.label) + '<i class="fas fa-chevron-right"></i></button>';
+            html = html.split('\u0000' + i + '\u0000').join(btn);
+        }
+        return html;
+    }
+
     function renderMessage(role, content, opts) {
         opts = opts || {};
         const container = document.getElementById('agentMessages');
@@ -70,7 +137,7 @@
         const bubble = document.createElement('div');
         bubble.className = 'fbs-msg-bubble';
         if (role === 'ai') {
-            bubble.innerHTML = formatAgentText(content);
+            bubble.innerHTML = renderRichText(content);
         } else {
             bubble.textContent = content || '';
         }
@@ -167,11 +234,16 @@
 
     async function streamChat(history) {
         const lang = (localStorage.getItem('fbs_lang') || 'zh-CN').split('-')[0];
+        const messages = [{ role: 'system', content: SYSTEM_PROMPT }];
+        const ctx = buildUserContext();
+        if (ctx) messages.push({ role: 'system', content: ctx });
+        for (let i = Math.max(0, history.length - 12); i < history.length; i++) messages.push(history[i]);
+
         const resp = await fetch(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                messages: history.slice(-12), 
+                messages: messages,
                 lang: lang
             })
         });
@@ -244,10 +316,6 @@
         sendUserMessage(input.value);
     };
 
-    window.sendQuickMessage = function (key) {
-        const text = (window.i18n && window.i18n('agent_q_' + key + '_full')) || QUICK_QUESTIONS[key];
-        if (text) sendUserMessage(text);
-    };
 
     window.clearAgentChat = function () {
         if (!confirm((window.i18n && window.i18n('agent_clear_confirm')) || '确定清空所有对话？')) return;

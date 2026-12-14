@@ -16,6 +16,15 @@ window.switchPage = function(page) {
     if (navEl) navEl.classList.add('active');
 
     document.body.classList.toggle('agent-active', page === 'agent');
+    document.body.classList.toggle('device-active', page === 'device');
+
+    if (page === 'device') {
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                if (typeof window.initDeviceView === 'function') window.initDeviceView();
+            });
+        });
+    }
 
     var lang = localStorage.getItem('fbs_lang') || 'zh-CN';
     var dict = (window.i18nData && window.i18nData[lang]) || (window.i18nData && window.i18nData['zh-CN']) || {};

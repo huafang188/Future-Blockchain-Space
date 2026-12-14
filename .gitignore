@@ -10,3 +10,8 @@ GAS-6.js
 
 # NEOC 只读 RPC 节点（独立目录，不推送）
 neoc-rpc/
+# IDE 临时目录
+.arts/
+
+# 行情 K 线数据（手动生成，绝不进 git）
+行情*.tsv
