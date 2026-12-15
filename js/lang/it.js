@@ -1654,6 +1654,7 @@ window.i18nData['it'] = {
     dv_idle: "Idle",
     dv_full_load: "Full",
     dv_cur_price: "Current price",
+    dv_buy_now: "Buy Now",
     dv_add_cart: "Add",
     dv_cart: "Selection",
     dv_cart_total: "Total",

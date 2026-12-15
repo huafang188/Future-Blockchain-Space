@@ -1343,6 +1343,7 @@ window.i18nData['zh-CN'] = {
     dv_idle: "待机",
     dv_full_load: "满载",
     dv_cur_price: "当前整机价格",
+    dv_buy_now: "立即下单",
     dv_add_cart: "加入选购",
     dv_cart: "选购清单",
     dv_cart_total: "合计金额",

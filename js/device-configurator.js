@@ -852,6 +852,7 @@
             });
 
             setupLights();
+            setupEnvironmentMap();
             buildEnvironment();
             buildServerRack();
             initHotspots();
@@ -889,6 +890,53 @@
             coreLight.position.set(0, 2.0, 0.2);
             coreLight.name = 'coreInternalLight';
             scene.add(coreLight);
+
+            // 前方白色高光点光源（强化金属反光锐度）
+            const highlightLight = new THREE.PointLight(0xffffff, 3.2, 9);
+            highlightLight.position.set(0, 3.6, 4.6);
+            scene.add(highlightLight);
+
+            // 侧后方冷白轮廓光（勾勒金属边缘）
+            const rimLight = new THREE.DirectionalLight(0xbfdbfe, 1.1);
+            rimLight.position.set(-4, 3, -5);
+            scene.add(rimLight);
+        }
+
+        /**
+         * 程序化生成工作室环境贴图，赋予金属材质真实反射（无外部贴图依赖）
+         */
+        function setupEnvironmentMap() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            const bg = ctx.createLinearGradient(0, 0, 1024, 0);
+            bg.addColorStop(0, '#0b0616');
+            bg.addColorStop(0.2, '#23104a');
+            bg.addColorStop(0.38, '#b9a6ff');
+            bg.addColorStop(0.5, '#ffffff');
+            bg.addColorStop(0.62, '#aee4ff');
+            bg.addColorStop(0.82, '#16344e');
+            bg.addColorStop(1, '#090512');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 1024, 512);
+
+            const topGlow = ctx.createLinearGradient(0, 0, 0, 260);
+            topGlow.addColorStop(0, 'rgba(255,255,255,0.95)');
+            topGlow.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = topGlow;
+            ctx.fillRect(0, 0, 1024, 260);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.mapping = THREE.EquirectangularReflectionMapping;
+            tex.encoding = THREE.sRGBEncoding;
+
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            const envMap = pmrem.fromEquirectangular(tex).texture;
+            scene.environment = envMap;
+            tex.dispose();
+            pmrem.dispose();
         }
 
         function buildEnvironment() {
@@ -986,20 +1034,44 @@
             const shadeFactor = 0.82 + (state.selectedIndex / Math.max(1, SERVER_CONFIGS.length - 1)) * 0.55;
             const frameColor = shadeColor(spec.frameColor, shadeFactor);
 
-            const frameMat = new THREE.MeshStandardMaterial({
+            const frameMat = new THREE.MeshPhysicalMaterial({
                 color: frameColor,
-                metalness: 0.85,
-                roughness: 0.28,
+                metalness: 1.0,
+                roughness: 0.24,
                 emissive: new THREE.Color(spec.accentColor),
-                emissiveIntensity: 0.22
+                emissiveIntensity: 0.18,
+                clearcoat: 0.55,
+                clearcoatRoughness: 0.28
             });
-            const darkMetalMat = new THREE.MeshStandardMaterial({
-                color: 0x110b1f,
-                metalness: 0.75,
-                roughness: 0.35
+            const darkMetalMat = new THREE.MeshPhysicalMaterial({
+                color: 0x171226,
+                metalness: 0.92,
+                roughness: 0.38,
+                clearcoat: 0.4,
+                clearcoatRoughness: 0.35
             });
             const neonCyanMat = new THREE.MeshBasicMaterial({ color: spec.secondaryColor });
             const neonPurpleMat = new THREE.MeshBasicMaterial({ color: spec.accentColor });
+
+            // 多色材质体系（告别单色，丰富金属与 LED 层次）
+            const goldMat = new THREE.MeshPhysicalMaterial({
+                color: 0xf6c453, metalness: 1.0, roughness: 0.14,
+                emissive: 0x6b4a00, emissiveIntensity: 0.12,
+                clearcoat: 1.0, clearcoatRoughness: 0.1
+            });
+            const copperMat = new THREE.MeshPhysicalMaterial({
+                color: 0xd97757, metalness: 1.0, roughness: 0.22,
+                emissive: 0x5c2a12, emissiveIntensity: 0.1,
+                clearcoat: 0.75, clearcoatRoughness: 0.2
+            });
+            const ledPalette = [
+                new THREE.MeshBasicMaterial({ color: 0x34d399 }),
+                new THREE.MeshBasicMaterial({ color: 0xfbbf24 }),
+                new THREE.MeshBasicMaterial({ color: 0xfb7185 }),
+                new THREE.MeshBasicMaterial({ color: 0xf8fafc }),
+                new THREE.MeshBasicMaterial({ color: 0xf472b6 }),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+            ];
 
             // 1. 机柜底座与顶盖
             const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(rackW + 0.06, 0.12, rackD + 0.06), frameMat);
@@ -1008,16 +1080,45 @@
             baseMesh.receiveShadow = true;
             serverGroup.add(baseMesh);
 
+            // 底座四角金色脚垫
+            const footGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.035, 16);
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(sgn => {
+                const foot = new THREE.Mesh(footGeo, goldMat);
+                foot.position.set(sgn[0] * (rackW / 2 + 0.01), 0.02, sgn[1] * (rackD / 2 + 0.01));
+                serverGroup.add(foot);
+            });
+
             const topMesh = new THREE.Mesh(new THREE.BoxGeometry(rackW + 0.06, 0.12, rackD + 0.06), frameMat);
             topMesh.position.y = rackH + 0.06;
             topMesh.castShadow = true;
             serverGroup.add(topMesh);
 
+            // 顶盖散热格栅（细密横向鳍片，金属质感）
+            const ventGeo = new THREE.BoxGeometry(rackW - 0.18, 0.016, rackD - 0.2);
+            for (let i = 0; i < 4; i++) {
+                const vent = new THREE.Mesh(ventGeo, darkMetalMat);
+                vent.position.set(0, rackH + 0.125, -rackD / 2 + 0.1 + i * ((rackD - 0.2) / 3));
+                serverGroup.add(vent);
+            }
+
+            // 顶盖前沿 RGB 多色跑马灯条
             const topGlowStrip = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.1, 0.022, 0.022), neonCyanMat);
             topGlowStrip.position.set(0, rackH + 0.06, rackD / 2 + 0.032);
             serverGroup.add(topGlowStrip);
 
-            // 2. 四根立柱
+            const topRgbCount = 8;
+            for (let i = 0; i < topRgbCount; i++) {
+                const seg = new THREE.Mesh(
+                    new THREE.BoxGeometry((rackW - 0.12) / topRgbCount - 0.006, 0.012, 0.012),
+                    ledPalette[i % ledPalette.length]
+                );
+                const sx = -(rackW - 0.12) / 2 + (i + 0.5) * ((rackW - 0.12) / topRgbCount);
+                seg.position.set(sx, rackH + 0.095, rackD / 2 + 0.03);
+                serverGroup.add(seg);
+                statusLeds.push({ mesh: seg, phase: i * 0.35 });
+            }
+
+            // 2. 四根立柱（带竖直多色刻度灯条）
             const pillarGeo = new THREE.BoxGeometry(0.075, rackH, 0.075);
             const pillarOffsets = [
                 [-rackW / 2 + 0.04, rackH / 2 + 0.06, rackD / 2 - 0.04],
@@ -1025,11 +1126,19 @@
                 [-rackW / 2 + 0.04, rackH / 2 + 0.06, -rackD / 2 + 0.04],
                 [ rackW / 2 - 0.04, rackH / 2 + 0.06, -rackD / 2 + 0.04]
             ];
-            pillarOffsets.forEach(pos => {
+            pillarOffsets.forEach((pos, pi) => {
                 const pillar = new THREE.Mesh(pillarGeo, frameMat);
                 pillar.position.set(...pos);
                 pillar.castShadow = true;
                 serverGroup.add(pillar);
+
+                const strip = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.02, rackH - 0.3, 0.02),
+                    ledPalette[(pi * 2 + 1) % ledPalette.length]
+                );
+                const stripX = pos[0] > 0 ? pos[0] - 0.048 : pos[0] + 0.048;
+                strip.position.set(stripX, pos[1], pos[2]);
+                serverGroup.add(strip);
             });
 
             // 3. 左右侧板
@@ -1039,13 +1148,15 @@
             const accentHexStr = '#' + spec.accentColor.toString(16).padStart(6, '0');
             const secondaryHexStr = '#' + spec.secondaryColor.toString(16).padStart(6, '0');
             const sideTex = createNeuralSideTexture(accentHexStr, secondaryHexStr);
-            const sideMat = new THREE.MeshStandardMaterial({
+            const sideMat = new THREE.MeshPhysicalMaterial({
                 map: sideTex,
                 emissiveMap: sideTex,
                 emissive: new THREE.Color(spec.accentColor),
-                emissiveIntensity: 0.75,
-                metalness: 0.65,
-                roughness: 0.3
+                emissiveIntensity: 0.7,
+                metalness: 0.7,
+                roughness: 0.28,
+                clearcoat: 0.8,
+                clearcoatRoughness: 0.15
             });
 
             const leftPanel = new THREE.Mesh(new THREE.BoxGeometry(0.028, rackH - 0.06, rackD - 0.08), sideMat);
@@ -1073,14 +1184,29 @@
                 const spanW = rackW - 0.26;
                 const stepX = psuCount > 1 ? spanW / (psuCount - 1) : 0;
                 const px = psuCount > 1 ? -spanW / 2 + i * stepX : 0;
-                const psuModule = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.14, spanW / psuCount * 0.8), psuH * 0.72, 0.06), frameMat);
+                const psuW = Math.min(0.14, spanW / psuCount * 0.8);
+                const psuModule = new THREE.Mesh(new THREE.BoxGeometry(psuW, psuH * 0.72, 0.06), frameMat);
                 psuModule.position.set(px, 0.14 + psuH / 2, rackD / 2 - 0.11);
                 serverGroup.add(psuModule);
 
-                const led = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.014, 0.01), neonCyanMat);
+                // 金色热插拔把手
+                const handle = new THREE.Mesh(new THREE.BoxGeometry(psuW * 0.7, 0.02, 0.028), goldMat);
+                handle.position.set(px, 0.14 + psuH * 0.94, rackD / 2 - 0.13);
+                serverGroup.add(handle);
+
+                // 双色状态 LED（绿=正常 / 琥珀=负载，红=告警 循环点缀）
+                const led = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.038, 0.014, 0.01),
+                    i % 4 === 3 ? ledPalette[2] : (i % 2 === 0 ? ledPalette[0] : ledPalette[1])
+                );
                 led.position.set(px, 0.14 + psuH * 0.82, rackD / 2 - 0.075);
                 serverGroup.add(led);
                 statusLeds.push({ mesh: led, phase: i * 0.7 });
+
+                // 底部散热风口金属条
+                const ventBar = new THREE.Mesh(new THREE.BoxGeometry(psuW * 0.82, 0.012, 0.02), darkMetalMat);
+                ventBar.position.set(px, 0.14 + psuH * 0.1, rackD / 2 - 0.1);
+                serverGroup.add(ventBar);
             }
 
             // 风扇墙模组（爆炸视图向前抽出）
@@ -1102,31 +1228,39 @@
                     const fz = rackD * 0.26 + 0.13;
 
                     const ring = new THREE.Mesh(
-                        new THREE.TorusGeometry(fanRadius, 0.011, 12, 28),
+                        new THREE.TorusGeometry(fanRadius, 0.012, 14, 32),
                         row === 0 ? neonPurpleMat : neonCyanMat
                     );
                     ring.position.set(fx, fy, fz);
                     fanWallGroup.add(ring);
 
+                    // 外层金属护圈
+                    const guard = new THREE.Mesh(new THREE.TorusGeometry(fanRadius + 0.022, 0.006, 10, 32), darkMetalMat);
+                    guard.position.set(fx, fy, fz);
+                    fanWallGroup.add(guard);
+
                     const bladePivot = new THREE.Group();
                     bladePivot.position.set(fx, fy, fz - 0.01);
-                    const hub = new THREE.Mesh(new THREE.CylinderGeometry(fanRadius * 0.28, fanRadius * 0.28, 0.025, 14), frameMat);
+                    const hub = new THREE.Mesh(new THREE.CylinderGeometry(fanRadius * 0.26, fanRadius * 0.26, 0.028, 18), goldMat);
                     hub.rotation.x = Math.PI / 2;
                     bladePivot.add(hub);
 
-                    const bladeMat = new THREE.MeshStandardMaterial({
-                        color: 0x3b2667,
-                        emissive: spec.accentColor,
-                        emissiveIntensity: 0.4,
-                        metalness: 0.6,
-                        roughness: 0.3
+                    const bladeColor = (col + row) % ledPalette.length;
+                    const bladeMat = new THREE.MeshPhysicalMaterial({
+                        color: 0x2b1a4d,
+                        emissive: ledPalette[bladeColor].color,
+                        emissiveIntensity: 0.55,
+                        metalness: 0.7,
+                        roughness: 0.25,
+                        clearcoat: 0.6,
+                        clearcoatRoughness: 0.2
                     });
-                    for (let b = 0; b < 6; b++) {
-                        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.022, fanRadius * 0.85, 0.008), bladeMat);
-                        const angle = (b / 6) * Math.PI * 2;
+                    for (let b = 0; b < 9; b++) {
+                        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.02, fanRadius * 0.82, 0.008), bladeMat);
+                        const angle = (b / 9) * Math.PI * 2;
                         blade.position.set(Math.cos(angle) * fanRadius * 0.52, Math.sin(angle) * fanRadius * 0.52, 0);
-                        blade.rotation.z = angle + 0.4;
-                        blade.rotation.y = 0.35;
+                        blade.rotation.z = angle + 0.5;
+                        blade.rotation.y = 0.38;
                         bladePivot.add(blade);
                     }
                     fanWallGroup.add(bladePivot);
@@ -1145,40 +1279,65 @@
             hgBase.position.set(0, coreY, 0);
             gpuCoreGroup.add(hgBase);
 
-            const heatsinkMat = new THREE.MeshStandardMaterial({
-                color: spec.hasLiquid ? 0x1e3a5f : 0x4c3575,
-                metalness: 0.9,
-                roughness: 0.2
+            const heatsinkMat = new THREE.MeshPhysicalMaterial({
+                color: spec.hasLiquid ? 0x24486b : 0x5a3d8f,
+                metalness: 1.0,
+                roughness: 0.32,
+                emissive: spec.hasLiquid ? 0x0a1a2a : 0x1c0f3a,
+                emissiveIntensity: 0.28,
+                clearcoat: 0.5,
+                clearcoatRoughness: 0.3
             });
 
             const gpuCols = cfg.gpuCount === 1 ? 1 : (cfg.gpuCount === 2 ? 2 : 4);
             const gpuRows = cfg.gpuCount >= 8 ? 2 : 1;
             const cardW = Math.min(0.22, (rackW - 0.28) / gpuCols - 0.03);
             const cardH = Math.min(0.32, (coreH - 0.12) / gpuRows - 0.04);
+            const cardD = rackD * 0.42;
+
+            const finGeo = new THREE.BoxGeometry(cardW * 0.9, 0.018, cardD * 0.18);
+            const finCount = 5;
 
             for (let row = 0; row < gpuRows; row++) {
                 for (let col = 0; col < gpuCols; col++) {
                     const gx = gpuCols > 1 ? -(rackW - 0.34) / 2 + col * ((rackW - 0.34) / (gpuCols - 1)) : 0;
                     const gy = gpuRows > 1 ? coreY - coreH * 0.22 + row * (coreH * 0.44) : coreY;
                     const gz = rackD * 0.2;
+                    const ledIdx = (row * gpuCols + col) % ledPalette.length;
 
-                    const gpuCard = new THREE.Mesh(new THREE.BoxGeometry(cardW, cardH, rackD * 0.42), heatsinkMat);
+                    const gpuCard = new THREE.Mesh(new THREE.BoxGeometry(cardW, cardH, cardD), heatsinkMat);
                     gpuCard.position.set(gx, gy, gz);
                     gpuCoreGroup.add(gpuCard);
 
-                    const glowBar = new THREE.Mesh(
-                        new THREE.BoxGeometry(cardW * 0.78, 0.02, 0.02),
-                        (row + col) % 2 === 0 ? neonCyanMat : neonPurpleMat
-                    );
-                    glowBar.position.set(gx, gy + cardH * 0.35, gz + rackD * 0.215);
-                    gpuCoreGroup.add(glowBar);
-                    statusLeds.push({ mesh: glowBar, phase: (row * 4 + col) * 0.45 });
+                    // 正面散热鳍片阵列（层叠金属片）
+                    for (let f = 0; f < finCount; f++) {
+                        const fin = new THREE.Mesh(finGeo, darkMetalMat);
+                        const fy = gy - cardH * 0.34 + f * (cardH * 0.68 / (finCount - 1));
+                        fin.position.set(gx, fy, gz + cardD * 0.32);
+                        gpuCoreGroup.add(fin);
+                    }
 
-                    // 液冷冷板管路或风冷鳍片导流
+                    // 底部金色金手指
+                    const finger = new THREE.Mesh(new THREE.BoxGeometry(cardW * 0.92, 0.03, cardD * 0.1), goldMat);
+                    finger.position.set(gx, gy - cardH * 0.46, gz);
+                    gpuCoreGroup.add(finger);
+
+                    // 多色品牌发光条
+                    const glowBar = new THREE.Mesh(
+                        new THREE.BoxGeometry(cardW * 0.7, 0.02, 0.02),
+                        ledPalette[ledIdx]
+                    );
+                    glowBar.position.set(gx, gy + cardH * 0.38, gz + cardD * 0.52);
+                    gpuCoreGroup.add(glowBar);
+                    statusLeds.push({ mesh: glowBar, phase: ledIdx * 0.5 });
+
+                    // 液冷：铜色进出水双管；风冷：顶部导流鳍片
                     if (spec.hasLiquid) {
-                        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, cardH * 1.15, 8), neonCyanMat);
-                        pipe.position.set(gx + cardW * 0.32, gy, gz + rackD * 0.215);
-                        gpuCoreGroup.add(pipe);
+                        [-1, 1].forEach(sgn => {
+                            const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, cardH * 1.1, 10), copperMat);
+                            pipe.position.set(gx + sgn * cardW * 0.3, gy, gz + cardD * 0.5);
+                            gpuCoreGroup.add(pipe);
+                        });
                     }
                 }
             }
@@ -1192,6 +1351,21 @@
             nodeBox.position.set(0, topNodeY, 0);
             topSwitchGroup.add(nodeBox);
 
+            // 主控节点前端多色端口指示灯阵列
+            const nodePortCount = 6;
+            for (let i = 0; i < nodePortCount; i++) {
+                const port = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.02), ledPalette[i % ledPalette.length]);
+                const ppx = -(rackW - 0.34) / 2 + i * ((rackW - 0.34) / (nodePortCount - 1));
+                port.position.set(ppx, topNodeY, rackD / 2 - 0.1);
+                topSwitchGroup.add(port);
+                statusLeds.push({ mesh: port, phase: i * 0.6 });
+            }
+
+            // 金色铭牌
+            const nameplate = new THREE.Mesh(new THREE.BoxGeometry(rackW * 0.32, 0.05, 0.012), goldMat);
+            nameplate.position.set(0, topNodeY - Math.min(0.28, rackH * 0.1) * 0.52, rackD / 2 - 0.09);
+            topSwitchGroup.add(nameplate);
+
             if (spec.isCluster) {
                 const switchBox = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.12, 0.22, rackD - 0.18), darkMetalMat);
                 switchBox.position.set(0, rackH + 0.23, 0);
@@ -1200,6 +1374,16 @@
                 const switchGlow = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.2, 0.024, 0.024), neonCyanMat);
                 switchGlow.position.set(0, rackH + 0.23, rackD / 2 - 0.08);
                 topSwitchGroup.add(switchGlow);
+
+                // 顶置交换机多色端口阵列
+                const swPortCount = 9;
+                for (let i = 0; i < swPortCount; i++) {
+                    const swPort = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.02), ledPalette[(i + 2) % ledPalette.length]);
+                    const spx = -(rackW - 0.26) / 2 + i * ((rackW - 0.26) / (swPortCount - 1));
+                    swPort.position.set(spx, rackH + 0.23, rackD / 2 - 0.08);
+                    topSwitchGroup.add(swPort);
+                    statusLeds.push({ mesh: swPort, phase: i * 0.5 });
+                }
             }
 
             // 5. 背部高速光模块与线缆（爆炸视图向后展开）
@@ -1217,7 +1401,7 @@
                 const py = rackH * 0.65;
                 const pz = -rackD / 2 + 0.04;
 
-                const transceiver = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.12, 0.07), neonCyanMat);
+                const transceiver = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.12, 0.07), i % 3 === 0 ? goldMat : neonCyanMat);
                 transceiver.position.set(px, py, pz);
                 backCableGroup.add(transceiver);
 
@@ -1229,7 +1413,7 @@
                 ]);
                 const cableGeo = new THREE.TubeGeometry(cableCurve, 20, 0.01, 6, false);
                 const cableMat = new THREE.MeshBasicMaterial({
-                    color: i % 2 === 0 ? spec.secondaryColor : spec.accentColor
+                    color: ledPalette[i % ledPalette.length].color
                 });
                 const cableMesh = new THREE.Mesh(cableGeo, cableMat);
                 backCableGroup.add(cableMesh);
@@ -1270,6 +1454,24 @@
             const doorStripR = new THREE.Mesh(new THREE.BoxGeometry(0.014, doorH - 0.18, 0.014), neonCyanMat);
             doorStripR.position.set(doorW / 2 - 0.06, 0, 0.02);
             doorFrameGroup.add(doorStripR);
+
+            // 金色门把手
+            const handleBar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.05), goldMat);
+            handleBar.position.set(doorW / 2 - 0.045, doorH * 0.18, 0.045);
+            doorFrameGroup.add(handleBar);
+
+            // 门顶多色状态指示灯带
+            const doorLedCount = 6;
+            for (let i = 0; i < doorLedCount; i++) {
+                const dLed = new THREE.Mesh(
+                    new THREE.BoxGeometry(doorW / doorLedCount - 0.05, 0.02, 0.02),
+                    ledPalette[i % ledPalette.length]
+                );
+                const dlx = -doorW / 2 + 0.1 + i * ((doorW - 0.2) / doorLedCount);
+                dLed.position.set(dlx, doorH / 2 - 0.02, 0.03);
+                doorFrameGroup.add(dLed);
+                statusLeds.push({ mesh: dLed, phase: i * 0.8 });
+            }
 
             const meshDoorTex = createMeshDoorTexture();
             const glassDoorMat = new THREE.MeshPhysicalMaterial({
@@ -1393,6 +1595,7 @@
             renderModelTabs();
             const purchasePrice = document.getElementById('purchase-price');
             if (purchasePrice) purchasePrice.textContent = SERVER_CONFIGS[safeIdx].budget;
+            updatePurchaseNry();
 
             const activeViewBtn = document.querySelector('.view-btn.active');
             const preset = getCameraPreset(activeViewBtn ? activeViewBtn.dataset.view : 'front');
@@ -1799,15 +2002,7 @@
         }
 
 
-        // —— 选购车：只在本机浏览器内维护选购状态，未连接真实支付服务 ——
-        var cart = new Map();
-        var money = function (value) { return '$' + Number(value || 0).toLocaleString('en-US'); };
-        function shortGpuName(cfg){ return cfg.gpu.replace(/^\d+×\s*/, '').split('(')[0].trim(); }
-        function showShopToast(message){
-            const el=document.getElementById('shop-toast'); if(!el)return;
-            el.textContent=message; el.classList.add('show');
-            clearTimeout(showShopToast.timer); showShopToast.timer=setTimeout(()=>el.classList.remove('show'),2300);
-        }
+
         function renderModelTabs(){
             const nav=document.getElementById('model-tabs'); if(!nav)return;
             nav.innerHTML=SERVER_CONFIGS.map((cfg,i)=>`<button class="model-tab ${i===state.selectedIndex?'active':''}" data-model-index="${i}">${String(i+1).padStart(2,'0')} · ${cfg.budget}</button>`).join('');
@@ -1840,56 +2035,56 @@
                 if(moved){e.stopPropagation();e.preventDefault();moved=false;}
             },true);
         }
-        function openCart(){ document.getElementById('cart-sheet').classList.add('show'); document.getElementById('cart-backdrop').classList.add('show'); }
-        function closeCart(){ document.getElementById('cart-sheet').classList.remove('show'); document.getElementById('cart-backdrop').classList.remove('show'); }
-        function addSelectedToCart(){
-            const idx=state.selectedIndex; cart.set(idx,(cart.get(idx)||0)+1); renderCart();
-            showShopToast(t('dv_added'));
+        function formatNryAmount(v){
+            if(!isFinite(v) || v <= 0) return '--';
+            return Number(v.toFixed(6)).toLocaleString('en-US', { maximumFractionDigits: 6 });
         }
-        function changeCartQty(idx,delta){ const next=(cart.get(idx)||0)+delta; if(next<=0)cart.delete(idx);else cart.set(idx,next);renderCart(); }
-        function renderCart(){
-            const list=document.getElementById('cart-items'); let count=0,total=0;
-            cart.forEach((qty,idx)=>{count+=qty;total+=SERVER_CONFIGS[idx].price*qty;});
-            document.getElementById('cart-count').textContent=count;
-            document.getElementById('cart-total').textContent=money(total);
-            document.getElementById('checkout-btn').disabled=count===0;
-            if(!count){list.innerHTML='<div class="cart-empty">'+t('dv_cart_empty')+'</div>';return;}
-            list.innerHTML=[...cart.entries()].map(([idx,qty])=>{const cfg=SERVER_CONFIGS[idx];return `<article class="cart-item"><div><div class="cart-item-name">${cfg.formLabel} · ${shortGpuName(cfg)}</div><div class="cart-item-sub">${cfg.gpu}</div><div class="cart-actions"><button class="qty-btn" data-cart-action="minus" data-idx="${idx}">−</button><span class="qty-value">${qty}</span><button class="qty-btn" data-cart-action="plus" data-idx="${idx}">＋</button><button class="remove-btn" data-cart-action="remove" data-idx="${idx}">${t('dv_remove')}</button></div></div><div class="cart-item-price">${money(cfg.price*qty)}<div class="cart-item-sub">${money(cfg.price)}${t('dv_per_unit')}</div></div></article>`}).join('');
-            list.querySelectorAll('[data-cart-action]').forEach(btn=>btn.addEventListener('click',()=>{const idx=Number(btn.dataset.idx),act=btn.dataset.cartAction;if(act==='plus')changeCartQty(idx,1);else if(act==='minus')changeCartQty(idx,-1);else{cart.delete(idx);renderCart();}}));
+
+        // 将当前所选档位的美元价格实时折算成 NRY，写入购买栏
+        function updatePurchaseNry(){
+            const el = document.getElementById('purchase-nry');
+            if(!el) return;
+            const cfg = SERVER_CONFIGS[state.selectedIndex] || SERVER_CONFIGS[0];
+            const nryPrice = parseFloat(window.currentPrices && window.currentPrices.NRY) || 0;
+            if(nryPrice <= 0){ el.textContent = '≈ -- NRY'; return; }
+            el.textContent = '≈ ' + formatNryAmount(cfg.price / nryPrice) + ' NRY';
         }
-        function buildOrderText(){
-            var lines=[t('dv_order_title'),'------------------------'];var total=0;
-            cart.forEach((qty,idx)=>{var c=SERVER_CONFIGS[idx];total+=c.price*qty;lines.push(c.formLabel + ' | ' + c.gpu + ' | ' + t('dv_order_qty') + ' ' + qty + ' | ' + t('dv_order_subtotal') + ' ' + money(c.price*qty));});
-            lines.push('------------------------', t('dv_order_total') + '：' + money(total), t('dv_order_name') + '：' + (document.getElementById('buyer-name').value.trim()||t('dv_order_unfilled')), t('dv_order_contact') + '：' + (document.getElementById('buyer-contact').value.trim()||t('dv_order_unfilled')), t('dv_order_note') + '：' + (document.getElementById('buyer-note').value.trim()||t('dv_order_none')));
-            return lines.join('\n');
+
+        // 单一下单入口：用 NRY 购买当前档位服务器（后端业务类型 =「购买服务器」）
+        async function buyServer(){
+            if(!localStorage.getItem('fbs_address')){ alert('请先连接钱包'); return; }
+            const cfg = SERVER_CONFIGS[state.selectedIndex] || SERVER_CONFIGS[0];
+            const nryPrice = parseFloat(window.currentPrices && window.currentPrices.NRY) || 0;
+            if(nryPrice <= 0){ alert('NRY 价格加载中，请稍后重试'); return; }
+            const nryAmount = cfg.price / nryPrice;
+            const bal = parseFloat(window.userBalances && window.userBalances.NRY) || 0;
+            if(bal < nryAmount){
+                alert('NRY 余额不足\n\n需支付：' + nryAmount.toFixed(6) + ' NRY\n可用余额：' + bal.toFixed(6) + ' NRY\n\n请先充值');
+                return;
+            }
+            const remark = cfg.formLabel + ' | ' + cfg.gpu + ' | ' + cfg.budget + ' | ' + nryAmount.toFixed(6) + ' NRY';
+            if (typeof window.executeSignatureAction === 'function') {
+                await window.executeSignatureAction('购买服务器', nryAmount.toFixed(6), 'NRY', 'record_transaction', { remark });
+            } else {
+                alert('下单模块未就绪，请刷新页面后重试');
+            }
         }
-        function bindShopEvents(){
-            document.getElementById('add-cart-btn').addEventListener('click',addSelectedToCart);
-            document.getElementById('open-cart-btn').addEventListener('click',openCart);
-            document.getElementById('close-cart-btn').addEventListener('click',closeCart);
-            document.getElementById('cart-backdrop').addEventListener('click',closeCart);
-            document.getElementById('checkout-btn').addEventListener('click',()=>{if(cart.size){closeCart();document.getElementById('checkout-modal').classList.add('show');}});
-            document.getElementById('close-checkout-btn').addEventListener('click',()=>document.getElementById('checkout-modal').classList.remove('show'));
-            document.getElementById('submit-order-btn').addEventListener('click',async()=>{
-                if(!cart.size)return;
-                const text=buildOrderText();
-                try{await navigator.clipboard.writeText(text);document.getElementById('checkout-result').textContent=t('dv_result_copied');}
-                catch(e){document.getElementById('checkout-result').textContent=t('dv_result_generated');}
-                const result=document.getElementById('checkout-result');
-                let pre=document.getElementById('order-copy-preview'); if(!pre){pre=document.createElement('textarea');pre.id='order-copy-preview';pre.readOnly=true;pre.rows=6;pre.style.cssText='width:100%;margin-top:10px;padding:10px;border-radius:10px;background:#090711;color:#d8c9ed;border:1px solid #49366a;font-size:10px';document.querySelector('.checkout-card').appendChild(pre);}pre.value=text;
-                showShopToast(t('dv_result_toast'));
-            });
+
+        function bindBuyButton(){
+            const btn = document.getElementById('buy-server-btn');
+            if(btn) btn.addEventListener('click', buyServer);
         }
 
         window.initDeviceView = function () {
             if (initialized) return;
             initialized = true;
             init();
-            bindShopEvents();
+            bindBuyButton();
             renderModelTabs();
             initModelTabsDrag();
-            renderCart();
+            updatePurchaseNry();
             document.getElementById('purchase-price').textContent = SERVER_CONFIGS[state.selectedIndex].budget;
+            setInterval(updatePurchaseNry, 2000);
             animate();
         };
 
@@ -1897,7 +2092,7 @@
             if (!initialized) return;
             syncConfigUI();
             renderModelTabs();
-            renderCart();
+            updatePurchaseNry();
         });
 
 })();

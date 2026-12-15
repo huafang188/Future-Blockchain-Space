@@ -1657,6 +1657,7 @@ window.i18nData['zh-HK'] = {
     dv_idle: "待機",
     dv_full_load: "滿載",
     dv_cur_price: "當前整機價格",
+    dv_buy_now: "立即下單",
     dv_add_cart: "加入選購",
     dv_cart: "選購清單",
     dv_cart_total: "合計金額",
