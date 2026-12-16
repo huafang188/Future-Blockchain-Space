@@ -1417,6 +1417,7 @@ window.i18nData['zh-HK'] = {
     nc_sell: "賣出",
     nc_price: "價格 (NUSD)",
     nc_amount: "數量 (NRY)",
+    nc_amount_nusd: "金額 (NUSD)",
     nc_available: "可用",
     nc_total: "合計",
     nc_trade_btn_buy: "買入 NRY",

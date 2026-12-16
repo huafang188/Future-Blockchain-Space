@@ -1103,6 +1103,7 @@ window.i18nData['zh-CN'] = {
     nc_sell: "卖出",
     nc_price: "价格 (NUSD)",
     nc_amount: "数量 (NRY)",
+    nc_amount_nusd: "金额 (NUSD)",
     nc_available: "可用",
     nc_total: "合计",
     nc_trade_btn_buy: "买入 NRY",

@@ -1418,6 +1418,7 @@ window.i18nData['hi'] = {
     nc_sell: "बेचें",
     nc_price: "मूल्य (NUSD)",
     nc_amount: "मात्रा (NRY)",
+    nc_amount_nusd: "राशि (NUSD)",
     nc_available: "उपलब्ध",
     nc_total: "कुल",
     nc_trade_btn_buy: "NRY खरीदें",

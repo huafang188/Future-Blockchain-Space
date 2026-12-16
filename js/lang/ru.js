@@ -1413,6 +1413,7 @@ window.i18nData['ru'] = {
     nc_sell: "Продать",
     nc_price: "Цена (NUSD)",
     nc_amount: "Количество (NRY)",
+    nc_amount_nusd: "Сумма (NUSD)",
     nc_available: "Доступно",
     nc_total: "Итого",
     nc_trade_btn_buy: "Купить NRY",

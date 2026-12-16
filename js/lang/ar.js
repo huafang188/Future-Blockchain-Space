@@ -1419,6 +1419,7 @@ window.i18nData['ar'] = {
     nc_sell: "بيع",
     nc_price: "السعر (NUSD)",
     nc_amount: "الكمية (NRY)",
+    nc_amount_nusd: "المبلغ (NUSD)",
     nc_available: "المتاح",
     nc_total: "الإجمالي",
     nc_trade_btn_buy: "شراء NRY",

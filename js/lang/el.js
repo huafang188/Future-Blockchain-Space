@@ -1418,6 +1418,7 @@ window.i18nData['el'] = {
     nc_sell: "Πώληση",
     nc_price: "Τιμή (NUSD)",
     nc_amount: "Ποσό (NRY)",
+    nc_amount_nusd: "Ποσό (NUSD)",
     nc_available: "Διαθέσιμο",
     nc_total: "Σύνολο",
     nc_trade_btn_buy: "Αγορά NRY",

@@ -1415,6 +1415,7 @@ window.i18nData['ko'] = {
     nc_sell: "매도",
     nc_price: "가격 (NUSD)",
     nc_amount: "수량 (NRY)",
+    nc_amount_nusd: "금액 (NUSD)",
     nc_available: "사용 가능",
     nc_total: "합계",
     nc_trade_btn_buy: "NRY 매수",

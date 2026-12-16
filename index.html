@@ -1663,7 +1663,7 @@
             </div>
 
             <div class="nc-kv-list">
-                <div class="nc-kv nc-kv-total"><span data-i18n="nc_total">合计</span><b><span id="ncOrderTotal">0.00</span> NUSD</b></div>
+                <div class="nc-kv nc-kv-total"><span data-i18n="nc_total">合计</span><b><span id="ncOrderTotal">0.00</span> <span id="ncOrderTotalUnit">NUSD</span></b></div>
             </div>
 
             <button type="button" class="nc-btn nc-btn-primary" id="ncOrderBtn" onclick="ncSubmitOrder()">
@@ -3038,7 +3038,7 @@
 
 <script src="js/lib/qrcode-generator.js?v=20261127a"></script>
 <script src="js/lib/jsqr.js?v=20261127a"></script>
-<script src="js/lang/zh-CN.js?v=20261215d"></script>
+<script src="js/lang/zh-CN.js?v=20261215e"></script>
 <script src="js/i18n-core.js?v=20261123a"></script>
 <script src="js/navigation.js?v=20261214f"></script>
 <script src="js/chat-agent.js?v=20260928k"></script>
@@ -3051,7 +3051,7 @@
 <script src="js/lib/OrbitControls.js?v=20261214f"></script>
 <script src="js/device-configurator.js?v=20261215d"></script>
 <script src="js/market.js?v=20260928k"></script>
-<script src="js/nry-chain.js?v=20261214a"></script>
+<script src="js/nry-chain.js?v=20261215e"></script>
 <script src="js/ai-campaign.js?v=20261203a"></script>
 
 <script type="module">
@@ -3075,7 +3075,7 @@
     };
 
     // JS 资源版本号：手机端强制刷新缓存（每次发版更新此值即可）
-    window.APP_JS_VERSION = '20261215d';
+    window.APP_JS_VERSION = '20261215e';
 
     window.loadLanguage = function(lang) {
         return new Promise((resolve, reject) => {

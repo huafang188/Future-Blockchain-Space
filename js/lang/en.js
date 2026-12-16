@@ -1495,6 +1495,7 @@ window.i18nData['en'] = {
     nc_sell: "Sell",
     nc_price: "Price (NUSD)",
     nc_amount: "Amount (NRY)",
+    nc_amount_nusd: "Amount (NUSD)",
     nc_available: "Available",
     nc_total: "Total",
     nc_trade_btn_buy: "Buy NRY",

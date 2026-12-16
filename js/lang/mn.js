@@ -1419,6 +1419,7 @@ window.i18nData['mn'] = {
     nc_sell: "Зарах",
     nc_price: "Үнэ (NUSD)",
     nc_amount: "Хэмжээ (NRY)",
+    nc_amount_nusd: "Дүн (NUSD)",
     nc_available: "Боломжтой",
     nc_total: "Нийт",
     nc_trade_btn_buy: "NRY худалдан авах",

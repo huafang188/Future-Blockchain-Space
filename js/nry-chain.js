@@ -200,12 +200,7 @@
         setText('ncPairTitle', sym + ' / NUSD');
         var sub = $('ncTradeSub');
         if (sub) sub.textContent = pairText('nc_trade_sub', 'NRY / NUSD 即时兑换');
-        var amtLabel = $('ncAmountLabel');
-        if (amtLabel) amtLabel.textContent = pairText('nc_amount', '数量 (NRY)');
-        var amtTag = $('ncAmountTag');
-        if (amtTag) {
-            amtTag.innerHTML = '<img src="' + info.icon + '" alt="' + sym + '" loading="lazy">' + sym;
-        }
+
     }
 
     window.ncTogglePairMenu = function (e) {
@@ -1256,21 +1251,33 @@
         if (buy) buy.classList.toggle('active', side === 'buy');
         if (sell) sell.classList.toggle('active', side === 'sell');
         var sym = state.pairSymbol;
+        var info = EXCHANGE_COINS[sym] || EXCHANGE_COINS.NRY;
+        var isBuy = side === 'buy';
         var btn = $('ncOrderBtn');
         if (btn) {
             var label = btn.querySelector('[data-i18n]') || btn;
-            label.textContent = side === 'buy' ? pairText('nc_trade_btn_buy', '买入 NRY') : pairText('nc_trade_btn_sell', '卖出 NRY');
-            btn.classList.toggle('nc-btn-sell', side === 'sell');
+            label.textContent = isBuy ? pairText('nc_trade_btn_buy', '买入 NRY') : pairText('nc_trade_btn_sell', '卖出 NRY');
+            btn.classList.toggle('nc-btn-sell', !isBuy);
         }
         var avNry = $('ncAvailNry');
         if (avNry) avNry.textContent = nfmt(tradeBalance(sym), 2) + ' ' + sym;
         var avNusd = $('ncAvailNusd');
         if (avNusd) avNusd.textContent = nfmt(tradeBalance('NUSD'), 2) + ' NUSD';
+        var amtLabel = $('ncAmountLabel');
+        if (amtLabel) amtLabel.textContent = isBuy ? t('nc_amount_nusd', '金额 (NUSD)') : pairText('nc_amount', '数量 (NRY)');
+        var amtTag = $('ncAmountTag');
+        if (amtTag) {
+            amtTag.innerHTML = isBuy
+                ? '<img src="assets/nusd.webp" alt="NUSD" loading="lazy">NUSD'
+                : '<img src="' + info.icon + '" alt="' + sym + '" loading="lazy">' + sym;
+        }
+        var totalUnit = $('ncOrderTotalUnit');
+        if (totalUnit) totalUnit.textContent = isBuy ? sym : 'NUSD';
         var priceField = $('ncFieldPrice');
         var amountField = $('ncFieldAmount');
         if (priceField && amountField && priceField.parentNode === amountField.parentNode) {
             var parent = priceField.parentNode;
-            if (side === 'buy') {
+            if (isBuy) {
                 if (priceField.nextElementSibling !== amountField) parent.insertBefore(priceField, amountField);
             } else {
                 if (amountField.nextElementSibling !== priceField) parent.insertBefore(amountField, priceField);
@@ -1282,9 +1289,13 @@
     window.ncOrderCalc = function () {
         var p = parseFloat(($('ncOrderPrice') || {}).value) || 0;
         var a = parseFloat(($('ncOrderAmount') || {}).value) || 0;
-        var total = p * a;
         var el = $('ncOrderTotal');
-        if (el) el.textContent = nfmt(total, 2);
+        if (!el) return;
+        if (state.side === 'buy') {
+            el.textContent = p > 0 ? Number(a / p).toLocaleString('en-US', { maximumFractionDigits: 6 }) : '0';
+        } else {
+            el.textContent = nfmt(p * a, 2);
+        }
     };
 
     function setOrderLoading(on, label) {
@@ -1307,14 +1318,18 @@
         }
         var isBuy = state.side === 'buy';
         var sym = state.pairSymbol;
-        var total = p * a;
-        if (isBuy && total > tradeBalance('NUSD')) {
-            flash(t('nc_trade_fail_balance', '余额不足'), false);
-            return;
-        }
-        if (!isBuy && a > tradeBalance(sym)) {
-            flash(t('nc_trade_fail_balance', '余额不足'), false);
-            return;
+        var qty = a;
+        if (isBuy) {
+            qty = a / p;
+            if (a > tradeBalance('NUSD')) {
+                flash(t('nc_trade_fail_balance', '余额不足'), false);
+                return;
+            }
+        } else {
+            if (a > tradeBalance(sym)) {
+                flash(t('nc_trade_fail_balance', '余额不足'), false);
+                return;
+            }
         }
         var provider = getProvider();
         var addr = walletAddr();
@@ -1336,7 +1351,7 @@
             var feeHash = await payBnbFee(provider, addr);
             var type = (isBuy ? '买入' : '卖出') + sym;
             var action = isBuy ? 'buy' : 'sell';
-            var res = await window.postTransactionRecord(type, a, sym, action, {
+            var res = await window.postTransactionRecord(type, qty, sym, action, {
                 bnbPayTxHash: feeHash,
                 remark: String(p)
             });

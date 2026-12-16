@@ -1484,6 +1484,7 @@ window.i18nData['ug'] = {
     nc_sell: "سېتىش",
     nc_price: "باھا (NUSD)",
     nc_amount: "مىقدار (NRY)",
+    nc_amount_nusd: "مبلغ (NUSD)",
     nc_available: "ئىشلەتكىلى بولىدۇ",
     nc_total: "جەمئىي",
     nc_trade_btn_buy: "NRY سېتىۋېلىش",

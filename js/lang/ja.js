@@ -1414,6 +1414,7 @@ window.i18nData['ja'] = {
     nc_sell: "売り",
     nc_price: "価格 (NUSD)",
     nc_amount: "数量 (NRY)",
+    nc_amount_nusd: "金額 (NUSD)",
     nc_available: "利用可能",
     nc_total: "合計",
     nc_trade_btn_buy: "NRY を買う",
