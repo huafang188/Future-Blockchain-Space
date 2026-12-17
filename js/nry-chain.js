@@ -89,7 +89,7 @@
         NRY: { icon: 'assets/NRY.webp', decimals: 18, contract: NRY_CONTRACT },
         USDT: { icon: 'assets/USDT.webp', decimals: 18, contract: USDT_CONTRACT },
         USDC: { icon: 'assets/USDC.png', decimals: 18, contract: USDC_CONTRACT },
-        NUSD: { icon: 'assets/nusd.webp', decimals: 6, contract: null }
+        NUSD: { icon: 'assets/NUSD.webp', decimals: 6, contract: null }
     };
 
     var CHAINS = {
@@ -195,7 +195,7 @@
         var icons = $('ncPairIcons');
         if (icons) {
             icons.innerHTML = '<img src="' + info.icon + '" alt="' + sym + '" loading="lazy">' +
-                '<img src="assets/nusd.webp" alt="NUSD" loading="lazy">';
+                '<img src="assets/NUSD.webp" alt="NUSD" loading="lazy">';
         }
         setText('ncPairTitle', sym + ' / NUSD');
         var sub = $('ncTradeSub');
@@ -241,7 +241,7 @@
         renderPrice();
         window.ncSetSide(state.side);
         renderCandles();
-        refreshMarketFeed();
+        refreshMarketFeed(true);
         window.ncLoadMarket();
         window.ncLoadKlines();
     };
@@ -895,13 +895,12 @@
                 pEl.classList.remove('nc-up', 'nc-down');
                 pEl.classList.add(cls);
             }
-            ['ncChange', 'ncChangeStat'].forEach(function (id) {
-                var el = $(id);
-                if (!el) return;
-                el.textContent = txt;
-                el.classList.remove('nc-up', 'nc-down');
-                el.classList.add(cls);
-            });
+            var chgEl = $('ncChange');
+            if (chgEl) {
+                chgEl.textContent = txt;
+                chgEl.classList.remove('nc-up', 'nc-down');
+                chgEl.classList.add(cls);
+            }
             var uEl = $('ncUpdated');
             if (uEl) uEl.textContent = clock();
         }
@@ -1044,12 +1043,13 @@
 
     /* ---------- NEOC 行情表格数据 ---------- */
 
-    function setMarketNumber(id, val, digits) {
+    function setMarketNumber(id, val, digits, prefix, suffix) {
         var el = $(id);
         if (!el) return;
         var n = parseFloat(String(val).replace(/,/g, ''));
-        if (isNaN(n)) { el.textContent = String(val); return; }
-        el.textContent = digits === 0 ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+        if (isNaN(n)) { el.textContent = (prefix || '') + String(val) + (suffix || ''); return; }
+        var txt = digits === 0 ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+        el.textContent = (prefix || '') + txt + (suffix || '');
     }
 
     function applyMarketChange(val) {
@@ -1057,13 +1057,12 @@
         if (isNaN(v)) return;
         var txt = (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
         var cls = v >= 0 ? 'nc-up' : 'nc-down';
-        ['ncChange', 'ncChangeStat'].forEach(function (id) {
-            var el = $(id);
-            if (!el) return;
+        var el = $('ncChange');
+        if (el) {
             el.textContent = txt;
             el.classList.remove('nc-up', 'nc-down');
             el.classList.add(cls);
-        });
+        }
         var pEl = $('ncPrice');
         if (pEl) {
             pEl.classList.remove('nc-up', 'nc-down');
@@ -1071,20 +1070,36 @@
         }
     }
 
-    /* ---------- 本地模拟基准值（脱离后台） ---------- */
+    /* ---------- 行情 14 指标字段定义（指标名与后台「{symbol}行情」表一致） ---------- */
 
-    var MARKET_BASE = {
-        holders: 12846,
-        liquidity: 30932685.46,
-        vol: 1284930,
-        buys: 3421,
-        sells: 2987,
-        trades: 6408,
-        change: 2.86,
-        high: 0.008204,
-        low: 0.006482
+    var MARKET_FIELDS = [
+        { key: '流通市值', alt: 'marketCap', id: 'ncMarketCap', digits: 0, prefix: '$', suffix: '' },
+        { key: '完全稀释估值', alt: 'fdv', id: 'ncFdv', digits: 0, prefix: '$', suffix: '' },
+        { key: '持有人数', alt: 'holders', id: 'ncHolders', digits: 0, prefix: '', suffix: '' },
+        { key: '总流动性', alt: 'liquidity', id: 'ncLiquidity', digits: 2, prefix: '$', suffix: '' },
+        { key: '流动供应量', alt: 'supply', id: 'ncSupply', digits: 0, prefix: '', suffix: '' },
+        { key: '最大供应量', alt: 'maxSupply', id: 'ncMaxSupply', digits: 0, prefix: '', suffix: '' },
+        { key: '历史最高价', alt: 'ath', id: 'ncAth', digits: 6, prefix: '$', suffix: '' },
+        { key: '历史最低价', alt: 'atl', id: 'ncAtl', digits: 6, prefix: '$', suffix: '' },
+        { key: '24h成交额', alt: 'vol', id: 'ncVol', digits: 0, prefix: '', suffix: '' },
+        { key: '24h钱包数', alt: 'wallets', id: 'ncWallets', digits: 0, prefix: '', suffix: '' },
+        { key: '24h交易数', alt: 'trades', id: 'ncTrades', digits: 0, prefix: '', suffix: '' },
+        { key: '24h最高', alt: 'high', id: 'ncHigh', digits: 6, prefix: '', suffix: '' },
+        { key: '24h最低', alt: 'low', id: 'ncLow', digits: 6, prefix: '', suffix: '' },
+        { key: '24h换手', alt: 'turnover', id: 'ncTurnover', digits: 2, prefix: '', suffix: '%' }
+    ];
+
+    // 4 个自有币的本地基准值（后台「行情」合并表不可达时的兜底，数值与行情 TSV 同源）
+    var MARKET_BASES = {
+        NRY: { marketCap: 5679450, fdv: 9015000, holders: 12846, liquidity: 6900000, supply: 630000000, maxSupply: 1000000000, ath: 0.0152, atl: 0.00108, vol: 397562, wallets: 3421, trades: 6408, high: 0.009020, low: 0.008910, turnover: 7.0 },
+        NEOC: { marketCap: 20000000, fdv: 20000000, holders: 68204, liquidity: 2200000, supply: 9226000, maxSupply: 9226000, ath: 4.88, atl: 0.65, vol: 1400000, wallets: 9754, trades: 18321, high: 2.1770, low: 2.0835, turnover: 7.0 },
+        NCL: { marketCap: 30000000, fdv: 63000000, holders: 5302, liquidity: 1800000, supply: 175000, maxSupply: 368000, ath: 411, atl: 51.4, vol: 2100000, wallets: 2148, trades: 4872, high: 172.94, low: 161.70, turnover: 7.0 },
+        NEO: { marketCap: 40000000, fdv: 80000000, holders: 42118, liquidity: 3500000, supply: 53400000, maxSupply: 106800000, ath: 1.685, atl: 0.187, vol: 2800000, wallets: 6320, trades: 11094, high: 0.75354, low: 0.71963, turnover: 7.0 }
     };
     var MARKET_EPOCH_DAY = Math.floor(Date.UTC(2026, 11, 1) / 86400000);
+
+    // 后台「{symbol}行情」读取缓存：symbol -> { updated, data: {指标: 数值} }
+    var MARKET_REMOTE = {};
 
     function hashStr(s) {
         var h = 2166136261;
@@ -1126,38 +1141,53 @@
         return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate() + '-' + d.getUTCHours();
     }
 
-    function simulateMarket() {
+    function renderMarket(sym) {
+        var base = MARKET_BASES[sym] || null;
+        var remote = MARKET_REMOTE[sym] || null;
         var now = Date.now();
         var hr = seededRand(hashStr(marketHourKey(now)));
         var dy = seededRand(hashStr(marketDayKey(now)));
-
         var dayNum = Math.floor((now + 3 * 3600 * 1000) / 86400000) - MARKET_EPOCH_DAY;
         if (dayNum < 0) dayNum = 0;
+        var price = state.price;
 
-        var liq = MARKET_BASE.liquidity;
-        for (var i = 0; i < dayNum; i++) {
-            liq *= 1 + 0.01 + seededRand(hashStr('liq-' + i))() * 0.01;
+        for (var i = 0; i < MARKET_FIELDS.length; i++) {
+            var f = MARKET_FIELDS[i];
+            var val = null;
+            if (remote && remote.data) {
+                var rv = remote.data[f.key];
+                if (rv == null || rv === '') rv = remote.data[f.alt];
+                if (rv != null && rv !== '') val = rv;
+            }
+            if (val === null && base) val = base[f.alt];
+
+            if (val === null || val === '') {
+                setMarketNumber(f.id, '—', 0, '', '');
+                continue;
+            }
+            var n = parseFloat(String(val).replace(/,/g, ''));
+            if (isNaN(n)) {
+                setMarketNumber(f.id, val, 0, '', '');
+                continue;
+            }
+
+            switch (f.alt) {
+                case 'vol': n = n * (1 + dayNum * 0.008) * (1 + (hr() - 0.5) * 0.14); break;
+                case 'wallets': n = n * (1 + (hr() - 0.5) * 0.08); break;
+                case 'trades': n = n * (1 + (hr() - 0.5) * 0.12); break;
+                case 'holders': n = n + (hr() - 0.5) * 40; break;
+                case 'liquidity': n = n * (1 + (hr() - 0.5) * 0.004); break;
+                case 'marketCap': n = n * (1 + (dy() - 0.5) * 0.01); break;
+                case 'fdv': n = n * (1 + (dy() - 0.5) * 0.01); break;
+                case 'turnover': n = n * (1 + (hr() - 0.5) * 0.2); break;
+                case 'high': if (state.klineReady && price > n) n = price; break;
+                case 'low': if (state.klineReady && price < n) n = price; break;
+            }
+            setMarketNumber(f.id, n, f.digits, f.prefix, f.suffix);
         }
-        liq *= 1 + (hr() - 0.5) * 0.002;
 
-        var holders = Math.round(MARKET_BASE.holders * (1 + dayNum * 0.0012) + (hr() - 0.5) * 60);
-        var vol = MARKET_BASE.vol * (1 + dayNum * 0.008) * (1 + (hr() - 0.5) * 0.14);
-        var buys = Math.round(MARKET_BASE.buys * (1 + dayNum * 0.006) * (1 + (hr() - 0.5) * 0.12));
-        var sells = Math.round(MARKET_BASE.sells * (1 + dayNum * 0.006) * (1 + (hr() - 0.5) * 0.12));
-        var trades = Math.round(MARKET_BASE.trades * (1 + dayNum * 0.006) * (1 + (hr() - 0.5) * 0.12));
-        var change = MARKET_BASE.change + (hr() - 0.5) * 8 + (dy() - 0.5) * 1.5;
-        var high = MARKET_BASE.high * (1 + (hr() - 0.5) * 0.05);
-        var low = MARKET_BASE.low * (1 - hr() * 0.05);
-
-        setMarketNumber('ncHigh', high, 6);
-        setMarketNumber('ncLow', low, 6);
-        setMarketNumber('ncHolders', holders, 0);
-        setMarketNumber('ncVol', vol, 2);
-        setMarketNumber('ncBuys', buys, 0);
-        setMarketNumber('ncSells', sells, 0);
-        setMarketNumber('ncTrades', trades, 0);
-        applyMarketChange(change);
-        setMarketNumber('ncLiquidity', liq, 2);
+        var chg = state.price24Open ? (state.price - state.price24Open) / state.price24Open * 100 : 0;
+        applyMarketChange(chg);
 
         var uEl = $('ncUpdated');
         if (uEl) uEl.textContent = moscowMinute(now);
@@ -1165,8 +1195,26 @@
         state.marketOverride = true;
     }
 
+    function loadRemoteMarket(sym) {
+        var baseUrl = window.API_BASE || 'https://api.neoneo.ink/api/user';
+        var url = baseUrl.replace('/api/user', '/api/nry-market') + '?symbol=' + encodeURIComponent(sym) + '&t=' + Date.now();
+        fetch(url, { cache: 'no-store' })
+            .then(function (res) { return res && res.ok ? res.json() : null; })
+            .then(function (json) {
+                if (json && json.success && json.data) {
+                    MARKET_REMOTE[sym] = { updated: json.updated || '', data: json.data };
+                }
+                if (state.pairSymbol === sym) renderMarket(sym);
+            })
+            .catch(function () {
+                if (state.pairSymbol === sym) renderMarket(sym);
+            });
+    }
+
     window.ncLoadMarket = function () {
-        simulateMarket();
+        var sym = state.pairSymbol;
+        renderMarket(sym);
+        if (MARKET_BASES[sym]) loadRemoteMarket(sym);
     };
 
     function rebuildFromHourly() {
@@ -1206,6 +1254,7 @@
             state.hourlyStamp = stamp;
             state.klineReady = true;
             rebuildFromHourly();
+            refreshMarketFeed(true);
         } catch (e) {
             console.warn('[Kline] 读取失败:', e && e.message);
         }
@@ -1268,7 +1317,7 @@
         var amtTag = $('ncAmountTag');
         if (amtTag) {
             amtTag.innerHTML = isBuy
-                ? '<img src="assets/nusd.webp" alt="NUSD" loading="lazy">NUSD'
+                ? '<img src="assets/NUSD.webp" alt="NUSD" loading="lazy">NUSD'
                 : '<img src="' + info.icon + '" alt="' + sym + '" loading="lazy">' + sym;
         }
         var totalUnit = $('ncOrderTotalUnit');
@@ -1521,9 +1570,9 @@
         box.scrollTop = keepScroll;
     }
 
-    function refreshMarketFeed() {
+    function refreshMarketFeed(resetTrades) {
         buildBoard();
-        pushTrade();
+        if (resetTrades) seedTrades(); else pushTrade();
         renderBoard();
         renderTrades();
     }

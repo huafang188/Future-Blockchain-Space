@@ -373,7 +373,7 @@
     }
 
     function nusdLogo(cls) {
-        return '<img src="assets/nusd.webp" alt="NUSD" class="' + (cls || 'w-5 h-5 object-contain rounded-full') + '" onerror="this.src=\'assets/head_logo.webp\'">';
+        return '<img src="assets/NUSD.webp" alt="NUSD" class="' + (cls || 'w-5 h-5 object-contain rounded-full') + '" onerror="this.src=\'assets/head_logo.webp\'">';
     }
 
     function getNryPrice() {

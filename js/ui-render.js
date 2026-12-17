@@ -359,7 +359,7 @@ function getTokenLogo(symbol) {
         'NRY': '<img src="assets/NRY.webp" alt="NRY" class="w-full h-full object-contain rounded-full">',
         'NCL': '<img src="assets/NCL.webp" alt="NCL" class="w-full h-full object-contain rounded-full">',
         'NET': '<img src="assets/net_logo.webp" alt="NET" class="w-full h-full object-contain rounded-full">',
-        'NUSD': '<img src="assets/nusd.webp" alt="NUSD" class="w-full h-full object-contain rounded-full">',
+        'NUSD': '<img src="assets/NUSD.webp" alt="NUSD" class="w-full h-full object-contain rounded-full">',
         'NEOC': '<img src="assets/neoc.webp" alt="NEOC" class="w-full h-full object-contain rounded-full">',
         'GAS': '⛽',
         'ETH': '🟣',

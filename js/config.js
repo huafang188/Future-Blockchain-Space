@@ -142,7 +142,7 @@ export const tokenConfig = {
     'NEA': { logo: 'assets/NEA.webp', chartUrl: '' },
     'NRY': { logo: 'assets/NRY.webp', chartUrl: '' },
     'NCL': { logo: 'assets/NCL.webp', chartUrl: '' },
-    'NUSD': { logo: 'assets/nusd.webp', chartUrl: '' },
+    'NUSD': { logo: 'assets/NUSD.webp', chartUrl: '' },
     'BNB': { logo: 'assets/BNB.webp', chartUrl: '' },
     'NBTC': { logo: 'assets/BTC.webp', chartUrl: '' },
     'ETH': { logo: 'assets/ETH.webp', chartUrl: '' },

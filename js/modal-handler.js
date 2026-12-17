@@ -334,7 +334,7 @@ export function mountModalHandlers() {
         window.showModal("transfer_to_exchange", `
             <div class="space-y-4 text-left">
                 <p class="text-[11px] font-bold text-slate-500 flex items-center gap-1.5">
-                    <img src="assets/nusd.webp" class="w-5 h-5 object-contain rounded-full shrink-0">
+                    <img src="assets/NUSD.webp" class="w-5 h-5 object-contain rounded-full shrink-0">
                     <span data-i18n="trf_exchange_desc">将 NUSD 转入以下交易所账户</span>
                 </p>
 
