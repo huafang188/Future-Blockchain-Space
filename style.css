@@ -3182,6 +3182,17 @@ body.agent-active .bottom-nav-pill {
 .org-box-bio { font-size: 11px; color: var(--org-sub); line-height: 1.7; }
 .org-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
 .org-tag-pill { font-size: 9px; font-weight: 700; background: var(--org-orange-light); color: var(--org-orange-dark); padding: 3px 10px; border-radius: 999px; }
+.org-avatar img, .org-avatar-lg img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
+}
+.org-avatar.org-avatar-group, .org-avatar-lg.org-avatar-group {
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 1px; background: #ffffff; overflow: hidden;
+    align-items: stretch; justify-items: stretch;
+}
+.org-avatar.org-avatar-group img, .org-avatar-lg.org-avatar-group img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 0; display: block;
+}
 
 /* ===== 学院知识手册（橙色主题） ===== */
 .academy-scope { --ac-or: #f97316; --ac-or-dark: #ea580c; --ac-or-light: #fff7ed; --ac-border: #fed7aa; }
