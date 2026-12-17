@@ -515,7 +515,7 @@
         var ARCHETYPE_SPECS = {
             workstation_compact: {
                 rackW: 1.02, rackH: 1.95, rackD: 1.15,
-                frameColor: 0x24193d, accentColor: 0xc084fc, secondaryColor: 0x38bdf8,
+                frameColor: 0x2b2e33, accentColor: 0x3b82f6, secondaryColor: 0x94a3b8,
                 gpuCount: 1, fanCols: 2, fanRows: 1, hasLiquid: false, isCluster: false,
                 hotspotScaleY: 0.56,
                 hotspots: [
@@ -527,7 +527,7 @@
             },
             workstation_aio: {
                 rackW: 1.06, rackH: 2.15, rackD: 1.22,
-                frameColor: 0x2a184a, accentColor: 0xe879f9, secondaryColor: 0x38bdf8,
+                frameColor: 0x2a2c30, accentColor: 0x3b82f6, secondaryColor: 0x94a3b8,
                 gpuCount: 1, fanCols: 3, fanRows: 1, hasLiquid: true, isCluster: false,
                 hotspotScaleY: 0.62,
                 hotspots: [
@@ -539,7 +539,7 @@
             },
             rack2u_nvl: {
                 rackW: 1.22, rackH: 1.55, rackD: 1.32,
-                frameColor: 0x1b1230, accentColor: 0x38bdf8, secondaryColor: 0xa855f7,
+                frameColor: 0x25272b, accentColor: 0x3b82f6, secondaryColor: 0x94a3b8,
                 gpuCount: 2, fanCols: 4, fanRows: 1, hasLiquid: false, isCluster: false,
                 hotspotScaleY: 0.44,
                 hotspots: [
@@ -551,7 +551,7 @@
             },
             dense_8u_sxm: {
                 rackW: 1.26, rackH: 3.35, rackD: 1.36,
-                frameColor: 0x1e1533, accentColor: 0xc084fc, secondaryColor: 0x38bdf8,
+                frameColor: 0x212327, accentColor: 0x3b82f6, secondaryColor: 0x94a3b8,
                 gpuCount: 8, fanCols: 3, fanRows: 2, hasLiquid: false, isCluster: false,
                 hotspotScaleY: 0.94,
                 hotspots: [
@@ -563,7 +563,7 @@
             },
             liquid_coldplate: {
                 rackW: 1.28, rackH: 3.45, rackD: 1.38,
-                frameColor: 0x16102b, accentColor: 0x22d3ee, secondaryColor: 0xe879f9,
+                frameColor: 0x1e2024, accentColor: 0x3b82f6, secondaryColor: 0x94a3b8,
                 gpuCount: 8, fanCols: 3, fanRows: 2, hasLiquid: true, isCluster: false,
                 hotspotScaleY: 0.97,
                 hotspots: [
@@ -575,7 +575,7 @@
             },
             cluster_48u: {
                 rackW: 1.44, rackH: 4.15, rackD: 1.54,
-                frameColor: 0x130b26, accentColor: 0x38bdf8, secondaryColor: 0xd946ef,
+                frameColor: 0x1a1c20, accentColor: 0x3b82f6, secondaryColor: 0x94a3b8,
                 gpuCount: 16, fanCols: 4, fanRows: 2, hasLiquid: true, isCluster: true,
                 hotspotScaleY: 1.17,
                 hotspots: [
@@ -682,91 +682,34 @@
         /**
          * 程序化生成机柜侧板神经网络拓扑纹理（CanvasTexture）
          */
-        function createNeuralSideTexture(accentHex = '#a855f7', secondaryHex = '#38bdf8') {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 1024;
-            const ctx = canvas.getContext('2d');
+         function createBrushedSideTexture() {
+             const canvas = document.createElement('canvas');
+             canvas.width = 512;
+             canvas.height = 1024;
+             const ctx = canvas.getContext('2d');
 
-            const grad = ctx.createLinearGradient(0, 0, 0, 1024);
-            grad.addColorStop(0, '#130926');
-            grad.addColorStop(0.5, '#1d0e3a');
-            grad.addColorStop(1, '#0e061c');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 512, 1024);
+             const grad = ctx.createLinearGradient(0, 0, 512, 0);
+             grad.addColorStop(0, '#1c1e22');
+             grad.addColorStop(0.5, '#2a2d33');
+             grad.addColorStop(1, '#1a1c20');
+             ctx.fillStyle = grad;
+             ctx.fillRect(0, 0, 512, 1024);
 
-            ctx.strokeStyle = 'rgba(139, 92, 246, 0.14)';
-            ctx.lineWidth = 1;
-            for (let x = 0; x <= 512; x += 32) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1024); ctx.stroke();
-            }
-            for (let y = 0; y <= 1024; y += 32) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
-            }
+             for (let y = 0; y < 1024; y += 3) {
+                 ctx.fillStyle = 'rgba(255,255,255,' + (0.012 + Math.random() * 0.03) + ')';
+                 ctx.fillRect(0, y, 512, 1);
+             }
 
-            const drawNetwork = (centerY) => {
-                const layers = [
-                    [{x: 110, y: centerY - 70}, {x: 110, y: centerY}, {x: 110, y: centerY + 70}],
-                    [{x: 256, y: centerY - 105}, {x: 256, y: centerY - 35}, {x: 256, y: centerY + 35}, {x: 256, y: centerY + 105}],
-                    [{x: 402, y: centerY - 60}, {x: 402, y: centerY + 60}]
-                ];
+             ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+             ctx.lineWidth = 1;
+             for (let x = 0; x <= 512; x += 64) {
+                 ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1024); ctx.stroke();
+             }
 
-                for (let l = 0; l < layers.length - 1; l++) {
-                    layers[l].forEach(n1 => {
-                        layers[l + 1].forEach(n2 => {
-                            const lineGrad = ctx.createLinearGradient(n1.x, n1.y, n2.x, n2.y);
-                            lineGrad.addColorStop(0, accentHex);
-                            lineGrad.addColorStop(1, secondaryHex);
-                            ctx.strokeStyle = lineGrad;
-                            ctx.lineWidth = 2.2;
-                            ctx.beginPath();
-                            ctx.moveTo(n1.x, n1.y);
-                            ctx.lineTo(n2.x, n2.y);
-                            ctx.stroke();
-                        });
-                    });
-                }
-
-                layers.forEach(layer => {
-                    layer.forEach(node => {
-                        ctx.beginPath();
-                        ctx.arc(node.x, node.y, 11, 0, Math.PI * 2);
-                        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-                        ctx.fill();
-
-                        ctx.beginPath();
-                        ctx.arc(node.x, node.y, 5.5, 0, Math.PI * 2);
-                        ctx.fillStyle = '#e0f2fe';
-                        ctx.fill();
-                        ctx.lineWidth = 2;
-                        ctx.strokeStyle = accentHex;
-                        ctx.stroke();
-                    });
-                });
-            };
-
-            drawNetwork(260);
-            drawNetwork(760);
-
-            ctx.strokeStyle = secondaryHex;
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(96, 462, 320, 100);
-            ctx.fillStyle = 'rgba(15, 8, 32, 0.85)';
-            ctx.fillRect(98, 464, 316, 96);
-
-            ctx.fillStyle = secondaryHex;
-            ctx.font = 'bold 26px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('AI ACCELERATOR', 256, 508);
-
-            ctx.fillStyle = accentHex;
-            ctx.font = '600 16px Inter, sans-serif';
-            ctx.fillText('NEURAL COMPUTE CLUSTER', 256, 538);
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.anisotropy = 4;
-            return tex;
-        }
+             const tex = new THREE.CanvasTexture(canvas);
+             tex.anisotropy = 8;
+             return tex;
+         }
 
         /**
          * 程序化生成前门细密蜂窝网孔纹理
@@ -777,10 +720,10 @@
             canvas.height = 128;
             const ctx = canvas.getContext('2d');
 
-            ctx.fillStyle = 'rgba(18, 10, 38, 0.45)';
+            ctx.fillStyle = 'rgba(20, 22, 25, 0.5)';
             ctx.fillRect(0, 0, 128, 128);
 
-            ctx.fillStyle = 'rgba(5, 2, 12, 0.85)';
+            ctx.fillStyle = 'rgba(8, 9, 10, 0.9)';
             for (let y = 0; y < 128; y += 8) {
                 for (let x = 0; x < 128; x += 8) {
                     const offset = (y / 8) % 2 === 0 ? 0 : 4;
@@ -804,8 +747,8 @@
             const container = document.getElementById('canvas-container');
 
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x090414);
-            scene.fog = new THREE.FogExp2(0x090414, 0.055);
+            scene.background = new THREE.Color(0x0e1013);
+            scene.fog = new THREE.FogExp2(0x0e1013, 0.05);
 
             populateConfigSelector();
             rebuildHotspotData();
@@ -864,40 +807,34 @@
         }
 
         function setupLights() {
-            const ambientLight = new THREE.AmbientLight(0x6d28d9, 0.65);
+            const ambientLight = new THREE.AmbientLight(0x334155, 0.55);
             scene.add(ambientLight);
 
-            // 主斜上方冷白/淡紫主光源
-            const dirLight = new THREE.DirectionalLight(0xe9d5ff, 1.4);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
             dirLight.position.set(5, 8, 6);
             dirLight.castShadow = true;
             dirLight.shadow.mapSize.width = 1024;
             dirLight.shadow.mapSize.height = 1024;
             scene.add(dirLight);
 
-            // 左侧青蓝色轮廓补光
-            const cyanLight = new THREE.PointLight(0x38bdf8, 2.2, 12);
-            cyanLight.position.set(-3.2, 2.5, 2.8);
-            scene.add(cyanLight);
+            const leftLight = new THREE.PointLight(0xbfdbfe, 1.4, 12);
+            leftLight.position.set(-3.2, 2.5, 2.8);
+            scene.add(leftLight);
 
-            // 右后方霓虹紫氛围光
-            const purpleLight = new THREE.PointLight(0xa855f7, 2.6, 12);
-            purpleLight.position.set(3.2, 2.2, -3.0);
-            scene.add(purpleLight);
+            const backLight = new THREE.PointLight(0x94a3b8, 1.2, 12);
+            backLight.position.set(3.2, 2.2, -3.0);
+            scene.add(backLight);
 
-            // 机柜内部核心发光点光源
-            const coreLight = new THREE.PointLight(0x7e22ce, 2.0, 3.5);
+            const coreLight = new THREE.PointLight(0x9aa4b2, 1.1, 3.5);
             coreLight.position.set(0, 2.0, 0.2);
             coreLight.name = 'coreInternalLight';
             scene.add(coreLight);
 
-            // 前方白色高光点光源（强化金属反光锐度）
             const highlightLight = new THREE.PointLight(0xffffff, 3.2, 9);
             highlightLight.position.set(0, 3.6, 4.6);
             scene.add(highlightLight);
 
-            // 侧后方冷白轮廓光（勾勒金属边缘）
-            const rimLight = new THREE.DirectionalLight(0xbfdbfe, 1.1);
+            const rimLight = new THREE.DirectionalLight(0xe2e8f0, 1.1);
             rimLight.position.set(-4, 3, -5);
             scene.add(rimLight);
         }
@@ -912,13 +849,13 @@
             const ctx = canvas.getContext('2d');
 
             const bg = ctx.createLinearGradient(0, 0, 1024, 0);
-            bg.addColorStop(0, '#0b0616');
-            bg.addColorStop(0.2, '#23104a');
-            bg.addColorStop(0.38, '#b9a6ff');
+            bg.addColorStop(0, '#101214');
+            bg.addColorStop(0.2, '#2a2d31');
+            bg.addColorStop(0.38, '#e5e7eb');
             bg.addColorStop(0.5, '#ffffff');
-            bg.addColorStop(0.62, '#aee4ff');
-            bg.addColorStop(0.82, '#16344e');
-            bg.addColorStop(1, '#090512');
+            bg.addColorStop(0.62, '#cbd5e1');
+            bg.addColorStop(0.82, '#1f2937');
+            bg.addColorStop(1, '#0c0e10');
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, 1024, 512);
 
@@ -943,27 +880,26 @@
             // 反射金属感地面
             const floorGeo = new THREE.PlaneGeometry(40, 40);
             const floorMat = new THREE.MeshStandardMaterial({
-                color: 0x0b0518,
-                roughness: 0.25,
-                metalness: 0.8
+                color: 0x0c0d0f,
+                roughness: 0.3,
+                metalness: 0.7
             });
             const floor = new THREE.Mesh(floorGeo, floorMat);
             floor.rotation.x = -Math.PI / 2;
             floor.receiveShadow = true;
             scene.add(floor);
 
-            // 霓虹紫/青双层科技网格线
-            const gridHelper = new THREE.GridHelper(28, 42, 0x9333ea, 0x2e1065);
+            const gridHelper = new THREE.GridHelper(28, 42, 0x3f4a5a, 0x1f2430);
             gridHelper.position.y = 0.005;
             scene.add(gridHelper);
 
             // 机柜底座光环
             const ringGeo = new THREE.RingGeometry(1.15, 1.24, 64);
             const ringMat = new THREE.MeshBasicMaterial({
-                color: 0x38bdf8,
+                color: 0x475569,
                 side: THREE.DoubleSide,
                 transparent: true,
-                opacity: 0.55
+                opacity: 0.5
             });
             const ring = new THREE.Mesh(ringGeo, ringMat);
             ring.rotation.x = -Math.PI / 2;
@@ -972,10 +908,10 @@
 
             // 环绕地面向机柜汇聚的发光光纤数据流线条
             const curveConfigs = [
-                { pts: [[-4.5, 0.04, 2.5], [-1.8, 0.04, 1.4], [-0.4, 0.04, 0.65]], color: 0x38bdf8 },
-                { pts: [[4.5, 0.04, 2.2], [1.9, 0.04, 1.2], [0.4, 0.04, 0.65]], color: 0xc084fc },
-                { pts: [[-4.2, 0.04, -2.6], [-1.6, 0.04, -1.3], [-0.35, 0.04, -0.65]], color: 0xa855f7 },
-                { pts: [[4.2, 0.04, -2.4], [1.7, 0.04, -1.2], [0.35, 0.04, -0.65]], color: 0x38bdf8 }
+                { pts: [[-4.5, 0.04, 2.5], [-1.8, 0.04, 1.4], [-0.4, 0.04, 0.65]], color: 0x6b7280 },
+                { pts: [[4.5, 0.04, 2.2], [1.9, 0.04, 1.2], [0.4, 0.04, 0.65]], color: 0x9ca3af },
+                { pts: [[-4.2, 0.04, -2.6], [-1.6, 0.04, -1.3], [-0.35, 0.04, -0.65]], color: 0x6b7280 },
+                { pts: [[4.2, 0.04, -2.4], [1.7, 0.04, -1.2], [0.35, 0.04, -0.65]], color: 0x9ca3af }
             ];
 
             curveConfigs.forEach((cfg, idx) => {
@@ -985,7 +921,7 @@
                 const tubeMat = new THREE.MeshBasicMaterial({
                     color: cfg.color,
                     transparent: true,
-                    opacity: 0.4
+                    opacity: 0.25
                 });
                 const tube = new THREE.Mesh(tubeGeo, tubeMat);
                 scene.add(tube);
@@ -1037,40 +973,38 @@
             const frameMat = new THREE.MeshPhysicalMaterial({
                 color: frameColor,
                 metalness: 1.0,
-                roughness: 0.24,
-                emissive: new THREE.Color(spec.accentColor),
-                emissiveIntensity: 0.18,
+                roughness: 0.26,
+                emissive: new THREE.Color(0x0b0c0e),
+                emissiveIntensity: 0.02,
                 clearcoat: 0.55,
                 clearcoatRoughness: 0.28
             });
             const darkMetalMat = new THREE.MeshPhysicalMaterial({
-                color: 0x171226,
+                color: 0x1a1c1e,
                 metalness: 0.92,
                 roughness: 0.38,
                 clearcoat: 0.4,
                 clearcoatRoughness: 0.35
             });
-            const neonCyanMat = new THREE.MeshBasicMaterial({ color: spec.secondaryColor });
-            const neonPurpleMat = new THREE.MeshBasicMaterial({ color: spec.accentColor });
+            const steelMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.9, roughness: 0.35 });
+            const graphiteMat = new THREE.MeshStandardMaterial({ color: 0x5b6472, metalness: 0.85, roughness: 0.4 });
 
-            // 多色材质体系（告别单色，丰富金属与 LED 层次）
+            // 金属装饰件与状态指示灯材质
             const goldMat = new THREE.MeshPhysicalMaterial({
-                color: 0xf6c453, metalness: 1.0, roughness: 0.14,
-                emissive: 0x6b4a00, emissiveIntensity: 0.12,
-                clearcoat: 1.0, clearcoatRoughness: 0.1
+                color: 0xb08d57, metalness: 1.0, roughness: 0.22,
+                emissive: 0x000000, emissiveIntensity: 0,
+                clearcoat: 0.8, clearcoatRoughness: 0.2
             });
             const copperMat = new THREE.MeshPhysicalMaterial({
-                color: 0xd97757, metalness: 1.0, roughness: 0.22,
-                emissive: 0x5c2a12, emissiveIntensity: 0.1,
-                clearcoat: 0.75, clearcoatRoughness: 0.2
+                color: 0x9a5b33, metalness: 1.0, roughness: 0.28,
+                emissive: 0x000000, emissiveIntensity: 0,
+                clearcoat: 0.6, clearcoatRoughness: 0.25
             });
             const ledPalette = [
-                new THREE.MeshBasicMaterial({ color: 0x34d399 }),
-                new THREE.MeshBasicMaterial({ color: 0xfbbf24 }),
-                new THREE.MeshBasicMaterial({ color: 0xfb7185 }),
-                new THREE.MeshBasicMaterial({ color: 0xf8fafc }),
-                new THREE.MeshBasicMaterial({ color: 0xf472b6 }),
-                new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+                new THREE.MeshBasicMaterial({ color: 0x22c55e }),
+                new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }),
+                new THREE.MeshBasicMaterial({ color: 0x3b82f6 }),
+                new THREE.MeshBasicMaterial({ color: 0xf59e0b })
             ];
 
             // 1. 机柜底座与顶盖
@@ -1102,7 +1036,7 @@
             }
 
             // 顶盖前沿 RGB 多色跑马灯条
-            const topGlowStrip = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.1, 0.022, 0.022), neonCyanMat);
+            const topGlowStrip = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.1, 0.022, 0.022), steelMat);
             topGlowStrip.position.set(0, rackH + 0.06, rackD / 2 + 0.032);
             serverGroup.add(topGlowStrip);
 
@@ -1145,18 +1079,13 @@
             sidePanelsGroup = new THREE.Group();
             serverGroup.add(sidePanelsGroup);
 
-            const accentHexStr = '#' + spec.accentColor.toString(16).padStart(6, '0');
-            const secondaryHexStr = '#' + spec.secondaryColor.toString(16).padStart(6, '0');
-            const sideTex = createNeuralSideTexture(accentHexStr, secondaryHexStr);
+            const sideTex = createBrushedSideTexture();
             const sideMat = new THREE.MeshPhysicalMaterial({
                 map: sideTex,
-                emissiveMap: sideTex,
-                emissive: new THREE.Color(spec.accentColor),
-                emissiveIntensity: 0.7,
-                metalness: 0.7,
-                roughness: 0.28,
-                clearcoat: 0.8,
-                clearcoatRoughness: 0.15
+                metalness: 0.9,
+                roughness: 0.35,
+                clearcoat: 0.5,
+                clearcoatRoughness: 0.25
             });
 
             const leftPanel = new THREE.Mesh(new THREE.BoxGeometry(0.028, rackH - 0.06, rackD - 0.08), sideMat);
@@ -1197,7 +1126,7 @@
                 // 双色状态 LED（绿=正常 / 琥珀=负载，红=告警 循环点缀）
                 const led = new THREE.Mesh(
                     new THREE.BoxGeometry(0.038, 0.014, 0.01),
-                    i % 4 === 3 ? ledPalette[2] : (i % 2 === 0 ? ledPalette[0] : ledPalette[1])
+                    i % 4 === 3 ? ledPalette[3] : (i % 2 === 0 ? ledPalette[0] : ledPalette[1])
                 );
                 led.position.set(px, 0.14 + psuH * 0.82, rackD / 2 - 0.075);
                 serverGroup.add(led);
@@ -1229,7 +1158,7 @@
 
                     const ring = new THREE.Mesh(
                         new THREE.TorusGeometry(fanRadius, 0.012, 14, 32),
-                        row === 0 ? neonPurpleMat : neonCyanMat
+                        row === 0 ? graphiteMat : steelMat
                     );
                     ring.position.set(fx, fy, fz);
                     fanWallGroup.add(ring);
@@ -1245,15 +1174,14 @@
                     hub.rotation.x = Math.PI / 2;
                     bladePivot.add(hub);
 
-                    const bladeColor = (col + row) % ledPalette.length;
                     const bladeMat = new THREE.MeshPhysicalMaterial({
-                        color: 0x2b1a4d,
-                        emissive: ledPalette[bladeColor].color,
-                        emissiveIntensity: 0.55,
-                        metalness: 0.7,
-                        roughness: 0.25,
-                        clearcoat: 0.6,
-                        clearcoatRoughness: 0.2
+                        color: 0x1f2226,
+                        emissive: 0x000000,
+                        emissiveIntensity: 0,
+                        metalness: 0.75,
+                        roughness: 0.3,
+                        clearcoat: 0.5,
+                        clearcoatRoughness: 0.25
                     });
                     for (let b = 0; b < 9; b++) {
                         const blade = new THREE.Mesh(new THREE.BoxGeometry(0.02, fanRadius * 0.82, 0.008), bladeMat);
@@ -1280,11 +1208,11 @@
             gpuCoreGroup.add(hgBase);
 
             const heatsinkMat = new THREE.MeshPhysicalMaterial({
-                color: spec.hasLiquid ? 0x24486b : 0x5a3d8f,
+                color: spec.hasLiquid ? 0x2f3b47 : 0x3a3f46,
                 metalness: 1.0,
                 roughness: 0.32,
-                emissive: spec.hasLiquid ? 0x0a1a2a : 0x1c0f3a,
-                emissiveIntensity: 0.28,
+                emissive: 0x000000,
+                emissiveIntensity: 0,
                 clearcoat: 0.5,
                 clearcoatRoughness: 0.3
             });
@@ -1371,7 +1299,7 @@
                 switchBox.position.set(0, rackH + 0.23, 0);
                 topSwitchGroup.add(switchBox);
 
-                const switchGlow = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.2, 0.024, 0.024), neonCyanMat);
+                const switchGlow = new THREE.Mesh(new THREE.BoxGeometry(rackW - 0.2, 0.024, 0.024), steelMat);
                 switchGlow.position.set(0, rackH + 0.23, rackD / 2 - 0.08);
                 topSwitchGroup.add(switchGlow);
 
@@ -1401,7 +1329,7 @@
                 const py = rackH * 0.65;
                 const pz = -rackD / 2 + 0.04;
 
-                const transceiver = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.12, 0.07), i % 3 === 0 ? goldMat : neonCyanMat);
+                const transceiver = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.12, 0.07), i % 3 === 0 ? goldMat : steelMat);
                 transceiver.position.set(px, py, pz);
                 backCableGroup.add(transceiver);
 
@@ -1413,7 +1341,7 @@
                 ]);
                 const cableGeo = new THREE.TubeGeometry(cableCurve, 20, 0.01, 6, false);
                 const cableMat = new THREE.MeshBasicMaterial({
-                    color: ledPalette[i % ledPalette.length].color
+                    color: 0x374151
                 });
                 const cableMesh = new THREE.Mesh(cableGeo, cableMat);
                 backCableGroup.add(cableMesh);
@@ -1447,11 +1375,11 @@
             botBar.position.set(0, -doorH / 2 + 0.035, 0);
             doorFrameGroup.add(botBar);
 
-            const doorStripL = new THREE.Mesh(new THREE.BoxGeometry(0.014, doorH - 0.18, 0.014), neonPurpleMat);
+            const doorStripL = new THREE.Mesh(new THREE.BoxGeometry(0.014, doorH - 0.18, 0.014), graphiteMat);
             doorStripL.position.set(-doorW / 2 + 0.06, 0, 0.02);
             doorFrameGroup.add(doorStripL);
 
-            const doorStripR = new THREE.Mesh(new THREE.BoxGeometry(0.014, doorH - 0.18, 0.014), neonCyanMat);
+            const doorStripR = new THREE.Mesh(new THREE.BoxGeometry(0.014, doorH - 0.18, 0.014), steelMat);
             doorStripR.position.set(doorW / 2 - 0.06, 0, 0.02);
             doorFrameGroup.add(doorStripR);
 
@@ -1475,12 +1403,12 @@
 
             const meshDoorTex = createMeshDoorTexture();
             const glassDoorMat = new THREE.MeshPhysicalMaterial({
-                color: 0x2e1065,
+                color: 0x14171a,
                 map: meshDoorTex,
                 transparent: true,
-                opacity: 0.45,
-                roughness: 0.15,
-                metalness: 0.2,
+                opacity: 0.4,
+                roughness: 0.18,
+                metalness: 0.25,
                 depthWrite: false
             });
             const glassPane = new THREE.Mesh(new THREE.PlaneGeometry(doorW - 0.11, doorH - 0.14), glassDoorMat);
@@ -1979,7 +1907,7 @@
             const blinkSpeed = 2.0 + state.load * 8.0;
             statusLeds.forEach(item => {
                 const intensity = 0.45 + 0.55 * Math.sin(elapsed * blinkSpeed + item.phase);
-                item.mesh.scale.setScalar(0.85 + intensity * 0.25);
+                item.mesh.scale.setScalar(0.96 + intensity * 0.06);
             });
 
             // 6. 地面光纤数据流脉冲动画
@@ -1993,7 +1921,7 @@
             // 7. 内部紫光强度随负载变化
             const coreLight = scene.getObjectByName('coreInternalLight');
             if (coreLight) {
-                coreLight.intensity = 1.2 + state.load * 2.2 + Math.sin(elapsed * 4) * 0.2;
+                coreLight.intensity = 0.9 + state.load * 1.4 + Math.sin(elapsed * 4) * 0.15;
             }
 
             controls.update();
