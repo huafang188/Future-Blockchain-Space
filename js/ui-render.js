@@ -4,8 +4,13 @@ import { tokenConfig } from './config.js';
 // 不加入 tokenConfig，避免影响转账/兑换/质押等处的代币下拉。
 const ASSET_CONFIG = {
     'NEOC': { logo: 'assets/neoc.webp', chartUrl: '' },
+    'USDT': { logo: 'assets/USDT.webp', chartUrl: '' },
+    'USDC': { logo: 'assets/USDC.png', chartUrl: '' },
     ...tokenConfig
 };
+
+// 稳定币固定 $1：NUSD/USDT/USDC 不参与行情报价
+const STABLECOINS = new Set(['NUSD', 'USDT', 'USDC']);
 
 function escapeHtml(str) {
     if (!str) return '';
@@ -113,7 +118,7 @@ export function refreshAssetDisplay(balances = {}) {
 
     Object.keys(tokenConfig).forEach(symbol => {
         const priceKey = symbol.toUpperCase();
-        let unitPrice = symbol === 'NUSD' ? 1 : (parseFloat(livePrices[priceKey]) || 0);
+        let unitPrice = STABLECOINS.has(symbol) ? 1 : (parseFloat(livePrices[priceKey]) || 0);
         const balance = parseFloat(balances[symbol] || 0);
         const currentTokenValue = balance * unitPrice;
         totalValUSD += currentTokenValue;
@@ -260,7 +265,7 @@ export function renderTokenList(balances = {}) {
         const config = ASSET_CONFIG[symbol];
 
         const priceKey = symbol.toUpperCase();
-        let unitPrice = symbol === 'NUSD' ? 1 : (parseFloat(livePrices[priceKey]) || 0);
+        let unitPrice = STABLECOINS.has(symbol) ? 1 : (parseFloat(livePrices[priceKey]) || 0);
         const balance = parseFloat(balances[symbol] || 0);
         const currentTokenValue = balance * unitPrice;
 
@@ -299,7 +304,7 @@ export function renderTokenList(balances = {}) {
         // 带动画更新各个代币的价格、余额和价值
         Object.keys(ASSET_CONFIG).forEach(symbol => {
             if (HIDDEN_TOKENS.includes(symbol)) return;
-            const unitPrice = symbol === 'NUSD' ? 1 : (parseFloat(livePrices[symbol.toUpperCase()]) || 0);
+            const unitPrice = STABLECOINS.has(symbol) ? 1 : (parseFloat(livePrices[symbol.toUpperCase()]) || 0);
             const balance = parseFloat(balances[symbol] || 0);
             const currentTokenValue = balance * unitPrice;
 
@@ -341,7 +346,7 @@ export function updateTotalValue(balances) {
     let totalValUSD = 0;
     Object.keys(ASSET_CONFIG).forEach(symbol => {
         if (HIDDEN_TOKENS.includes(symbol)) return;
-        const unitPrice = symbol === 'NUSD' ? 1 : (parseFloat(livePrices[symbol.toUpperCase()]) || 0);
+        const unitPrice = STABLECOINS.has(symbol) ? 1 : (parseFloat(livePrices[symbol.toUpperCase()]) || 0);
         const balance = parseFloat(src[symbol] || 0);
         totalValUSD += balance * unitPrice;
     });
