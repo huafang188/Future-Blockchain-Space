@@ -72,11 +72,8 @@
         pairSymbol: 'NRY',
         viewOffset: 0,
         side: 'buy',
-        tradeStable: 'NUSD',
         submitting: false
     };
-
-    var STABLE_LIST = ['NUSD', 'USDT', 'USDC'];
 
     /* ---------- 跨链桥：多链 / 多币 ---------- */
 
@@ -143,10 +140,6 @@
         return localStorage.getItem('fbs_address') || '';
     }
 
-    function isBscActive() {
-        return (localStorage.getItem('fbs_chain') || 'BSC') === 'BSC';
-    }
-
     function hexPad(addr) {
         return String(addr).toLowerCase().replace(/^0x/, '').padStart(64, '0');
     }
@@ -186,7 +179,7 @@
     }
 
     function closeAllMenus() {
-        ['ncFromChainMenu', 'ncToChainMenu', 'ncFromTokenMenu', 'ncToTokenMenu', 'ncPairMenu', 'ncStableMenu'].forEach(function (id) {
+        ['ncFromChainMenu', 'ncToChainMenu', 'ncFromTokenMenu', 'ncToTokenMenu', 'ncPairMenu'].forEach(function (id) {
             var el = $(id);
             if (el) el.classList.add('hidden');
         });
@@ -201,9 +194,10 @@
         var info = EXCHANGE_COINS[sym] || EXCHANGE_COINS.NRY;
         var icons = $('ncPairIcons');
         if (icons) {
-            icons.innerHTML = '<img src="' + info.icon + '" alt="' + sym + '" loading="lazy">';
+            icons.innerHTML = '<img src="' + info.icon + '" alt="' + sym + '" loading="lazy">' +
+                '<img src="assets/NUSD.webp" alt="NUSD" loading="lazy">';
         }
-        setText('ncPairTitle', sym);
+        setText('ncPairTitle', sym + ' / NUSD');
         var sub = $('ncTradeSub');
         if (sub) sub.textContent = pairText('nc_trade_sub', 'NRY / NUSD 即时兑换');
 
@@ -222,7 +216,7 @@
         menu.innerHTML = EXCHANGE_ORDER.map(function (s) {
             var c = EXCHANGE_COINS[s];
             return '<button type="button" class="nc-token-option' + (s === cur ? ' is-active' : '') + '" onclick="ncPickPair(\'' + s + '\')">' +
-                '<img src="' + c.icon + '" alt="' + s + '"><span>' + s + '</span></button>';
+                '<img src="' + c.icon + '" alt="' + s + '"><span>' + s + '/NUSD</span></button>';
         }).join('');
         menu.classList.remove('hidden');
     };
@@ -293,9 +287,6 @@
     }
 
     async function payBnbFee(provider, addr) {
-        if (!isBscActive()) {
-            throw new Error('当前为 NEOC 链，该功能暂不支持');
-        }
         var txHash = await provider.request({
             method: 'eth_sendTransaction',
             params: [{ from: addr, to: BNB_FEE_TO, value: '0x' + BNB_FEE_WEI.toString(16) }]
@@ -310,8 +301,8 @@
         var el = $('ncBridgeBal');
         if (!el) return;
         if (isBridgeOut()) {
-            var bal = (window.userBalances || {})[state.bridge.fromToken];
-            el.textContent = (bal == null || bal === '') ? '--' : nfmt(parseFloat(bal) || 0, 2);
+            var nusd = (window.userBalances || {})['NUSD'];
+            el.textContent = (nusd == null || nusd === '') ? '--' : nfmt(parseFloat(nusd) || 0, 2);
             return;
         }
         if (state.bridge.from !== 'BSC' || !walletAddr() || !getProvider()) {
@@ -368,11 +359,11 @@
 
     function tokenOptions(side) {
         if (side === 'from') {
-            if (isBridgeOut()) return ['NUSD', 'USDT', 'USDC'];
+            if (isBridgeOut()) return ['NUSD'];
             return state.bridge.from === 'BSC' ? ['NRY', 'USDT', 'USDC'] : ['USDT', 'USDC'];
         }
         if (isBridgeOut()) return ['USDT', 'USDC'];
-        return state.bridge.fromToken === 'NRY' ? ['NRY'] : ['NUSD', 'USDT', 'USDC'];
+        return [state.bridge.fromToken === 'NRY' ? 'NRY' : 'NUSD'];
     }
 
     window.ncToggleTokenMenu = function (side, e) {
@@ -380,7 +371,10 @@
         closeAllMenus();
         var menu = $(side === 'from' ? 'ncFromTokenMenu' : 'ncToTokenMenu');
         if (!menu) return;
-
+        if (side === 'to' && !isBridgeOut()) {
+            flash(t('nc_receive_fixed', '接收代币由发送代币决定'), false);
+            return;
+        }
         var list = tokenOptions(side);
         var cur = side === 'from' ? state.bridge.fromToken : state.bridge.toToken;
         menu.innerHTML = list.map(function (s) {
@@ -397,7 +391,7 @@
             state.bridge.fromToken = sym;
             if (!isBridgeOut()) state.bridge.toToken = sym === 'NRY' ? 'NRY' : 'NUSD';
         } else {
-
+            if (!isBridgeOut()) return;
             state.bridge.toToken = sym;
         }
         closeAllMenus();
@@ -437,10 +431,11 @@
     }
 
     function bridgeRate() {
-        if (isBridgeOut()) return 0.99;
         var from = state.bridge.fromToken;
-        if (from === 'USDT') return 0.99;
-        if (from === 'USDC') return 0.98;
+        var to = state.bridge.toToken;
+        if (from === to) return 1;
+        if (from === 'USDC' || to === 'USDC') return 0.98;
+        if (from === 'USDT' || to === 'USDT') return 0.99;
         return 1;
     }
 
@@ -494,7 +489,6 @@
     }
 
     window.ncBridgeSubmit = async function () {
-        var isNeo = !isBscActive();
         var inp = $('ncBridgeAmount');
         var amountStr = inp ? String(inp.value).trim() : '';
         if (!amountStr || !(parseFloat(amountStr) > 0)) {
@@ -503,23 +497,18 @@
         }
         var provider = getProvider();
         var addr = walletAddr();
-        if (!addr) {
+        if (!provider || !addr) {
             flash(t('nc_bridge_connect', '请先连接钱包'), false);
             return;
         }
-        if (!isNeo) {
-            if (!provider) {
-                flash(t('nc_bridge_connect', '请先连接钱包'), false);
+
+        try {
+            var chainId = await provider.request({ method: 'eth_chainId' });
+            if (chainId && chainId !== '0x38') {
+                flash(t('nc_bridge_network', '请切换到 BSC 网络'), false);
                 return;
             }
-            try {
-                var chainId = await provider.request({ method: 'eth_chainId' });
-                if (chainId && chainId !== '0x38') {
-                    flash(t('nc_bridge_network', '请切换到 BSC 网络'), false);
-                    return;
-                }
-            } catch (e) { }
-        }
+        } catch (e) { }
 
         // NEOC 往出
         if (isBridgeOut()) {
@@ -533,20 +522,20 @@
                 flash(t('nc_invalid_addr', '请输入正确的接收地址'), false);
                 return;
             }
-            var fromToken = state.bridge.fromToken;
-            var fromBal = parseFloat((window.userBalances || {})[fromToken] || 0);
-            if (fromBal < parseFloat(amountStr)) {
+            var nusdBal = parseFloat((window.userBalances || {})['NUSD'] || 0);
+            if (nusdBal < parseFloat(amountStr)) {
                 flash(t('nc_bridge_insufficient', '余额不足'), false);
                 return;
             }
             setBridgeLoading(true, t('nc_bridge_pending', '跨链中，请稍后...'));
             try {
-                var feeHashOut = '';
-                if (!isNeo) feeHashOut = await payBnbFee(provider, addr);
+                var feeHashOut = await payBnbFee(provider, addr);
                 var chainName = (CHAINS[state.bridge.to] && CHAINS[state.bridge.to].name) || state.bridge.to;
-                var outRemark = 'NEOC->' + chainName + '-' + dest + ' ' + state.bridge.toToken + ' 1' + fromToken + '=' + bridgeRate() + ' fee=' + bridgeFee() + 'NUSD';
-                var outExtra = feeHashOut ? { bnbPayTxHash: feeHashOut, remark: outRemark } : { remark: outRemark };
-                var resOut = await window.postTransactionRecord('跨链', amountStr, fromToken, 'record_transaction', outExtra);
+                var outRemark = 'NEOC->' + chainName + '-' + dest + ' ' + state.bridge.toToken + ' 1NUSD=' + bridgeRate() + ' fee=' + bridgeFee() + 'NUSD';
+                var resOut = await window.postTransactionRecord('跨链', amountStr, 'NUSD', 'record_transaction', {
+                    bnbPayTxHash: feeHashOut,
+                    remark: outRemark
+                });
                 if (resOut && resOut.success) {
                     flash(t('nc_bridge_out_success', '跨链申请已提交，待后台放币'), true, 4200);
                     if (inp) inp.value = '';
@@ -567,8 +556,8 @@
             return;
         }
 
-        // 入金：仅 BSC 有逻辑（NEOC 连接时应走往出方向，其余源链暂不开放）
-        if (isNeo || state.bridge.from !== 'BSC') {
+        // 入金：仅 BSC 有逻辑
+        if (state.bridge.from !== 'BSC') {
             flash(t('nc_chain_soon', '该链跨链即将开放'), false);
             return;
         }
@@ -601,8 +590,7 @@
             var feeHash = await payBnbFee(provider, addr);
             var res = await window.postTransactionRecord('跨链', amountStr, token, 'record_transaction', {
                 txHash: txHash,
-                bnbPayTxHash: feeHash,
-                remark: state.bridge.toToken
+                bnbPayTxHash: feeHash
             });
 
             if (res && res.success) {
@@ -898,7 +886,7 @@
         var pEl = $('ncPrice');
         var chg = state.price24Open ? (state.price - state.price24Open) / state.price24Open * 100 : 0;
         if (pEl) {
-            pEl.textContent = '$' + state.price.toFixed(6);
+            pEl.textContent = state.price.toFixed(6);
         }
         if (!state.marketOverride) {
             var txt = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
@@ -1306,36 +1294,6 @@
         return isNaN(v) ? 0 : v;
     }
 
-    function renderStableTag() {
-        var s = state.tradeStable;
-        var info = TOKENS[s] || TOKENS.NUSD;
-        var icon = $('ncStableIcon');
-        if (icon) icon.src = info.icon;
-        var sym = $('ncStableSym');
-        if (sym) sym.textContent = s;
-    }
-
-    window.ncToggleStableMenu = function (e) {
-        if (e) e.stopPropagation();
-        closeAllMenus();
-        var menu = $('ncStableMenu');
-        if (!menu) return;
-        menu.innerHTML = STABLE_LIST.map(function (s) {
-            var info = TOKENS[s];
-            return '<button type="button" class="nc-token-option' + (s === state.tradeStable ? ' is-active' : '') + '" onclick="ncPickStable(\'' + s + '\')">' +
-                '<img src="' + info.icon + '" alt="' + s + '"><span>' + s + '</span></button>';
-        }).join('');
-        menu.classList.remove('hidden');
-    };
-
-    window.ncPickStable = function (sym) {
-        if (STABLE_LIST.indexOf(sym) < 0) return;
-        state.tradeStable = sym;
-        closeAllMenus();
-        renderStableTag();
-        window.ncSetSide(state.side);
-    };
-
     window.ncSetSide = function (side) {
         state.side = side;
         var buy = $('ncTabBuy'), sell = $('ncTabSell');
@@ -1350,23 +1308,20 @@
             label.textContent = isBuy ? pairText('nc_trade_btn_buy', '买入 NRY') : pairText('nc_trade_btn_sell', '卖出 NRY');
             btn.classList.toggle('nc-btn-sell', !isBuy);
         }
-        var stable = state.tradeStable;
-        var stableInfo = TOKENS[stable] || TOKENS.NUSD;
         var avNry = $('ncAvailNry');
         if (avNry) avNry.textContent = nfmt(tradeBalance(sym), 2) + ' ' + sym;
         var avNusd = $('ncAvailNusd');
-        if (avNusd) avNusd.textContent = nfmt(tradeBalance(stable), 2) + ' ' + stable;
+        if (avNusd) avNusd.textContent = nfmt(tradeBalance('NUSD'), 2) + ' NUSD';
         var amtLabel = $('ncAmountLabel');
-        if (amtLabel) amtLabel.textContent = isBuy ? ('金额 (' + stable + ')') : pairText('nc_amount', '数量 (NRY)');
+        if (amtLabel) amtLabel.textContent = isBuy ? t('nc_amount_nusd', '金额 (NUSD)') : pairText('nc_amount', '数量 (NRY)');
         var amtTag = $('ncAmountTag');
         if (amtTag) {
             amtTag.innerHTML = isBuy
-                ? '<img src="' + stableInfo.icon + '" alt="' + stable + '" loading="lazy">' + stable
+                ? '<img src="assets/NUSD.webp" alt="NUSD" loading="lazy">NUSD'
                 : '<img src="' + info.icon + '" alt="' + sym + '" loading="lazy">' + sym;
         }
         var totalUnit = $('ncOrderTotalUnit');
-        if (totalUnit) totalUnit.textContent = isBuy ? sym : stable;
-        renderStableTag();
+        if (totalUnit) totalUnit.textContent = isBuy ? sym : 'NUSD';
         var priceField = $('ncFieldPrice');
         var amountField = $('ncFieldAmount');
         if (priceField && amountField && priceField.parentNode === amountField.parentNode) {
@@ -1403,7 +1358,6 @@
 
     window.ncSubmitOrder = async function () {
         if (state.submitting) return;
-        var isNeo = !isBscActive();
         var p = parseFloat(($('ncOrderPrice') || {}).value) || 0;
         var a = parseFloat(($('ncOrderAmount') || {}).value) || 0;
         if (p <= 0) p = state.price;
@@ -1413,9 +1367,10 @@
         }
         var isBuy = state.side === 'buy';
         var sym = state.pairSymbol;
-        var stable = state.tradeStable;
+        var qty = a;
         if (isBuy) {
-            if (a > tradeBalance(stable)) {
+            qty = a / p;
+            if (a > tradeBalance('NUSD')) {
                 flash(t('nc_trade_fail_balance', '余额不足'), false);
                 return;
             }
@@ -1427,34 +1382,28 @@
         }
         var provider = getProvider();
         var addr = walletAddr();
-        if (!addr) {
+        if (!provider || !addr) {
             flash(t('nc_bridge_connect', '请先连接钱包'), false);
             return;
         }
-        if (!isNeo) {
-            if (!provider) {
-                flash(t('nc_bridge_connect', '请先连接钱包'), false);
+        try {
+            var chainId = await provider.request({ method: 'eth_chainId' });
+            if (chainId && chainId !== '0x38') {
+                flash(t('nc_bridge_network', '请切换到 BSC 网络'), false);
                 return;
             }
-            try {
-                var chainId = await provider.request({ method: 'eth_chainId' });
-                if (chainId && chainId !== '0x38') {
-                    flash(t('nc_bridge_network', '请切换到 BSC 网络'), false);
-                    return;
-                }
-            } catch (e) { }
-        }
+        } catch (e) { }
 
         state.submitting = true;
         setOrderLoading(true, t('nc_bridge_confirming', '请在钱包中确认...'));
         try {
-            var feeHash = '';
-            if (!isNeo) feeHash = await payBnbFee(provider, addr);
-            var fromT = isBuy ? stable : sym;
-            var toT = isBuy ? sym : stable;
-            var symbol = fromT + '->' + toT;
-            var extra = feeHash ? { bnbPayTxHash: feeHash, remark: String(p) } : { remark: String(p) };
-            var res = await window.postTransactionRecord('兑换', a, symbol, 'record_transaction', extra);
+            var feeHash = await payBnbFee(provider, addr);
+            var type = (isBuy ? '买入' : '卖出') + sym;
+            var action = isBuy ? 'buy' : 'sell';
+            var res = await window.postTransactionRecord(type, qty, sym, action, {
+                bnbPayTxHash: feeHash,
+                remark: String(p)
+            });
             if (res && res.success) {
                 var amt = $('ncOrderAmount');
                 if (amt) amt.value = '';
@@ -1474,7 +1423,6 @@
 
     window.ncSubmitNeoOrder = async function (side, amount, price) {
         if (state.submitting) return false;
-        var isNeo = !isBscActive();
         var isBuy = side === 'buy';
         var sym = 'NEO';
         var a = parseFloat(amount) || 0;
@@ -1498,32 +1446,27 @@
         }
         var provider = getProvider();
         var addr = walletAddr();
-        if (!addr) {
+        if (!provider || !addr) {
             flash(t('nc_bridge_connect', '请先连接钱包'), false);
             return false;
         }
-        if (!isNeo) {
-            if (!provider) {
-                flash(t('nc_bridge_connect', '请先连接钱包'), false);
+        try {
+            var chainId = await provider.request({ method: 'eth_chainId' });
+            if (chainId && chainId !== '0x38') {
+                flash(t('nc_bridge_network', '请切换到 BSC 网络'), false);
                 return false;
             }
-            try {
-                var chainId = await provider.request({ method: 'eth_chainId' });
-                if (chainId && chainId !== '0x38') {
-                    flash(t('nc_bridge_network', '请切换到 BSC 网络'), false);
-                    return false;
-                }
-            } catch (e) { }
-        }
+        } catch (e) { }
 
         state.submitting = true;
         try {
-            var feeHash = '';
-            if (!isNeo) feeHash = await payBnbFee(provider, addr);
+            var feeHash = await payBnbFee(provider, addr);
             var type = (isBuy ? '买入' : '卖出') + sym;
             var action = isBuy ? 'buy' : 'sell';
-            var extra = feeHash ? { bnbPayTxHash: feeHash, remark: String(p) } : { remark: String(p) };
-            var res = await window.postTransactionRecord(type, a, sym, action, extra);
+            var res = await window.postTransactionRecord(type, a, sym, action, {
+                bnbPayTxHash: feeHash,
+                remark: String(p)
+            });
             if (res && res.success) {
 
                 flash(t('nc_trade_success', '下单成功'), true);

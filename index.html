@@ -1429,47 +1429,6 @@
         <div id="tab-download" class="home-tab-panel hidden space-y-6">
 <section class="bitget-section rounded-[2rem] p-6 mb-12">
     <div class="flex flex-col items-center text-center gap-4">
-        <h2 class="text-base font-black text-slate-900" data-i18n="neo_wallet_launch_title">NEO Wallet重磅上线</h2>
-        <img src="assets/neo-wallet-logo.png" alt="NEO Wallet" class="h-12 w-auto object-contain" loading="lazy" decoding="async">
-        <h3 class="text-sm font-black text-slate-900" data-i18n="neo_wallet_title">NEO Wallet 预览版</h3>
-        <div class="flex flex-col items-center gap-3 mt-2 w-full max-w-[240px]">
-            <a href="https://github.com/huafang188/Future-Blockchain-Space/releases/latest/download/NEO-Wallet.apk" download class="inline-flex items-center justify-center gap-2 w-full px-6 py-2.5 rounded-full bg-[#001F29] text-white text-xs font-bold transition-colors shadow-md">
-                <img src="assets/neo-wallet-logo.png" alt="NEO Wallet" class="w-5 h-5 rounded-md" loading="lazy" decoding="async">
-                <span data-i18n="neo_wallet_download">NEO Wallet预览版</span>
-            </a>
-            <a aria-disabled="true" class="inline-flex items-center justify-center gap-2 w-full px-6 py-2.5 rounded-full bg-[#001F29] text-white text-xs font-bold transition-colors shadow-md opacity-60 cursor-not-allowed select-none">
-                <i class="fab fa-apple text-base"></i>
-                <span data-i18n="neo_wallet_coming_soon">即将支持</span>
-            </a>
-            <a aria-disabled="true" class="inline-flex items-center justify-center gap-2 w-full px-6 py-2.5 rounded-full bg-[#001F29] text-white text-xs font-bold transition-colors shadow-md opacity-60 cursor-not-allowed select-none">
-                <i class="fab fa-google-play text-base"></i>
-                <span data-i18n="neo_wallet_coming_soon">即将支持</span>
-            </a>
-        </div>
-    </div>
-</section>
-
-<section class="bitget-section rounded-[2rem] p-6 mb-12">
-    <div class="flex flex-col gap-3">
-        <h3 class="text-sm font-black text-slate-900">NEO Wallet1.1.3预览版更新说明：当前测试覆盖：</h3>
-        <ul class="space-y-1.5 text-left text-[11px] text-slate-700 leading-relaxed list-disc pl-5">
-            <li>BIP39 种子、私钥、压缩公钥、地址的独立固定向量。</li>
-            <li>同一助记词重复派生的确定性、不同助记词的差异性、地址自校验与篡改拒绝。</li>
-            <li>消息签名与独立 RFC 6979 向量的逐字节比对、公钥验签、按地址恢复公钥。</li>
-            <li>AES-GCM 保险库的加解密、错误密码、密文篡改、地址篡改、移除；多助记词钱包隔离、活动钱包持久化与旧版单钱包记录升级。</li>
-            <li>New Energy Ore Chain 链上服务的 JSON-RPC / REST 行为、错误格式、CORS、IP 限流、自动登记、转账记账与防重放、Gas 费与 NUSD 定价。</li>
-            <li>人机验证：服务端校验（缺失、失败、action 不匹配、写操作才消耗 token）与前端不可见组件 token 获取。</li>
-            <li>通过链上账本适配器测试替身验证登记写回、余额读取、转账与 Gas 费扣减，以及链上价格优先级。</li>
-            <li>New Energy Ore Chain 行情模式：NEO 地址原样传给 UPSTREAM_API、余额与 allPrices 解析、限时缓存、行情失败提示，以及行情余额模式下的转账入口保留。</li>
-            <li>保险库改密（旧密码失效、新密码可解锁）、圆点绿色收款二维码生成与地址提取、13 种语言的键覆盖与占位符一致性。</li>
-            <li>官网握手模块的域名、时间戳、地址、回调域名与恶意 javascript: 回调校验仍保留单元测试。</li>
-            <li>jsdom 中的界面流程：创建、自动登记、货币列表布局、链上行情余额模式下保留转账入口、多钱包的新建/导入/切换、8 位 PIN 内置键盘、锁定/解锁、助记词/私钥二次验证、收款二维码、转账、DApp 浏览器、postMessage Provider、修改密码、主题切换与系统主题跟随。</li>
-        </ul>
-    </div>
-</section>
-
-<section class="bitget-section rounded-[2rem] p-6 mb-12">
-    <div class="flex flex-col items-center text-center gap-4">
         <img src="assets/Bitget Wallet-Logo-Black@2x.svg" alt="Bitget Wallet" class="h-8 w-auto" loading="lazy" decoding="async">
         <h3 class="text-sm font-black text-slate-900" data-i18n="bitget_wallet_title">推荐您使用 Bitget Wallet</h3>
         <div class="space-y-2 text-left">
@@ -1613,9 +1572,10 @@
                 <button type="button" class="nc-pair nc-pair-select" onclick="ncTogglePairMenu(event)">
                     <span class="nc-pair-icons" id="ncPairIcons">
                         <img src="assets/NRY.webp" alt="NRY" loading="lazy">
+                        <img src="assets/NUSD.webp" alt="NUSD" loading="lazy">
                     </span>
                     <div>
-                        <h3 class="nc-card-title" id="ncPairTitle">NRY</h3>
+                        <h3 class="nc-card-title" id="ncPairTitle">NRY / NUSD</h3>
                         <p class="nc-card-sub"><span class="nc-live-dot"></span><span data-i18n="nc_market_chain">NEOC 公链 · 实时</span></p>
                     </div>
                     <i class="fas fa-caret-down nc-pair-caret"></i>
@@ -1692,18 +1652,13 @@
 
             <div class="nc-field" id="ncFieldPrice">
                 <div class="nc-field-top">
-                    <label data-i18n="nc_price">价格 (USD)</label>
+                    <label data-i18n="nc_price">价格 (NUSD)</label>
                     <span class="nc-field-bal"><span data-i18n="nc_available">可用</span>: <b id="ncAvailNusd">—</b></span>
                 </div>
                 <div class="nc-field-row">
                     <input id="ncOrderPrice" type="number" inputmode="decimal" placeholder="0.00" readonly oninput="ncOrderCalc()">
-                    <button type="button" class="nc-token-tag" onclick="ncToggleStableMenu(event)">
-                        <img id="ncStableIcon" src="assets/NUSD.webp" alt="NUSD" loading="lazy">
-                        <span id="ncStableSym">NUSD</span>
-                        <i class="fas fa-chevron-down nc-token-caret"></i>
-                    </button>
+                    <span class="nc-token-tag"><img src="assets/NUSD.webp" alt="NUSD" loading="lazy">NUSD</span>
                 </div>
-                <div class="nc-token-menu hidden" id="ncStableMenu"></div>
             </div>
 
             <div class="nc-field" id="ncFieldAmount">
@@ -2098,22 +2053,14 @@
 
         </div>
 
-        <div class="grid grid-cols-4 gap-2 mt-2">
+        <div class="grid grid-cols-3 gap-2 mt-2">
             <button type="button" onclick="stakeNry()" class="py-1.5 px-2 rounded-lg bg-white/80 border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-tight active:scale-95 transition-all">
                 <span data-i18n="nry_btn_stake">质押NRY</span>
             </button>
             <button type="button" onclick="stakeNusd()" class="py-1.5 px-2 rounded-lg bg-white/80 border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-tight active:scale-95 transition-all">
                 <span data-i18n="nry_btn_stake_nusd">质押NUSD</span>
             </button>
-            <button type="button" onclick="stakeUsdt()" class="py-1.5 px-2 rounded-lg bg-white/80 border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-tight active:scale-95 transition-all">
-                <span data-i18n="nry_btn_stake_usdt">质押USDT</span>
-            </button>
-            <button type="button" onclick="stakeUsdc()" class="py-1.5 px-2 rounded-lg bg-white/80 border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-tight active:scale-95 transition-all">
-                <span data-i18n="nry_btn_stake_usdc">质押USDC</span>
-            </button>
-        </div>
-        <div class="mt-2">
-            <button type="button" onclick="withdrawNry()" class="w-full py-1.5 px-2 rounded-lg bg-white/80 border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-tight active:scale-95 transition-all">
+            <button type="button" onclick="withdrawNry()" class="py-1.5 px-2 rounded-lg bg-white/80 border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-tight active:scale-95 transition-all">
                 <span data-i18n="nry_btn_withdraw">提取NRY</span>
             </button>
         </div>
@@ -3138,7 +3085,7 @@
     };
 
     // JS 资源版本号：手机端强制刷新缓存（每次发版更新此值即可）
-    window.APP_JS_VERSION = '20261221e';
+    window.APP_JS_VERSION = '20261217a';
 
     window.loadLanguage = function(lang) {
         return new Promise((resolve, reject) => {
@@ -3172,13 +3119,13 @@
     };
 </script>
 
-<script type="module" src="js/config.js?v=20261221a"></script>
+<script type="module" src="js/config.js?v=20261214a"></script>
 <script type="module" src="js/calculations.js?v=20260928k"></script>
-<script type="module" src="js/api-service.js?v=20261221a"></script>
-<script type="module" src="js/wallet-utils.js?v=20261221a"></script>
-<script type="module" src="js/ui-render.js?v=20261221a"></script>
+<script type="module" src="js/api-service.js?v=20261214a"></script>
+<script type="module" src="js/wallet-utils.js?v=20260928k"></script>
+<script type="module" src="js/ui-render.js?v=20261214a"></script>
 <script type="module" src="js/modal-handler.js?v=20261214a"></script>
-<script type="module" src="js/action-executor.js?v=20261221a"></script>
+<script type="module" src="js/action-executor.js?v=20261127c"></script>
 <script type="module" src="js/app-init.js?v=20260928k"></script>
 
 
@@ -3222,7 +3169,7 @@
             Разработано в России с использованием чистых энергоресурсов
         </div>
         <div class="text-[9px] text-slate-400 mt-1">
-            v3.0.9
+            v3.0.10
         </div>
     </footer>
 
