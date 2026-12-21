@@ -1,10 +1,11 @@
 
 export const API_BASE = "https://api.neoneo.ink/api/user";
 
-export const ACTIVE_CHAINS = ['BSC'];
+export const ACTIVE_CHAINS = ['BSC', 'NEOC'];
 
 export const CHAIN_CONFIG = {
     'BSC': {
+        kind: 'evm',
         chainId: '0x38',
         chainIdDecimal: 56,
         chainName: 'BNB Smart Chain',
@@ -14,6 +15,15 @@ export const CHAIN_CONFIG = {
         icon: 'assets/币安智能链.png',
         active: true
 
+    },
+    'NEOC': {
+        kind: 'neo',
+        chainId: 'neo-1',
+        chainName: 'New Energy Ore Chain',
+        nativeCurrency: { name: 'NEOC', symbol: 'NEOC', decimals: 18 },
+        rpcUrls: [],
+        blockExplorerUrls: [],
+        active: true
     }
 };
 
@@ -34,7 +44,8 @@ export const CHAIN_RECEIVE_ADDRS = {
         ELECTRIC: "0xD2C3Ee0Fc72d1fCBfcecEFBb551D811176E8404F",
         MINER: "0x654a0af182C08bfFAf72bb12E0FB57F625E06628"
 
-    }
+    },
+    'NEOC': {}
 };
 
 export const RECEIVE_ADDRS = {
@@ -101,11 +112,8 @@ export function findTopLevelInviter(inviterChain = []) {
 
 export function getReceiveAddress(type, chain) {
     const targetChain = chain || CURRENT_CHAIN;
-    const chainAddrs = CHAIN_RECEIVE_ADDRS[targetChain];
-    if (chainAddrs && chainAddrs[type]) {
-        return chainAddrs[type];
-    }
-    return CHAIN_RECEIVE_ADDRS['BSC'][type];
+    const chainAddrs = CHAIN_RECEIVE_ADDRS[targetChain] || {};
+    return chainAddrs[type] || null;
 }
 
 export const CHAIN_CONTRACT_ADDRS = {
@@ -113,13 +121,14 @@ export const CHAIN_CONTRACT_ADDRS = {
         'USDT': "0x55d398326f99059ff775485246999027b3197955",
         'NRY': "0xD61F3ADB5dB97eA40b9D719fD7458e251770e51e"
 
-    }
+    },
+    'NEOC': {}
 };
 
 export const CONTRACT_ADDRS = CHAIN_CONTRACT_ADDRS['BSC'];
 
 export function getContractAddress(tokenSymbol) {
-    const chainAddrs = CHAIN_CONTRACT_ADDRS[CURRENT_CHAIN] || CHAIN_CONTRACT_ADDRS['BSC'];
+    const chainAddrs = CHAIN_CONTRACT_ADDRS[CURRENT_CHAIN] || {};
     return chainAddrs[tokenSymbol] || null;
 }
 

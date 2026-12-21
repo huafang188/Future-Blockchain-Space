@@ -171,9 +171,9 @@
         window.nryMiningData = data || null;
         if (!data || !data.user) {
             set('nry_identity', '--');
-            set('nry_stake', fmtNusdLogo(null));
-            set('nry_hashrate', fmtNusdLogo(null));
-            set('nry_income', fmtNusdLogo(null));
+            set('nry_stake', fmtUSD(null));
+            set('nry_hashrate', fmtUSD(null));
+            set('nry_income', fmtUSD(null));
             set('nry_withdrawn', fmtNryLogo(null));
             set('nry_pending', fmtNryLogo(null));
 
@@ -191,9 +191,9 @@
             if (vMatch) idEl.classList.add('v' + vMatch[1].toLowerCase());
             else idEl.classList.add('v0');
         }
-        animateValue('nry_stake', u.stake, fmtNusdLogo);
-        animateValue('nry_hashrate', u.hashrate, fmtNusdLogo);
-        animateValue('nry_income', u.income, fmtNusdLogo);
+        animateValue('nry_stake', u.stake, fmtUSD);
+        animateValue('nry_hashrate', u.hashrate, fmtUSD);
+        animateValue('nry_income', u.income, fmtUSD);
         animateValue('nry_withdrawn', u.withdrawn, fmtNryLogo);
         animateValue('nry_pending', u.pending, fmtNryLogo);
 
@@ -376,6 +376,10 @@
         return '<img src="assets/NUSD.webp" alt="NUSD" class="' + (cls || 'w-5 h-5 object-contain rounded-full') + '" onerror="this.src=\'assets/head_logo.webp\'">';
     }
 
+    function usdcLogo(cls) {
+        return '<img src="assets/USDC.png" alt="USDC" class="' + (cls || 'w-5 h-5 object-contain rounded-full') + '" onerror="this.src=\'assets/head_logo.webp\'">';
+    }
+
     function getNryPrice() {
         var prices = window.currentPrices || {};
         return parseFloat(prices['NRY']) || 0;
@@ -522,6 +526,73 @@
         if (!window.executeSignatureAction) { alert('提交模块未加载，请刷新页面重试'); return; }
         await window.executeSignatureAction('质押NUSD', String(nusdAmount), 'NUSD', 'record_transaction', {});
         setTimeout(function () { window.refreshNryMining && window.refreshNryMining(); }, 2000);
+    };
+
+    function stableStakeModal(kind, title, tipKey, labelKey, logoHtml) {
+        window.showModal(title, `
+            <div class="space-y-3 text-left">
+                <div class="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl">
+                    <i class="fa-solid fa-circle-info text-slate-400 text-[10px]"></i>
+                    <span class="text-[9px] font-bold text-slate-500" data-i18n="${tipKey}">直接质押 ${kind}，算力 = 质押 × 2</span>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-slate-500 uppercase mb-1.5 px-1" data-i18n="${labelKey}">质押数量 (${kind})</p>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="stableStakeAmount" placeholder="100" step="any" min="100" class="flex-1 px-3 py-2 bg-slate-50 rounded-xl font-black text-sm border-none outline-none">
+                        <div class="flex items-center gap-1.5 px-3 py-2 bg-slate-100 rounded-xl shrink-0">${logoHtml}<span class="text-xs font-black">${kind}</span></div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-xl">
+                    <span class="text-[10px] font-black text-slate-500 uppercase" data-i18n="nry_fee_dividend_label">费率（分红）</span>
+                    <span class="text-sm font-black text-orange-400">5%</span>
+                </div>
+                <div class="grid grid-cols-5 gap-1.5">
+                    <button type="button" onclick="setStableStakeAmount('100')" class="flex flex-col items-center py-2 bg-slate-100 rounded-xl">
+                        <span class="text-[10px] font-black text-slate-600">100</span>
+                        <span class="text-[7px] text-slate-400">${kind}</span>
+                    </button>
+                    <button type="button" onclick="setStableStakeAmount('500')" class="flex flex-col items-center py-2 bg-slate-100 rounded-xl">
+                        <span class="text-[10px] font-black text-slate-600">500</span>
+                        <span class="text-[7px] text-slate-400">${kind}</span>
+                    </button>
+                    <button type="button" onclick="setStableStakeAmount('1000')" class="flex flex-col items-center py-2 bg-slate-100 rounded-xl">
+                        <span class="text-[10px] font-black text-slate-600">1K</span>
+                        <span class="text-[7px] text-slate-400">${kind}</span>
+                    </button>
+                    <button type="button" onclick="setStableStakeAmount('5000')" class="flex flex-col items-center py-2 bg-slate-100 rounded-xl">
+                        <span class="text-[10px] font-black text-slate-600">5K</span>
+                        <span class="text-[7px] text-slate-400">${kind}</span>
+                    </button>
+                    <button type="button" onclick="setStableStakeAmount('10000')" class="flex flex-col items-center py-2 bg-slate-100 rounded-xl">
+                        <span class="text-[10px] font-black text-slate-600">10K</span>
+                        <span class="text-[7px] text-slate-400">${kind}</span>
+                    </button>
+                </div>
+                <button type="button" onclick="window.doStableStake('${kind}')" class="action-btn w-full mt-1">
+                    <span data-i18n="nry_stake_confirm">确认质押</span>
+                </button>
+            </div>`);
+    }
+    window.setStableStakeAmount = function (v) {
+        var el = document.getElementById('stableStakeAmount');
+        if (el) el.value = v;
+    };
+    window.doStableStake = async function (kind) {
+        var amount = parseFloat(document.getElementById('stableStakeAmount') && document.getElementById('stableStakeAmount').value);
+        if (!amount || amount <= 0) { alert('请输入质押数量'); return; }
+        if (amount < 100) { alert('最低质押数量为 100 ' + kind); return; }
+        var bal = parseFloat((window.userBalances || {})[kind] || 0);
+        if (amount > bal) { alert(kind + ' 余额不足\n\n需质押：' + amount.toFixed(2) + ' ' + kind + '\n可用余额：' + bal.toFixed(2) + ' ' + kind); return; }
+        if (!window.executeSignatureAction) { alert('提交模块未加载，请刷新页面重试'); return; }
+        await window.executeSignatureAction('质押' + kind, String(amount), kind, 'record_transaction', {});
+        setTimeout(function () { window.refreshNryMining && window.refreshNryMining(); }, 2000);
+    };
+
+    window.stakeUsdt = function () {
+        stableStakeModal('USDT', 'nry_btn_stake_usdt', 'nry_stake_usdt_tip', 'nry_stake_usdt_label', usdtLogo());
+    };
+    window.stakeUsdc = function () {
+        stableStakeModal('USDC', 'nry_btn_stake_usdc', 'nry_stake_usdc_tip', 'nry_stake_usdc_label', usdcLogo());
     };
 
     window.withdrawNry = function () {

@@ -1,13 +1,23 @@
 import { tokenConfig } from './config.js';
 
 // 资产列表展示配置：NEOC 作为原生币置顶展示。
-// 不加入 tokenConfig，避免影响转账/兑换/质押等处的代币下拉。
-const ASSET_CONFIG = {
-    'NEOC': { logo: 'assets/neoc.webp', chartUrl: '' },
-    'USDT': { logo: 'assets/USDT.webp', chartUrl: '' },
-    'USDC': { logo: 'assets/USDC.png', chartUrl: '' },
-    ...tokenConfig
-};
+// 稳定币 NUSD/USDT/USDC 集中展示在 NUSD 之后。
+// USDT/USDC 不加入 tokenConfig，避免影响转账/兑换/质押等处的代币下拉。
+const ASSET_CONFIG = (() => {
+    const base = {
+        'NEOC': { logo: 'assets/neoc.webp', chartUrl: '' },
+        ...tokenConfig
+    };
+    const ordered = {};
+    Object.keys(base).forEach(sym => {
+        ordered[sym] = base[sym];
+        if (sym === 'NUSD') {
+            ordered['USDT'] = { logo: 'assets/USDT.webp', chartUrl: '' };
+            ordered['USDC'] = { logo: 'assets/USDC.png', chartUrl: '' };
+        }
+    });
+    return ordered;
+})();
 
 // 稳定币固定 $1：NUSD/USDT/USDC 不参与行情报价
 const STABLECOINS = new Set(['NUSD', 'USDT', 'USDC']);

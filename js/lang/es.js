@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['es'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "Foso de energía verde pura",
     yandex_v1_desc: "Aprovechando el frío extremo de Siberia y la hidroelectricidad natural, NEO construye un centro de cómputo futuro de cero carbono y alta estabilidad, reduciendo costos energéticos en la fuente para entrenamiento de IA sostenible.",
@@ -67,6 +68,8 @@ window.i18nData['es'] = {
     nry_btn_buy: "Comprar NRY",
     nry_btn_stake: "Hacer staking de NRY",
     nry_btn_stake_nusd: "Hacer staking de NUSD",
+    nry_btn_stake_usdt: "Hacer staking de USDT",
+    nry_btn_stake_usdc: "Hacer staking de USDC",
     nry_stake_3x_badge: "Limitado 3x",
     nry_btn_withdraw: "Retirar NRY",
     nry_my_nry: "Mi NRY",
@@ -94,6 +97,10 @@ window.i18nData['es'] = {
     nry_stake_label: "Valor de staking (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "Cantidad NRY",
     nry_fee_dividend_label: "Comisión (Dividendo)",
     nry_stake_confirm: "Confirmar staking",
@@ -217,6 +224,10 @@ window.i18nData['es'] = {
     bitget_wallet_desc1: "Bitget Wallet es una cartera cripto descentralizada dedicada a hacer que las criptomonedas sean fáciles y seguras para todos. Integra una gama completa de servicios on-chain, incluyendo trading, datos de mercado, ganancias, recompensas, navegador DApp y pagos cripto.",
     bitget_wallet_desc2: "Bitget Wallet admite más de 130 blockchains principales y millones de tokens, agregando cientos de DEX y puentes cross-chain para trading multi-chain fluido. La plataforma cuenta con un fondo de protección de usuarios de más de 300 millones de dólares para salvaguardar tus activos.",
     bitget_wallet_download: "Descargar Bitget Wallet",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "Vista previa de NEO Wallet",
+    neo_wallet_download: "Vista previa de NEO Wallet",
+    neo_wallet_coming_soon: "Próximamente",
 
 
     team_title: "Mi Equipo",

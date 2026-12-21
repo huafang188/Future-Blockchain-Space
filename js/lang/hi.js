@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['hi'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "शुद्ध हरित ऊर्जा खाई",
     yandex_v1_desc: "साइबेरियाई अत्यधिक ठंड और प्राकृतिक जलविद्युत का उपयोग करते हुए, NEO शून्य-कार्बन, उच्च-स्थिर भविष्य कंप्यूटिंग केंद्र का निर्माण करता है, स्रोत पर ऊर्जा लागत कम करता है और टिकाऊ AI प्रशिक्षण को सशक्त बनाता है।",
@@ -66,6 +67,8 @@ window.i18nData['hi'] = {
     nry_btn_buy: "NRY खरीदें",
     nry_btn_stake: "NRY स्टेक करें",
     nry_btn_stake_nusd: "NUSD स्टेक करें",
+    nry_btn_stake_usdt: "USDT स्टेक करें",
+    nry_btn_stake_usdc: "USDC स्टेक करें",
     nry_stake_3x_badge: "सीमित 3x",
     nry_btn_withdraw: "NRY निकालें",
     nry_my_nry: "मेरा NRY",
@@ -93,6 +96,10 @@ window.i18nData['hi'] = {
     nry_stake_label: "स्टेकिंग मूल्य (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "NRY मात्रा",
     nry_fee_dividend_label: "शुल्क (लाभांश)",
     nry_stake_confirm: "स्टेकिंग की पुष्टि करें",
@@ -281,6 +288,10 @@ window.i18nData['hi'] = {
     bitget_wallet_desc1: "Bitget Wallet एक विकेन्द्रीकृत क्रिप्टो वॉलेट है जो हर किसी के लिए क्रिप्टोकरेंसी को आसान और सुरक्षित बनाने के लिए समर्पित है। इसमें ट्रेडिंग, मार्केट डेटा, कमाई, पुरस्कार, DApp ब्राउज़र और क्रिप्टो भुगतान सहित सभी on-chain सेवाएं शामिल हैं।",
     bitget_wallet_desc2: "Bitget Wallet 130+ मुख्य ब्लॉकचेन और लाखों टोकन का समर्थन करता है, सैकड़ों DEX और क्रॉस-चेन ब्रिज को एकत्रित करके सहज मल्टी-चेन ट्रेडिंग सक्षम करता है। प्लेटफ़ॉर्म में आपकी संपत्ति की पूरी तरह सुरक्षा के लिए $300M+ उपयोगकर्ता सुरक्षा निधि है।",
     bitget_wallet_download: "Bitget Wallet डाउनलोड करें",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "NEO Wallet पूर्वावलोकन",
+    neo_wallet_download: "NEO Wallet पूर्वावलोकन",
+    neo_wallet_coming_soon: "जल्द आ रहा है",
 
 
     recharge_amount: "रिचार्ज राशि",

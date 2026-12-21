@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['de'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "Reiner grüner Energiegraben",
     yandex_v1_desc: "Unter Nutzung des extremen sibirischen Frosts und der natürlichen Wasserkraft baut NEO ein nullkohlenstofffreies, hochstabiles zukünftiges Rechenzentrum und senkt die Energiekosten an der Quelle für nachhaltiges KI-Training.",
@@ -67,6 +68,8 @@ window.i18nData['de'] = {
     nry_btn_buy: "NRY kaufen",
     nry_btn_stake: "NRY staken",
     nry_btn_stake_nusd: "NUSD staken",
+    nry_btn_stake_usdt: "USDT staken",
+    nry_btn_stake_usdc: "USDC staken",
     nry_stake_3x_badge: "Limitiert 3x",
     nry_btn_withdraw: "NRY abheben",
     nry_my_nry: "Mein NRY",
@@ -94,6 +97,10 @@ window.i18nData['de'] = {
     nry_stake_label: "Staking-Wert (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "NRY Menge",
     nry_fee_dividend_label: "Gebühr (Dividende)",
     nry_stake_confirm: "Stake bestätigen",
@@ -280,6 +287,10 @@ window.i18nData['de'] = {
     bitget_wallet_desc1: "Bitget Wallet ist eine dezentrale Krypto-Wallet, die sich der einfachen und sicheren Nutzung von Kryptowährungen für alle verschrieben hat. Sie integriert eine volle Palette von On-Chain-Diensten, einschließlich Handel, Marktdaten, Verdienen, Belohnungen, DApp-Browser und Krypto-Zahlungen.",
     bitget_wallet_desc2: "Bitget Wallet unterstützt über 130 Mainstream-Blockchains und Millionen von Token, aggregiert hunderte DEXs und Cross-Chain-Bridges für reibungslosen Multi-Chain-Handel. Die Plattform verfügt über einen Benutzerschutzfonds von über 300 Millionen Dollar.",
     bitget_wallet_download: "Bitget Wallet herunterladen",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "NEO Wallet Vorschau",
+    neo_wallet_download: "NEO Wallet Vorschau",
+    neo_wallet_coming_soon: "Demnächst",
 
 
     modal_register_title: "Mining-Konto aktivieren",

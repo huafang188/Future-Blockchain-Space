@@ -1,5 +1,12 @@
 import { API_BASE, getTeamByInviter, findTopLevelInviter, ACTIVE_CHAINS } from './config.js';
 
+// 地址归一化：BSC 的 0x 地址转小写；NEOC 的 NEO 地址大小写敏感，保持原样。
+function normalizeAddress(addr, chain) {
+    if (!addr) return addr;
+    if (chain === 'NEOC') return String(addr).trim();
+    return String(addr).toLowerCase().trim();
+}
+
 let fetchController = null;
 
 let csrfToken = null;
@@ -67,7 +74,6 @@ function applyOptimisticBalance(type, amount, symbol, remark) {
         return false;
     }
 
-    if (b.NUSD != null) b.USDT = b.NUSD;
 
     if (window.renderTokenList) window.renderTokenList(b);
     console.log(`[API][乐观更新] ${t} 本地余额已更新（${sym} ${amt}）`);
@@ -202,7 +208,8 @@ export async function postTransactionRecord(type, amount, symbol, action = "reco
     }
 
     const chain = localStorage.getItem('fbs_chain') || 'BSC';
-    const cleanAddr = address.toLowerCase().trim();
+    const isNeo = chain === 'NEOC';
+    const cleanAddr = normalizeAddress(address, chain);
 
     const payload = {
         action: action,        
@@ -215,18 +222,28 @@ export async function postTransactionRecord(type, amount, symbol, action = "reco
         ...extraFields
     };
 
-    // 🛑 钱包签名（防盗用支付哈希重放）：对提交内容 personal_sign，后端 ecrecover 验证签名地址 = address
-    try {
-        payload.signature = await signSubmitPayload(payload, address);
-    } catch (e) {
-        console.error("[API] 提交签名失败:", e);
-        if (e && (e.code === 4001 || e.code === 'ACTION_REJECTED' || String(e.message || '').includes('reject') || String(e.message || '').includes('拒绝'))) {
-            handleApiError("您已取消签名，本次提交未完成");
-            return { success: false, msg: '您已取消签名' };
+    if (isNeo) {
+        // NEOC：不再 personal_sign，改用登录时签发的 sessionToken 证明身份（后端 Cache API 校验）
+        const sessionToken = localStorage.getItem('fbs_neo_session') || '';
+        if (!sessionToken) {
+            handleApiError("登录已过期，请重新连接钱包");
+            return { success: false, msg: '登录已过期' };
         }
-        const signErr = (e && e.message) || String(e);
-        handleApiError("钱包签名失败：" + signErr);
-        return { success: false, msg: '钱包签名失败，请重试: ' + signErr };
+        payload.sessionToken = sessionToken;
+    } else {
+        // 🛑 钱包签名（防盗用支付哈希重放）：对提交内容 personal_sign，后端 ecrecover 验证签名地址 = address
+        try {
+            payload.signature = await signSubmitPayload(payload, address);
+        } catch (e) {
+            console.error("[API] 提交签名失败:", e);
+            if (e && (e.code === 4001 || e.code === 'ACTION_REJECTED' || String(e.message || '').includes('reject') || String(e.message || '').includes('拒绝'))) {
+                handleApiError("您已取消签名，本次提交未完成");
+                return { success: false, msg: '您已取消签名' };
+            }
+            const signErr = (e && e.message) || String(e);
+            handleApiError("钱包签名失败：" + signErr);
+            return { success: false, msg: '钱包签名失败，请重试: ' + signErr };
+        }
     }
 
     console.log(`[API] 发起 POST 请求 [${action}]:`, payload);
@@ -351,7 +368,7 @@ export async function fetchUserData(address, options = {}) {
             console.log(`[API] 正在从后端同步数据: ${address} (链: ${chain})`);
         }
         const requestStart = Date.now();
-        const cleanAddr = address.toLowerCase().trim();
+        const cleanAddr = normalizeAddress(address, chain);
 
         const res = await fetch(`${API_BASE}?address=${cleanAddr}&t=${Date.now()}`, { signal });
         const requestDuration = Date.now() - requestStart;
@@ -415,10 +432,7 @@ export async function fetchUserData(address, options = {}) {
         }
 
         window.userBalances = data.balances || {};
-        // 「用户余额」表 USDT 列已改名 NUSD：为提现/兑换等旧界面保留 USDT 别名
-        if (window.userBalances && window.userBalances.NUSD != null && window.userBalances.USDT == null) {
-            window.userBalances.USDT = window.userBalances.NUSD;
-        }
+
 
         if (window.renderTokenList) {
             window.renderTokenList(data.balances || {});

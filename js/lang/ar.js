@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['ar'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "خندق الطاقة الخضراء النقية",
     yandex_v1_desc: "بالاستفادة من البرد القارس لسيبيريا والطاقة المائية الطبيعية، تبني NEO مركز حوسبة مستقبلياً عالي الكربون الصفري والاستقرار، خفض تكاليف الطاقة من المصدر لتمكين تدريب ذكاء اصطناعي مستدام.",
@@ -67,6 +68,8 @@ window.i18nData['ar'] = {
     nry_btn_buy: "شراء NRY",
     nry_btn_stake: "رهن NRY",
     nry_btn_stake_nusd: "رهن NUSD",
+    nry_btn_stake_usdt: "رهن USDT",
+    nry_btn_stake_usdc: "رهن USDC",
     nry_stake_3x_badge: "محدود 3x",
     nry_btn_withdraw: "سحب NRY",
     nry_my_nry: "NRY الخاص بي",
@@ -94,6 +97,10 @@ window.i18nData['ar'] = {
     nry_stake_label: "قيمة التخزين (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "كمية NRY",
     nry_fee_dividend_label: "الرسوم (توزيع الأرباح)",
     nry_stake_confirm: "تأكيد الرهن",
@@ -282,6 +289,10 @@ window.i18nData['ar'] = {
     bitget_wallet_desc1: "Bitget Wallet هو محفظة عملات مشفرة لامركزية مكرسة لجعل العملات المشفرة سهلة وآمنة للجميع. يدمج مجموعة كاملة من الخدمات على السلسلة بما في ذلك التداول وبيانات السوق والأرباح والمكافآت ومتصفح DApp والمدفوعات المشفرة.",
     bitget_wallet_desc2: "يدعم Bitget Wallet أكثر من 130 blockchain رئيسي وملايين الرموز، ويجمع مئات من DEXs والجسور عبر السلاسل لتداول سلس متعدد السلاسل. تمتلك المنصة صندوق حماية المستخدمين بأكثر من 300 مليون دولار لحماية أصولك بالكامل.",
     bitget_wallet_download: "تحميل Bitget Wallet",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "معاينة NEO Wallet",
+    neo_wallet_download: "معاينة NEO Wallet",
+    neo_wallet_coming_soon: "قريباً",
 
 
     recharge_amount: "كمية الإيداع",

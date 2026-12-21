@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['en'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "Pure Green Energy Moat",
     yandex_v1_desc: "Leveraging Siberia's extreme cold and natural hydropower, NEO builds a zero-carbon, highly stable future computing center, reducing energy costs at the source and empowering sustainable AI training.",
@@ -67,6 +68,8 @@ window.i18nData['en'] = {
     nry_btn_buy: "Buy NRY",
     nry_btn_stake: "Stake NRY",
     nry_btn_stake_nusd: "Stake NUSD",
+    nry_btn_stake_usdt: "Stake USDT",
+    nry_btn_stake_usdc: "Stake USDC",
     nry_stake_3x_badge: "3x Limited",
     nry_btn_withdraw: "Withdraw NRY",
     nry_my_nry: "My NRY",
@@ -94,6 +97,10 @@ window.i18nData['en'] = {
     nry_stake_label: "Stake Value (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "NRY Amount",
     nry_fee_dividend_label: "Fee (Dividend)",
     nry_stake_confirm: "Confirm Stake",
@@ -308,6 +315,10 @@ window.i18nData['en'] = {
     bitget_wallet_desc1: "Bitget Wallet is a decentralized crypto wallet dedicated to making cryptocurrency easy and secure for everyone. It integrates a full range of on-chain services including trading, market data, earn, rewards, DApp browser, and crypto payments.",
     bitget_wallet_desc2: "Bitget Wallet supports over 130 mainstream blockchains and millions of tokens, aggregating hundreds of DEXs and cross-chain bridges for smooth multi-chain trading. The platform features a $300M+ user protection fund to fully safeguard your assets.",
     bitget_wallet_download: "Download Bitget Wallet",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "NEO Wallet Preview",
+    neo_wallet_download: "NEO Wallet Preview",
+    neo_wallet_coming_soon: "Coming Soon",
 
 
     buy_num_placeholder: "Enter Quantity (1-100)",

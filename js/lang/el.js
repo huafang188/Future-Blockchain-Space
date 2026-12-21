@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['el'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "Τάφρος καθαρής πράσινης ενέργειας",
     yandex_v1_desc: "Αξιοποιώντας την ακραία ψύχη της Σιβηρίας και την φυσική υδροηλεκτρική ενέργεια, ο NEO χτίζει ένα μελλοντικό κέντρο υπολογισμού μηδενικού άνθρακα και υψηλής σταθερότητας, μειώνοντας το κόστος ενέργειας στην πηγή για βιώσιμη εκπαίδευση AI.",
@@ -66,6 +67,8 @@ window.i18nData['el'] = {
     nry_btn_buy: "Αγορά NRY",
     nry_btn_stake: "Staking NRY",
     nry_btn_stake_nusd: "Staking NUSD",
+    nry_btn_stake_usdt: "Staking USDT",
+    nry_btn_stake_usdc: "Staking USDC",
     nry_stake_3x_badge: "Περιορισμένο 3x",
     nry_btn_withdraw: "Ανάληψη NRY",
     nry_my_nry: "Το NRY μου",
@@ -93,6 +96,10 @@ window.i18nData['el'] = {
     nry_stake_label: "Αξία staking (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "Ποσότητα N0NRY",
     nry_fee_dividend_label: "Προμήθεια (Μερίσμα)",
     nry_stake_confirm: "Επιβεβαίωση staking",
@@ -281,6 +288,10 @@ window.i18nData['el'] = {
     bitget_wallet_desc1: "Το Bitget Wallet είναι ένα αποκεντρωμένο πορτοφόλι κρύπτο αφιερωμένο στο να κάνει τα κρυπτονομίσματα εύκολα και ασφαλή για όλους. Ενσωματώνει μια πλήρη γκάμα υπηρεσιών on-chain, συμπεριλαμβανομένων συναλλαγών, δεδομένων αγοράς, κερδών, ανταμοιβών, περιηγητή DApp και κρυπτοπληρωμών.",
     bitget_wallet_desc2: "Το Bitget Wallet υποστηρίζει πάνω από 130 κύριες αλυσίδες μπλοκ και εκατομμύρια tokens, συγκεντρώνοντας εκατοντάδες DEX και γέφυρες cross-chain για ομαλές πολυαλυσιακές συναλλαγές. Η πλατφόρμα διαθέτει ένα ταμείο προστασίας χρηστών άνω των 300 εκατομμυρίων δολαρίων.",
     bitget_wallet_download: "Λήψη Bitget Wallet",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "Προεπισκόπηση NEO Wallet",
+    neo_wallet_download: "Προεπισκόπηση NEO Wallet",
+    neo_wallet_coming_soon: "Σύντομα",
 
 
     recharge_amount: "Ποσότητα Κατάθεσης",

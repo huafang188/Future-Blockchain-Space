@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['ug'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "ساپ يېشىل ئېنېرگىيە خەندىقى",
     yandex_v1_desc: "سىبىرىيەنىڭ قاتتىق سوغۇقى ۋە تەبىئىي سۇ كۈچىنى ئىشلىتىپ، NEO نۆل كاربونلۇق، يۇقىرى مۇقىمەتلىك كەلگۈسى ھېسابلاش مەركىزىنى قۇرىدۇ، مەنبەدىن ئېنېرگىيە تەنەپۈلىنى تۆۋەنلىتىپ، ئىمكانىيەتلىك AI مەشىقىنى قوللايدۇ.",
@@ -67,6 +68,8 @@ window.i18nData['ug'] = {
     nry_btn_buy: "NRY سېتىۋېلىش",
     nry_btn_stake: "NRY گۆرۈك قىلىش",
     nry_btn_stake_nusd: "NUSD گۆرۈك قىلىش",
+    nry_btn_stake_usdt: "USDT گۆرۈك قىلىش",
+    nry_btn_stake_usdc: "USDC گۆرۈك قىلىش",
     nry_stake_3x_badge: "چەكلىك 3x",
     nry_btn_withdraw: "NRY ئېلىش",
     nry_my_nry: "مېنىڭ NRY",
@@ -94,6 +97,10 @@ window.i18nData['ug'] = {
     nry_stake_label: "قەرەس قىممىتى (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "NRY مىقدارى",
     nry_fee_dividend_label: "ھەق (پايدا تەقسىم)",
     nry_stake_confirm: "گۆرۈكنى جەزملەش",
@@ -308,6 +315,10 @@ window.i18nData['ug'] = {
     bitget_wallet_desc1: "Bitget Wallet بىر مەركەزلەشتۈرۈلمىگەن شىفىرلىق پۇل قاپچۇقى بولۇپ، ھەر بىر ئادەمنىڭ شىفىرلىق پۇلنى ئاسان ۋە بىخەتەر ئىشلىتىشىگە كاپالەتلىك قىلىدۇ. ئۇ سودا، بازار ئەھۋالى، مالىيە ئىشلىرى، مۇكاپات، DApp تور كۆرگۈچ ۋە شىفىرلىق چىقىم قىلىش قاتارلىق ئومۇميۈزلۈك زەنجىرسىمان مۇلازىمەتلەرنى بىرلەشتۈرگەن.",
     bitget_wallet_desc2: "Bitget Wallet 130 دىن ئارتۇق ئاساسلىق ئاممىۋى زەنجىر ۋە مىليوندىن ئارتۇق تەڭگىنى قوللايدۇ، يۈزلىگەن DEX ۋە كىرېس زەنجىر كۆۋرۈكىنى بىرلەشتۈرۈپ، ئابونتلارنى راۋان ۋە يۇقىرى ئۈنۈملۈك كۆپ زەنجىرلىك سودا ئىشقا ئاشۇرىدۇ. سۇپا 300 مىليون دوللاردىن ئارتۇق ئابۇنتلارنى قوغداش فوندى تەسىس قىلغان.",
     bitget_wallet_download: "Bitget Wallet نى چۈشۈرۈش",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "NEO Wallet ئالدىن كۆرۈش",
+    neo_wallet_download: "NEO Wallet ئالدىن كۆرۈش",
+    neo_wallet_coming_soon: "يېقىندا",
 
 
     buy_num_placeholder: "سانى كىرگۈزۈڭ (1-100)",

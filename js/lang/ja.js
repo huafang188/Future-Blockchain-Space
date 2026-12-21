@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['ja'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "純粋なグリーンエネルギーの堀",
     yandex_v1_desc: "シベリアの極寒気候と天然水力を活用し、NEOはゼロ炭素・高安定な未来の算力センターを構築し、源頭からエネルギーコストを下げ、持続可能なAIトレーニングを支援します。",
@@ -67,6 +68,8 @@ window.i18nData['ja'] = {
     nry_btn_buy: "NRYを購入",
     nry_btn_stake: "NRYをステーク",
     nry_btn_stake_nusd: "NUSDをステーク",
+    nry_btn_stake_usdt: "USDTをステーク",
+    nry_btn_stake_usdc: "USDCをステーク",
     nry_stake_3x_badge: "限時3倍",
     nry_btn_withdraw: "NRYを引き出す",
     nry_my_nry: "私のNRY",
@@ -94,6 +97,10 @@ window.i18nData['ja'] = {
     nry_stake_label: "質押価値 (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "対応 NRY 数量",
     nry_fee_dividend_label: "手数料（配当）",
     nry_stake_confirm: "ステークを確認",
@@ -280,6 +287,10 @@ window.i18nData['ja'] = {
     bitget_wallet_desc1: "Bitget Wallet は、誰もが簡単かつ安全に暗号通貨を利用できるようにする非中央集権型暗号通貨ウォレットです。取引、市場データ、資産運用、報酬、DAppブラウザ、暗号決済を含む包括的なオンチェーンサービスを統合しています。",
     bitget_wallet_desc2: "Bitget Wallet は130以上の主要ブロックチェーンと数百万のトークンをサポートし、数百のDEXとクロスチェーンブリッジを集約してスムーズなマルチチェーン取引を実現します。プラットフォームは3億ドル以上のユーザー保護基金を設けており、資産を完全に保護します。",
     bitget_wallet_download: "Bitget Wallet をダウンロード",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "NEO Wallet プレビュー版",
+    neo_wallet_download: "NEO Wallet プレビュー版",
+    neo_wallet_coming_soon: "近日対応",
 
     buy_num_placeholder: "数量を入力 (1-100)",
     confirm_pay_bsc: "支払いを確認 (BSC)",

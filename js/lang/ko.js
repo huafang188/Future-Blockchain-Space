@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['ko'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "순수 녹색 에너지 해자",
     yandex_v1_desc: "시베리아의 극한 추위와 천연 수력을 활용하여 NEO는 제로 탄소, 고안정성의 미래 연산 센터를 구축하고, 원천에서 에너지 비용을 낮추며 지속 가능한 AI 훈련을 지원합니다.",
@@ -67,6 +68,8 @@ window.i18nData['ko'] = {
     nry_btn_buy: "NRY 구매",
     nry_btn_stake: "NRY 스테이킹",
     nry_btn_stake_nusd: "NUSD 스테이킹",
+    nry_btn_stake_usdt: "USDT 스테이킹",
+    nry_btn_stake_usdc: "USDC 스테이킹",
     nry_stake_3x_badge: "한정 3배",
     nry_btn_withdraw: "NRY 출금",
     nry_my_nry: "내 NRY",
@@ -94,6 +97,10 @@ window.i18nData['ko'] = {
     nry_stake_label: "질탁 가치 (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "해당 NRY 수량",
     nry_fee_dividend_label: "수수료 (배당)",
     nry_stake_confirm: "스테이킹 확인",
@@ -280,6 +287,10 @@ window.i18nData['ko'] = {
     bitget_wallet_desc1: "Bitget Wallet은 누구나 쉽고 안전하게 암호화폐를 사용할 수 있도록 설계된 탈중앙화 암호화폐 지갑입니다. 거래, 시세 조회, 수익, 보상, DApp 브라우저 및 암호화폐 결제를 포함한 모든 온체인 서비스를 통합했습니다.",
     bitget_wallet_desc2: "Bitget Wallet은 130개 이상의 주요 블록체인과 수백만 종의 토큰을 지원하며, 수백 개의 DEX와 크로스체인 브릿지를 통합하여 원활한 멀티체인 거래를 가능하게 합니다. 플랫폼은 3억 달러 이상의 사용자 보호 기금을 운영하여 자산을 완벽하게 보호합니다.",
     bitget_wallet_download: "Bitget Wallet 다운로드",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "NEO Wallet 프리뷰",
+    neo_wallet_download: "NEO Wallet 프리뷰",
+    neo_wallet_coming_soon: "곧 지원 예정",
 
 
     buy_num_placeholder: "수량 입력 (1-100)",

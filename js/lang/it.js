@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['it'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "Fossato di energia verde pura",
     yandex_v1_desc: "Sfruttando il freddo estremo della Siberia e l'hydroelettricità naturale, NEO costruisce un centro di calcolo futuro a zero carbonio e altamente stabile, riducendo i costi energetici alla fonte per un training IA sostenibile.",
@@ -67,6 +68,8 @@ window.i18nData['it'] = {
     nry_btn_buy: "Acquista NRY",
     nry_btn_stake: "Staking NRY",
     nry_btn_stake_nusd: "Staking NUSD",
+    nry_btn_stake_usdt: "Staking USDT",
+    nry_btn_stake_usdc: "Staking USDC",
     nry_stake_3x_badge: "Limitato 3x",
     nry_btn_withdraw: "Preleva NRY",
     nry_my_nry: "Mio NRY",
@@ -94,6 +97,10 @@ window.i18nData['it'] = {
     nry_stake_label: "Valore di staking (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "Quantità NRY",
     nry_fee_dividend_label: "Commissione (Dividendo)",
     nry_stake_confirm: "Conferma staking",
@@ -280,6 +287,10 @@ window.i18nData['it'] = {
     bitget_wallet_desc1: "Bitget Wallet è un portafoglio crypto decentralizzato dedicato a rendere la criptovaluta facile e sicura per tutti. Integra una gamma completa di servizi on-chain tra cui trading, dati di mercato, guadagni, ricompense, browser DApp e pagamenti crypto.",
     bitget_wallet_desc2: "Bitget Wallet supporta oltre 130 blockchain principali e milioni di token, aggregando centinaia di DEX e ponti cross-chain per trading multi-chain fluido. La piattaforma dispone di un fondo di protezione degli utenti di oltre 300 milioni di dollari per salvaguardare completamente i tuoi asset.",
     bitget_wallet_download: "Scarica Bitget Wallet",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "Anteprima NEO Wallet",
+    neo_wallet_download: "Anteprima NEO Wallet",
+    neo_wallet_coming_soon: "In arrivo",
 
 
     modal_register_title: "Attiva Account Mining",

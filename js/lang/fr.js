@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['fr'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "Fossé d'énergie verte pure",
     yandex_v1_desc: "En exploitant le froid extrême de la Sibérie et l'hydroélectricité naturelle, NEO construit un centre de calcul futur zéro carbone et hautement stable, réduisant les coûts énergétiques à la source pour un entraînement IA durable.",
@@ -67,6 +68,8 @@ window.i18nData['fr'] = {
     nry_btn_buy: "Acheter NRY",
     nry_btn_stake: "Staker NRY",
     nry_btn_stake_nusd: "Staker NUSD",
+    nry_btn_stake_usdt: "Staker USDT",
+    nry_btn_stake_usdc: "Staker USDC",
     nry_stake_3x_badge: "Limité 3x",
     nry_btn_withdraw: "Retirer NRY",
     nry_my_nry: "Mon NRY",
@@ -94,6 +97,10 @@ window.i18nData['fr'] = {
     nry_stake_label: "Valeur de staking (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "Quantité NRY",
     nry_fee_dividend_label: "Frais (Dividende)",
     nry_stake_confirm: "Confirmer le staking",
@@ -280,6 +287,10 @@ window.i18nData['fr'] = {
     bitget_wallet_desc1: "Bitget Wallet est un portefeuille crypto décentralisé dédié à rendre la cryptomonnaie facile et sécurisée pour tous. Il intègre une gamme complète de services on-chain, notamment le trading, les données de marché, les gains, les récompenses, le navigateur DApp et les paiements crypto.",
     bitget_wallet_desc2: "Bitget Wallet prend en charge plus de 130 blockchains principales et des millions de jetons, en agrégeant des centaines de DEX et de ponts cross-chain pour des échanges multi-chain fluides. La plateforme dispose d'un fonds de protection des utilisateurs de plus de 300 millions de dollars pour protéger vos actifs.",
     bitget_wallet_download: "Télécharger Bitget Wallet",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "Aperçu NEO Wallet",
+    neo_wallet_download: "Aperçu NEO Wallet",
+    neo_wallet_coming_soon: "Bientôt disponible",
 
 
     modal_register_title: "Activer Compte de Minage",

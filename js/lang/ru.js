@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['ru'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "Чистая зелёная энергия — ров",
     yandex_v1_desc: "Используя экстремальный холод Сибири и природную гидроэнергию, NEO создаёт нулевой углеродный, высокостабильный будущий вычислительный центр, снижая затраты на энергию у источника.",
@@ -67,6 +68,8 @@ window.i18nData['ru'] = {
     nry_btn_buy: "Купить NRY",
     nry_btn_stake: "Стейкинг NRY",
     nry_btn_stake_nusd: "Стейкинг NUSD",
+    nry_btn_stake_usdt: "Стейкинг USDT",
+    nry_btn_stake_usdc: "Стейкинг USDC",
     nry_stake_3x_badge: "Ограничено 3x",
     nry_btn_withdraw: "Вывести NRY",
     nry_my_nry: "Мой NRY",
@@ -94,6 +97,10 @@ window.i18nData['ru'] = {
     nry_stake_label: "Сумма стейкинга (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "Количество NRY",
     nry_fee_dividend_label: "Ставка (Дивиденды)",
     nry_stake_confirm: "Подтвердить стейкинг",
@@ -280,6 +287,10 @@ window.i18nData['ru'] = {
     bitget_wallet_desc1: "Bitget Wallet — это децентрализованный криптокошелёк, призванный сделать криптовалюту простой и безопасной для каждого. Он объединяет полный спектр on-chain-сервисов, включая торговлю, рыночные данные, заработок, вознаграждения, DApp-браузер и криптоплатежи.",
     bitget_wallet_desc2: "Bitget Wallet поддерживает более 130 основных блокчейнов и миллионы токенов, агрегируя сотни DEX и кросс-чейн мостов для плавной мультичейн-торговли. Платформа располагает фондом защиты пользователей на сумму более 300 млн долларов для полной защиты ваших активов.",
     bitget_wallet_download: "Скачать Bitget Wallet",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "NEO Wallet (превью)",
+    neo_wallet_download: "NEO Wallet превью",
+    neo_wallet_coming_soon: "Скоро",
 
 
     modal_register_title: "Активация аккаунта",

@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['zh-CN'] = {
+    choose_chain: "请选择要连接的网络",
 
     yandex_v1_title: "纯净绿能护城河",
     yandex_v1_desc: "依托西伯利亚极寒气候与天然水电，NEO 构建零碳、高稳定的未来算力中心，从源头压低能耗成本，赋能可持续 AI 训练。",
@@ -67,6 +68,8 @@ window.i18nData['zh-CN'] = {
     nry_btn_buy: "购买NRY",
     nry_btn_stake: "质押NRY",
     nry_btn_stake_nusd: "质押NUSD",
+    nry_btn_stake_usdt: "质押USDT",
+    nry_btn_stake_usdc: "质押USDC",
     nry_stake_3x_badge: "限时3倍",
     nry_btn_withdraw: "提取NRY",
     nry_my_nry: "我的NRY",
@@ -94,6 +97,10 @@ window.i18nData['zh-CN'] = {
     nry_stake_label: "质押价值 (NUSD)",
     nry_stake_nusd_tip: "直接质押 NUSD，算力 = 质押 × 2",
     nry_stake_nusd_label: "质押数量 (NUSD)",
+    nry_stake_usdt_tip: "直接质押 USDT，算力 = 质押 × 2",
+    nry_stake_usdt_label: "质押数量 (USDT)",
+    nry_stake_usdc_tip: "直接质押 USDC，算力 = 质押 × 2",
+    nry_stake_usdc_label: "质押数量 (USDC)",
     nry_stake_nry_amount: "对应 NRY 数量",
     nry_fee_dividend_label: "费率（分红）",
     nry_stake_confirm: "确认质押",
@@ -308,6 +315,10 @@ window.i18nData['zh-CN'] = {
     bitget_wallet_desc1: "Bitget Wallet 是一款去中心化的加密钱包，致力于让每个人都能轻松、安全地使用加密货币。目前已整合了包括交易、市场行情、理财、奖励、DApp 浏览器及加密支付在内的全方位链上服务。",
     bitget_wallet_desc2: "Bitget Wallet 支持 130 多条主流公链和上百万种代币，聚合数百个 DEX 与跨链桥，帮助用户实现流畅高效的多链交易。平台设有超 3 亿美元的用户保护基金，全面保障资产安全。",
     bitget_wallet_download: "下载 Bitget Wallet",
+    neo_wallet_launch_title: "NEO Wallet重磅上线",
+    neo_wallet_title: "NEO Wallet 预览版",
+    neo_wallet_download: "NEO Wallet预览版",
+    neo_wallet_coming_soon: "即将支持",
 
 
     buy_num_placeholder: "输入数量 (1-100)",

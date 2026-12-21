@@ -1,5 +1,10 @@
 import { getReceiveAddress, getContractAddress, getCurrentChainConfig, setCurrentChain, CHAIN_CONTRACT_ADDRS, API_BASE } from './config.js';
 import { postTransactionRecord } from './api-service.js';
+import { createNeoWalletBscProvider } from './neo-wallet-bridge.js';
+
+function isBscChain() {
+    return (localStorage.getItem('fbs_chain') || 'BSC') === 'BSC';
+}
 
 let fetchUserDataFunc = null;
 
@@ -44,6 +49,18 @@ function fromWei(valueWei, decimals) {
 }
 
 function getEVMProvider() {
+
+    // NEO Wallet 内、当前链为 BSC 时优先使用桥 Provider。
+    if (window.__NEO_WALLET_INFO__ && (localStorage.getItem('fbs_chain') || 'BSC') === 'BSC') {
+        const info = window.__NEO_WALLET_INFO__;
+        if (!window.__neoWalletBscProvider && info.chains && info.chains.includes('bsc')) {
+            window.__neoWalletBscProvider = createNeoWalletBscProvider();
+        }
+        if (window.__neoWalletBscProvider) {
+            console.log('[getEVMProvider] 使用 NEO Wallet BSC 桥 Provider');
+            return window.__neoWalletBscProvider;
+        }
+    }
 
     console.log('[getEVMProvider] window.ethereum:', !!window.ethereum,
                 'window.bitkeep:', !!window.bitkeep,
@@ -116,6 +133,11 @@ function getEVMProvider() {
 }
 
 async function ensureNetwork() {
+    if (!isBscChain()) {
+        console.log('[ensureNetwork] 当前为 NEOC 链，跳过 BSC 网络检查');
+        return true;
+    }
+
     const provider = getEVMProvider();
     if (!provider) {
         console.warn('[ensureNetwork] 未检测到 EVM provider');
@@ -221,6 +243,7 @@ async function getTxMeta(providers, userAddress, contractAddr, transferData) {
 }
 
 async function signAndBroadcastTransfer(txProvider, evmProvider, userAddress, contractAddr, transferData) {
+    if (!isBscChain()) throw new Error('当前为 NEOC 链，该功能暂不支持');
     const chainConfig = getCurrentChainConfig();
     const chainId = chainConfig.chainId || '0x38';
 
@@ -261,6 +284,11 @@ async function signAndBroadcastTransfer(txProvider, evmProvider, userAddress, co
 }
 
 async function executeOnChainTransfer(bizType, tokenSymbol, rawAmount, targetAddr, extraRecordFields = {}) {
+
+    if (!isBscChain()) {
+        alert('当前为 NEOC 链，该功能暂不支持');
+        return;
+    }
 
     if (isSubmitting) {
         const elapsed = Date.now() - isSubmittingSince;
@@ -588,6 +616,7 @@ const BNB_REG_FEE_AMOUNT = "0.001";
 const BNB_TEAM_FEE_AMOUNT = "0.1";
 
 async function payBnbFee(userAddress, amount = BNB_FEE_AMOUNT) {
+    if (!isBscChain()) throw new Error("当前为 NEOC 链，该功能暂不支持");
     const evmProvider = getEVMProvider();
     if (!evmProvider) throw new Error("未检测到钱包");
     const txProvider = (window.bitkeep?.ethereum?.request) ? window.bitkeep.ethereum : evmProvider;
@@ -625,6 +654,7 @@ async function payBnbFee(userAddress, amount = BNB_FEE_AMOUNT) {
 
 async function executeSignatureAction(bizType, amount, symbol, feishuAction, extraFields = {}) {
 
+
     if (isSubmitting) {
         const elapsed = Date.now() - isSubmittingSince;
         if (elapsed > SUBMIT_TIMEOUT_MS) {
@@ -649,22 +679,25 @@ async function executeSignatureAction(bizType, amount, symbol, feishuAction, ext
     }
 
     try {
-        const evmProvider = getEVMProvider();
-        const accounts = await evmProvider.request({ method: 'eth_requestAccounts' });
-        const address = accounts[0];
-
-        let feeAmount = BNB_FEE_AMOUNT;
-        if (feishuAction === "bind_email") {
-            feeAmount = BNB_TEAM_FEE_AMOUNT;
-        } else if (feishuAction === "bind_inviter") {
-            feeAmount = BNB_REG_FEE_AMOUNT;
-        }
         let bnbPayTxHash = "";
-        if (window.showModal) window.showModal("modal_submitting", `预计消耗 GAS 费 ${feeAmount} BNB...`);
-        bnbPayTxHash = await payBnbFee(address, feeAmount);
+        if (isBscChain()) {
+            const evmProvider = getEVMProvider();
+            const accounts = await evmProvider.request({ method: 'eth_requestAccounts' });
+            const address = accounts[0];
+
+            let feeAmount = BNB_FEE_AMOUNT;
+            if (feishuAction === "bind_email") {
+                feeAmount = BNB_TEAM_FEE_AMOUNT;
+            } else if (feishuAction === "bind_inviter") {
+                feeAmount = BNB_REG_FEE_AMOUNT;
+            }
+            if (window.showModal) window.showModal("modal_submitting", `预计消耗 GAS 费 ${feeAmount} BNB...`);
+            bnbPayTxHash = await payBnbFee(address, feeAmount);
+        }
 
         if (window.showModal) window.showModal("modal_submitting", "正在同步后台...");
-        const res = await postTransactionRecord(bizType, amount, symbol, feishuAction, { bnbPayTxHash, ...extraFields });
+        const extra = bnbPayTxHash ? { bnbPayTxHash, ...extraFields } : extraFields;
+        const res = await postTransactionRecord(bizType, amount, symbol, feishuAction, extra);
         if (res.success) {
             alert(`✅ ${bizType}申请已成功提交`);
 
@@ -714,7 +747,11 @@ window.doTransferSignature = async function() {
     const toAddress = String(document.getElementById('trfTo')?.value || '').trim();
     if (!symbol) return alert("请选择转账代币");
     if (!amount || parseFloat(amount) <= 0) return alert("请输入转账数量");
-    if (typeof window.decodeNeoAddress !== 'function' || !window.decodeNeoAddress(toAddress)) return alert("请输入正确的对方钱包地址 (neo...)");
+    if (isBscChain()) {
+        if (typeof window.decodeNeoAddress !== 'function' || !window.decodeNeoAddress(toAddress)) return alert("请输入正确的对方钱包地址 (neo...)");
+    } else {
+        if (typeof window.isValidNeoAddress !== 'function' || !window.isValidNeoAddress(toAddress)) return alert("请输入正确的对方钱包地址 (NEO...)");
+    }
     await executeSignatureAction("转账", amount, symbol, "transfer", { toAddress });
 };
 

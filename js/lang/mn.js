@@ -1,5 +1,6 @@
 window.i18nData = window.i18nData || {};
 window.i18nData['mn'] = {
+    choose_chain: "Select network to connect",
 
     yandex_v1_title: "Цэвэр ногоон эрчим хүчний хөв",
     yandex_v1_desc: "Сибирийн хүйт хүйтэн болон байгалийн усны эрчим хүчийг ашиглан NEO нүүлгээгүй өндөр тогтвортой ирээгүйн тооцоолон төвийг бүтээж, эх булагаас эрчим хүчний зардалг бууруулж, тогтвортой AI сургалтыг дэмжинэ.",
@@ -66,6 +67,8 @@ window.i18nData['mn'] = {
     nry_btn_buy: "NRY худалдаж авах",
     nry_btn_stake: "NRY стейкинг",
     nry_btn_stake_nusd: "NUSD стейкинг",
+    nry_btn_stake_usdt: "USDT стейкинг",
+    nry_btn_stake_usdc: "USDC стейкинг",
     nry_stake_3x_badge: "Хязгаарлагдмал 3x",
     nry_btn_withdraw: "NRY татах",
     nry_my_nry: "Миний NRY",
@@ -93,6 +96,10 @@ window.i18nData['mn'] = {
     nry_stake_label: "Төлбөрийн үнэ цэнэ (NUSD)",
     nry_stake_nusd_tip: "Stake NUSD directly, hashrate = stake × 2",
     nry_stake_nusd_label: "Stake Amount (NUSD)",
+    nry_stake_usdt_tip: "Stake USDT directly, hashrate = stake × 2",
+    nry_stake_usdt_label: "Stake Amount (USDT)",
+    nry_stake_usdc_tip: "Stake USDC directly, hashrate = stake × 2",
+    nry_stake_usdc_label: "Stake Amount (USDC)",
     nry_stake_nry_amount: "NRY хэмжээ",
     nry_fee_dividend_label: "Хураамж (Ногдол)",
     nry_stake_confirm: "Стейкинг баталгаажуулах",
@@ -281,6 +288,10 @@ window.i18nData['mn'] = {
     bitget_wallet_desc1: "Bitget Wallet нь төвлөрсөн бус крипто хэтэвч бөгөөд хүн бүрд крипто валютыг хялбар, аюулгүй ашиглах боломжийг олгох зорилготой. Энэ нь хүлээлгэлт, зах зээлийн өгөгдөл, хадгалах, урамшуулал, DApp хөтөч, крипто төлбөр зэрэг бүх төрлийн on-chain үйлчилгээг нэгтгэсэн.",
     bitget_wallet_desc2: "Bitget Wallet нь 130 гаруй үндсэн блокчейн болон саягаас илүү токеныг дэмждэг бөгөөд олон зуун DEX болон кросс-чейн гүүрийг нэгтгэсэнээр олон цепийн хувиралтай худалдааг хялбарчилдаг. Тус платформ нь 300 сая доллараас дээш хэрэглэгчийн хамгаалалтын сантай.",
     bitget_wallet_download: "Bitget Wallet татах",
+    neo_wallet_launch_title: "NEO Wallet Now Live",
+    neo_wallet_title: "NEO Wallet урьдчилсан хувилбар",
+    neo_wallet_download: "NEO Wallet урьдчилсан хувилбар",
+    neo_wallet_coming_soon: "Удахгүй",
 
 
     recharge_amount: "Оруулах дүн",
