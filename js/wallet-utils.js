@@ -5,73 +5,6 @@ import { setCurrentChain, API_BASE } from './config.js';
 // 页面加载时异步探测 NEO Wallet（不阻塞首屏）；connectWallet 内也会 await 一次以复用缓存结果。
 detectNeoWallet();
 
-// ===== neo 地址编解码（0x 地址 <-> neo 开头地址，base58 可逆编码，纯字节实现，不依赖 BigInt） =====
-const BASE58_CHARS = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-const BASE58_MAP = {};
-for (let i = 0; i < BASE58_CHARS.length; i++) BASE58_MAP[BASE58_CHARS[i]] = i;
-
-function bytesToBase58(bytes) {
-    const digits = [0];
-    for (let i = 0; i < bytes.length; i++) {
-        let carry = bytes[i];
-        for (let j = 0; j < digits.length; j++) {
-            carry += digits[j] << 8;
-            digits[j] = carry % 58;
-            carry = (carry / 58) | 0;
-        }
-        while (carry > 0) {
-            digits.push(carry % 58);
-            carry = (carry / 58) | 0;
-        }
-    }
-    let out = '';
-    for (let k = 0; k < bytes.length && bytes[k] === 0; k++) out += '1';
-    for (let m = digits.length - 1; m >= 0; m--) out += BASE58_CHARS[digits[m]];
-    return out;
-}
-
-function base58ToBytes(str) {
-    const bytes = [0];
-    for (let i = 0; i < str.length; i++) {
-        const val = BASE58_MAP[str[i]];
-        if (val === undefined) return null;
-        let carry = val;
-        for (let j = 0; j < bytes.length; j++) {
-            carry += bytes[j] * 58;
-            bytes[j] = carry & 0xff;
-            carry = carry >> 8;
-        }
-        while (carry > 0) {
-            bytes.push(carry & 0xff);
-            carry = carry >> 8;
-        }
-    }
-    for (let k = 0; k < str.length && str[k] === '1'; k++) bytes.push(0);
-    bytes.reverse();
-    return bytes;
-}
-
-export function encodeNeoAddress(addr) {
-    const hex = String(addr || '').trim().toLowerCase().replace(/^0x/, '');
-    if (!/^[0-9a-f]{40}$/.test(hex)) return '';
-    const bytes = [];
-    for (let i = 0; i < 40; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16));
-    return 'NEO' + bytesToBase58(bytes);
-}
-
-export function decodeNeoAddress(neoAddr) {
-    const s = String(neoAddr || '').trim();
-    if (!s.toLowerCase().startsWith('neo')) return '';
-    const body = s.slice(3);
-    if (!body || !/^[1-9A-HJ-NP-Za-km-z]+$/.test(body)) return '';
-    const bytes = base58ToBytes(body);
-    if (!bytes || bytes.length !== 20) return '';
-    let hex = '';
-    for (let i = 0; i < bytes.length; i++) {
-        hex += ('0' + bytes[i].toString(16)).slice(-2);
-    }
-    return '0x' + hex;
-}
 
 // 校验原生 NEO 地址格式（大写 NEO 前缀 + 合法 base58 主体），与后端 isValidNeoAddress 保持一致
 export function isValidNeoAddress(addr) {
@@ -82,8 +15,7 @@ export function isValidNeoAddress(addr) {
     return /^[1-9A-HJ-NP-Za-km-z]+$/.test(body);
 }
 
-window.encodeNeoAddress = encodeNeoAddress;
-window.decodeNeoAddress = decodeNeoAddress;
+
 window.isValidNeoAddress = isValidNeoAddress;
 
 export function mountWalletClickHandler() {
@@ -527,10 +459,7 @@ export function updateWalletUI(addr) {
     const el = document.getElementById('walletAddr');
     if (el) {
         const chain = localStorage.getItem('fbs_chain') || 'BSC';
-        let displayAddr = addr;
-        if (chain !== 'NEOC') {
-            displayAddr = encodeNeoAddress(addr) || addr;
-        }
+        const displayAddr = addr;
         const short = displayAddr.slice(0, 6) + '...' + displayAddr.slice(-4);
         el.innerText = chain + ' ' + short;
         el.removeAttribute('data-i18n');

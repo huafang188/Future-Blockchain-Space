@@ -747,11 +747,9 @@ window.doTransferSignature = async function() {
     const toAddress = String(document.getElementById('trfTo')?.value || '').trim();
     if (!symbol) return alert("请选择转账代币");
     if (!amount || parseFloat(amount) <= 0) return alert("请输入转账数量");
-    if (isBscChain()) {
-        if (typeof window.decodeNeoAddress !== 'function' || !window.decodeNeoAddress(toAddress)) return alert("请输入正确的对方钱包地址 (neo...)");
-    } else {
-        if (typeof window.isValidNeoAddress !== 'function' || !window.isValidNeoAddress(toAddress)) return alert("请输入正确的对方钱包地址 (NEO...)");
-    }
+    const is0x = /^0x[0-9a-fA-F]{40}$/.test(toAddress);
+    const isNeo = typeof window.isValidNeoAddress === 'function' && window.isValidNeoAddress(toAddress);
+    if (!is0x && !isNeo) return alert("请输入正确的对方钱包地址 (0x... 或 NEO...)");
     await executeSignatureAction("转账", amount, symbol, "transfer", { toAddress });
 };
 
