@@ -1554,8 +1554,6 @@ window.i18nData['es'] = {
     neoc_dev2_title: "Complete Toolchain Support",
     neoc_dev2_desc: "Equipped with a full-featured block explorer, native SDK, and API interfaces to help developers quickly build AI compute scheduling protocols and on-chain applications.",
 
-    xmas_title: "🎄 Merry Christmas",
-    xmas_sub: "Wishing you warmth and prosperity this festive season — NEO celebrates with you.",
     ac_hero_tag: "New Campaign · AI Server Hosting",
     ac_hero_title_1: "Seize the Trillion-Dollar AI Compute Dividend",
     ac_hero_title_2: "Self-Build AI Servers, Fully Hosted — Payback in as Fast as 3 Months",
