@@ -241,7 +241,7 @@ export function mountModalHandlers() {
                     <span id="trfBalanceHint" class="text-[11px] font-bold text-slate-700">可用余额：0.000000</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="text" id="trfTo" placeholder="对方钱包地址 (neo...)" class="flex-1 min-w-0 p-4 bg-slate-50 rounded-2xl font-black border-none outline-none">
+                    <input type="text" id="trfTo" placeholder="对方钱包地址 (0x...)" class="flex-1 min-w-0 p-4 bg-slate-50 rounded-2xl font-black border-none outline-none">
                     <button type="button" onclick="window.openScanner()" class="shrink-0 w-12 h-12 flex items-center justify-center rounded-2xl bg-slate-50 text-slate-500 border border-slate-100 hover:bg-slate-100 transition-colors" title="扫码">
                         <i class="fa-solid fa-qrcode text-lg"></i>
                     </button>
@@ -431,7 +431,7 @@ export function mountModalHandlers() {
             alert("请先连接钱包");
             return;
         }
-        const neoAddr = (typeof window.encodeNeoAddress === 'function' ? window.encodeNeoAddress(address) : '') || address;
+        const neoAddr = address;
         window.showModal("receive", `
             <div class="space-y-4 text-left">
                 <div class="flex flex-col items-center gap-2">
