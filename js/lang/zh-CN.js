@@ -1245,6 +1245,8 @@ window.i18nData['zh-CN'] = {
     neoc_dev2_title: "完善的工具链支持",
     neoc_dev2_desc: "配备全功能区块浏览器、原生 SDK 与 API 接口，方便开发者快速构建 AI 算力调度协议与链上应用。",
 
+    xmas_title: "🎄 圣诞节快乐",
+    xmas_sub: "愿温馨与富足伴您左右，NEO 与您共度美好圣诞。",
     ac_hero_tag: "最新活动 · AI 算力服务器托管",
     ac_hero_title_1: "抢占万亿 AI 大模型算力红利",
     ac_hero_title_2: "自组 AI 服务器全托管，最快 3 个月极速回本",
