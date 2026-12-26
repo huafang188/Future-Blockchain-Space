@@ -15,7 +15,7 @@ window.switchPage = function(page) {
     var navEl = document.getElementById('nav-' + page);
     if (navEl) navEl.classList.add('active');
 
-    document.body.classList.toggle('agent-active', page === 'agent');
+
     document.body.classList.toggle('device-active', page === 'device');
 
     if (page === 'device') {

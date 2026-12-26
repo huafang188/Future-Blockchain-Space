@@ -348,17 +348,7 @@
                 <span class="text-[10px] font-black text-slate-700" data-i18n="nav_chain">公链</span>
             </button>
         </div>
-        <details id="fbsSecurityNotice" class="fbs-security-notice mt-3">
-            <summary>
-                <span class="fbs-security-notice-icon"><i class="fas fa-shield-halved"></i></span>
-                <span class="fbs-security-notice-text">
-                    <span class="fbs-security-notice-title" data-i18n="security_notice_title">重要公告</span>
-                    <span class="fbs-security-notice-short" data-i18n="security_notice_short">新公链安全告警：请保护好助记词与私钥，点击查看详情</span>
-                </span>
-                <span class="fbs-security-notice-chevron"><i class="fas fa-chevron-down"></i></span>
-            </summary>
-            <div class="fbs-security-notice-body" data-i18n="security_notice_body"></div>
-        </details>
+
         <div id="homeTabBar" class="flex gap-1 overflow-x-auto mt-3 p-1 no-scrollbar bg-white/70 backdrop-blur-md rounded-full shadow-sm">
             <button type="button" data-tab="plaza" onclick="switchHomeTab('plaza')" data-i18n="tab_plaza" class="home-tab-btn flex-shrink-0 px-4 py-1.5 rounded-full bg-orange-500 text-white text-[11px] font-black whitespace-nowrap transition-colors">NEO广场</button>
             <button type="button" data-tab="foundation" onclick="switchHomeTab('foundation')" data-i18n="tab_foundation" class="home-tab-btn flex-shrink-0 px-4 py-1.5 rounded-full text-slate-600 text-[11px] font-black whitespace-nowrap transition-colors">生态基金会</button>
@@ -373,6 +363,7 @@
 
     <div id="homeTabs" class="space-y-6">
         <div id="tab-plaza" class="home-tab-panel">
+
 
 <!-- ============ 最新活动：AI 算力服务器托管 ============ -->
 <section class="ac-campaign" id="ai-campaign">
@@ -1711,38 +1702,6 @@
         </section>
 </div>
 
-<div id="page-agent" class="page-view hidden">
-    <div class="fbs-agent-wrap">
-
-        <header class="fbs-agent-header">
-            <div class="flex items-center gap-2">
-                <div class="fbs-agent-avatar">
-                    <i class="fas fa-robot"></i>
-                    <span class="fbs-agent-status"></span>
-                </div>
-                <div>
-                    <h2 class="fbs-agent-title" data-i18n="agent_title">NEO AI</h2>
-                    <p class="fbs-agent-subtitle" data-i18n="agent_subtitle">NEO 生态智能助手</p>
-                </div>
-            </div>
-            <button onclick="clearAgentChat()" class="fbs-agent-clear" title="清空对话">
-                <i class="fas fa-trash-can"></i>
-            </button>
-        </header>
-
-        <div id="agentMessages" class="fbs-agent-messages"></div>
-
-
-        <div class="fbs-agent-input-bar">
-            <textarea id="agentInput" rows="1" placeholder="输入消息..." data-i18n-placeholder="agent_input_placeholder"
-                oninput="autoResizeAgentInput(this)"
-                onkeydown="handleAgentKeydown(event)"></textarea>
-            <button id="agentSendBtn" onclick="sendAgentMessage()" class="fbs-agent-send">
-                <i class="fas fa-paper-plane"></i>
-            </button>
-        </div>
-    </div>
-</div>
 
  <div id="page-market" class="page-view hidden space-y-6">
 
@@ -3023,11 +2982,7 @@
                 <img src="assets/nav_home_color.webp" class="bottom-nav-icon bottom-nav-icon-color" alt="">
                 <span data-i18n="nav_home">首页</span>
             </button>
-            <button onclick="switchPage('agent')" id="nav-agent" class="nav-item">
-                <img src="assets/nav_agent_gray.webp" class="bottom-nav-icon bottom-nav-icon-gray" alt="">
-                <img src="assets/nav_agent_color.webp" class="bottom-nav-icon bottom-nav-icon-color" alt="">
-                <span data-i18n="nav_agent">Agent</span>
-            </button>
+
             <button onclick="switchPage('trade')" id="nav-trade" class="nav-item">
                 <img src="assets/nav_trade_gray.webp" class="bottom-nav-icon bottom-nav-icon-gray" alt="">
                 <img src="assets/nav_trade_color.webp" class="bottom-nav-icon bottom-nav-icon-color" alt="">
@@ -3052,7 +3007,7 @@
 <script src="js/lang/zh-CN.js?v=20261217a"></script>
 <script src="js/i18n-core.js?v=20261123a"></script>
 <script src="js/navigation.js?v=20261214f"></script>
-<script src="js/chat-agent.js?v=20260928k"></script>
+
 <script src="js/lp-stake.js?v=20260928k"></script>
 <script src="js/bank.js?v=20260928k"></script>
 <script src="js/nry-mining.js?v=20261130b"></script>
@@ -3171,7 +3126,7 @@
             Разработано в России с использованием чистых энергоресурсов
         </div>
         <div class="text-[9px] text-slate-400 mt-1">
-            v3.0.12
+            v3.0.15
         </div>
     </footer>
 
