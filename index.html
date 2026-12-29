@@ -1421,6 +1421,48 @@
         <div id="tab-download" class="home-tab-panel hidden space-y-6">
 <section class="bitget-section rounded-[2rem] p-6 mb-12">
     <div class="flex flex-col items-center text-center gap-4">
+        <div class="flex items-center justify-center gap-3">
+            <img src="assets/neo-wallet-logo.png" alt="NEO Wallet" class="h-12 w-12 rounded-xl object-contain" loading="lazy" decoding="async">
+            <h3 class="text-lg font-black text-[#1E4D3A]" data-i18n="neo_wallet_title">NEO Wallet</h3>
+        </div>
+        <div class="space-y-2 text-left">
+            <p class="text-[11px] text-slate-700 leading-relaxed" data-i18n="neo_wallet_intro">NEO Wallet 是一款以安全为核心的非托管多链钱包，面向 NEO（NEOC）生态，支持 NEOC、NEO、NRY、NUSD、USDT、USDC 等资产，兼容 BSC、Solana、TON 等网络。钱包内置转账收款、币种兑换、交易历史、DApp 浏览器、NEO AI 挖矿矩阵、AI 算力服务器、节点、银行和生态商城等功能。</p>
+            <ul class="space-y-1.5 pt-1">
+                <li class="flex gap-1.5 text-[11px] text-slate-700 leading-relaxed"><span class="text-[#1E4D3A] font-black shrink-0">·</span><span data-i18n="neo_wallet_feat1">非托管钱包：NEO Wallet 不托管用户资产，助记词和私钥只保存在用户本机，不会上传到服务器或交给平台保管。</span></li>
+                <li class="flex gap-1.5 text-[11px] text-slate-700 leading-relaxed"><span class="text-[#1E4D3A] font-black shrink-0">·</span><span data-i18n="neo_wallet_feat2">本地加密存储：助记词和私钥在本地使用 PBKDF2-HMAC-SHA256（310,000 次迭代）和 AES-256-GCM 加密。</span></li>
+                <li class="flex gap-1.5 text-[11px] text-slate-700 leading-relaxed"><span class="text-[#1E4D3A] font-black shrink-0">·</span><span data-i18n="neo_wallet_feat3">系统级安全存储：Android 使用 Keystore、iOS 使用 Keychain、HarmonyOS 使用系统安全存储。</span></li>
+                <li class="flex gap-1.5 text-[11px] text-slate-700 leading-relaxed"><span class="text-[#1E4D3A] font-black shrink-0">·</span><span data-i18n="neo_wallet_feat4">本地签名：交易和 DApp 签名均在设备本地完成，服务端只接收必要的地址、签名和交易数据。</span></li>
+                <li class="flex gap-1.5 text-[11px] text-slate-700 leading-relaxed"><span class="text-[#1E4D3A] font-black shrink-0">·</span><span data-i18n="neo_wallet_feat5">敏感页面保护：助记词、私钥和创建/导入钱包页面启用防截屏、防录屏保护。</span></li>
+                <li class="flex gap-1.5 text-[11px] text-slate-700 leading-relaxed"><span class="text-[#1E4D3A] font-black shrink-0">·</span><span data-i18n="neo_wallet_feat6">生物识别解锁：支持指纹、面容解锁，减少密码暴露。</span></li>
+                <li class="flex gap-1.5 text-[11px] text-slate-700 leading-relaxed"><span class="text-[#1E4D3A] font-black shrink-0">·</span><span data-i18n="neo_wallet_feat7">用户掌握资产控制权：助记词由用户自行保管，平台无法替用户找回，也不会要求用户提供助记词。</span></li>
+            </ul>
+        </div>
+        <div class="flex flex-col items-center gap-3 mt-2 w-full max-w-[240px]">
+            <a href="https://app.fosal.fit/api/wallet/update/download?tag=wallet-v2.2.7&asset=NEO-Wallet.apk" download class="inline-flex items-center justify-center gap-2 w-full px-6 py-2.5 rounded-full bg-[#1E4D3A] text-white text-xs font-bold transition-colors shadow-md">
+                <img src="assets/neo-wallet-logo.png" alt="NEO Wallet" class="w-5 h-5 rounded-md" loading="lazy" decoding="async">
+                <span data-i18n="neo_wallet_download">下载 NEO Wallet</span>
+            </a>
+            <button type="button" onclick="notifyComingSoon()" class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-full bg-slate-100 text-slate-500 text-xs font-bold border border-slate-200 cursor-not-allowed transition-colors">
+                <i class="fab fa-google-play text-base text-slate-400"></i>
+                <span>Google Play</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-500" data-i18n="neo_wallet_coming_soon">即将支持</span>
+            </button>
+            <button type="button" onclick="notifyComingSoon()" class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-full bg-slate-100 text-slate-500 text-xs font-bold border border-slate-200 cursor-not-allowed transition-colors">
+                <i class="fab fa-apple text-base text-slate-400"></i>
+                <span>App Store</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-500" data-i18n="neo_wallet_coming_soon">即将支持</span>
+            </button>
+            <button type="button" onclick="notifyComingSoon()" class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-full bg-slate-100 text-slate-500 text-xs font-bold border border-slate-200 cursor-not-allowed transition-colors">
+                <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.67 6.14S1.82 7.91 1.72 9.78v.35c.08 1.51 1.22 2.4 1.22 2.4 1.83 1.79 6.26 4.04 7.3 4.55 0 0 .06.03.1-.01l.02-.04v-.04C7.52 10.8 3.67 6.14 3.67 6.14zM9.65 18.6c-.02-.08-.1-.08-.1-.08l-7.38.26c.8 1.43 2.15 2.53 3.56 2.2.96-.25 3.16-1.78 3.88-2.3.06-.05.04-.09.04-.09zm.08-.78C6.49 15.63.21 12.28.21 12.28c-.15.46-.2.9-.21 1.3v.07c0 1.07.4 1.82.4 1.82.8 1.69 2.34 2.2 2.34 2.2.7.3 1.4.31 1.4.31.12.02 4.4 0 5.54 0 .05 0 .08-.05.08-.05v-.06c0-.03-.03-.05-.03-.05zM9.06 3.19a3.42 3.42 0 00-2.57 3.15v.41c.03.6.16 1.05.16 1.05.66 2.9 3.86 7.65 4.55 8.65.05.05.1.03.1.03a.1.1 0 00.06-.1c1.06-10.6-1.11-13.42-1.11-13.42-.32.02-1.19.23-1.19.23zm8.299 2.27s-.49-1.8-2.44-2.28c0 0-.57-.14-1.17-.22 0 0-2.18 2.81-1.12 13.43.01.07.06.08.06.08.07.03.1-.03.1-.03.72-1.03 3.9-5.76 4.55-8.64 0 0 .36-1.4.02-2.34zm-2.92 13.07s-.07 0-.09.05c0 0-.01.07.03.1.7.51 2.85 2 3.88 2.3 0 0 .16.05.43.06h.14c.69-.02 1.9-.37 3-2.26l-7.4-.25zm7.83-8.41c.14-2.06-1.94-3.97-1.94-3.98 0 0-3.85 4.66-6.67 10.8 0 0-.03.08.02.13l.04.01h.06c1.06-.53 5.46-2.77 7.28-4.54 0 0 1.15-.93 1.21-2.42zm1.52 2.14s-6.28 3.37-9.52 5.55c0 0-.05.04-.03.11 0 0 .03.06.07.06 1.16 0 5.56 0 5.67-.02 0 0 .57-.02 1.27-.29 0 0 1.56-.5 2.37-2.27 0 0 .73-1.45.17-3.14z"/></svg>
+                <span>App Gallery</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-500" data-i18n="neo_wallet_coming_soon">即将支持</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="bitget-section rounded-[2rem] p-6 mb-12">
+    <div class="flex flex-col items-center text-center gap-4">
         <img src="assets/Bitget Wallet-Logo-Black@2x.svg" alt="Bitget Wallet" class="h-8 w-auto" loading="lazy" decoding="async">
         <h3 class="text-sm font-black text-slate-900" data-i18n="bitget_wallet_title">推荐您使用 Bitget Wallet</h3>
         <div class="space-y-2 text-left">
@@ -3004,7 +3046,7 @@
 
 <script src="js/lib/qrcode-generator.js?v=20261127a"></script>
 <script src="js/lib/jsqr.js?v=20261127a"></script>
-<script src="js/lang/zh-CN.js?v=20261217a"></script>
+<script src="js/lang/zh-CN.js?v=20261230a"></script>
 <script src="js/i18n-core.js?v=20261123a"></script>
 <script src="js/navigation.js?v=20261214f"></script>
 
@@ -3042,7 +3084,7 @@
     };
 
     // JS 资源版本号：手机端强制刷新缓存（每次发版更新此值即可）
-    window.APP_JS_VERSION = '20261217a';
+    window.APP_JS_VERSION = '20261230a';
 
     window.loadLanguage = function(lang) {
         return new Promise((resolve, reject) => {
@@ -3073,6 +3115,12 @@
         if (priceElement) {
             priceElement.textContent = '$' + price.toFixed(4);
         }
+    };
+
+    window.notifyComingSoon = function() {
+        const lang = localStorage.getItem('fbs_lang') || 'zh-CN';
+        const dict = (window.i18nData && (window.i18nData[lang] || window.i18nData['zh-CN'])) || {};
+        alert(dict['neo_wallet_coming_soon'] || '即将支持');
     };
 </script>
 
@@ -3126,7 +3174,7 @@
             Разработано в России с использованием чистых энергоресурсов
         </div>
         <div class="text-[9px] text-slate-400 mt-1">
-            v3.0.15
+            v3.0.16
         </div>
     </footer>
 
