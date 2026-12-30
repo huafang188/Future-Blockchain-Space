@@ -1,0 +1,825 @@
+#!/usr/bin/env python3
+"""Collect blockchain and AI-compute news and publish a GitHub Release.
+
+The release body keeps the human-readable digest and a machine-readable JSON
+block.  The NEO Wallet news page reads the JSON block so every historical item
+stays in the feed; items are never rewritten by the AI selector.
+"""
+
+from __future__ import annotations
+
+import argparse
+import calendar
+import datetime as dt
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any
+from urllib.parse import urljoin, urlsplit, urlunsplit
+
+import feedparser
+import requests
+from bs4 import BeautifulSoup
+
+GITHUB_API = "https://api.github.com"
+DEFAULT_REPO = "huafang188/Future-Blockchain-Space"
+DEFAULT_TAG_PREFIX = "news-"
+DEFAULT_AI_ENDPOINT = "https://models.github.ai/inference"
+DEFAULT_AI_MODEL = "openai/gpt-4o-mini"
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/122.0 Safari/537.36 NEO-News/1.0"
+    )
+}
+MARKER_START = "NEO_NEWS_JSON_START"
+MARKER_END = "NEO_NEWS_JSON_END"
+
+FEEDS = [
+    {
+        "name": "Google News · AI compute",
+        "url": "https://news.google.com/rss/search?q=AI+compute+OR+GPU+OR+data+center+OR+NVIDIA&hl=en-US&gl=US&ceid=US:en",
+        "category": "ai",
+        "language": "en",
+        "limit": 12,
+        "google": True,
+    },
+    {
+        "name": "Google News · Blockchain",
+        "url": "https://news.google.com/rss/search?q=bitcoin+OR+ethereum+OR+crypto+OR+blockchain&hl=en-US&gl=US&ceid=US:en",
+        "category": "blockchain",
+        "language": "en",
+        "limit": 12,
+        "google": True,
+    },
+    {
+        "name": "Google News 中文 · 算力",
+        "url": "https://news.google.com/rss/search?q=AI%E7%AE%97%E5%8A%9B+OR+%E5%A4%A7%E6%A8%A1%E5%9E%8B+OR+%E8%8A%AF%E7%89%87+OR+%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
+        "category": "ai",
+        "language": "zh",
+        "limit": 12,
+        "google": True,
+    },
+    {
+        "name": "Google News 中文 · 区块链",
+        "url": "https://news.google.com/rss/search?q=%E5%8C%BA%E5%9D%97%E9%93%BE+OR+%E5%8A%A0%E5%AF%86%E8%B4%A7%E5%B8%81+OR+%E6%AF%94%E7%89%B9%E5%B8%81&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
+        "category": "blockchain",
+        "language": "zh",
+        "limit": 12,
+        "google": True,
+    },
+    {
+        "name": "CoinDesk",
+        "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+        "category": "blockchain",
+        "language": "en",
+        "limit": 10,
+    },
+    {
+        "name": "Cointelegraph",
+        "url": "https://cointelegraph.com/rss",
+        "category": "blockchain",
+        "language": "en",
+        "limit": 10,
+    },
+    {
+        "name": "The Block",
+        "url": "https://www.theblock.co/rss.xml",
+        "category": "blockchain",
+        "language": "en",
+        "limit": 10,
+    },
+    {
+        "name": "Decrypt",
+        "url": "https://decrypt.co/feed",
+        "category": "blockchain",
+        "language": "en",
+        "limit": 10,
+    },
+    {
+        "name": "Blockworks",
+        "url": "https://blockworks.co/feed",
+        "category": "blockchain",
+        "language": "en",
+        "limit": 10,
+    },
+    {
+        "name": "VentureBeat AI",
+        "url": "https://venturebeat.com/category/ai/feed/",
+        "category": "ai",
+        "language": "en",
+        "limit": 10,
+    },
+    {
+        "name": "The Decoder",
+        "url": "https://the-decoder.com/feed/",
+        "category": "ai",
+        "language": "en",
+        "limit": 10,
+    },
+    {
+        "name": "Unite.AI",
+        "url": "https://www.unite.ai/feed/",
+        "category": "ai",
+        "language": "en",
+        "limit": 10,
+    },
+    {
+        "name": "MarkTechPost",
+        "url": "https://www.marktechpost.com/feed/",
+        "category": "ai",
+        "language": "en",
+        "limit": 10,
+    },
+]
+
+TELEGRAM_SOURCES = [
+    {"name": "金色财经快讯", "channel": "jinseBTC", "category": "blockchain", "language": "zh", "limit": 12, "require_keyword": True},
+    {"name": "金色财经精选", "channel": "jinse2017", "category": "blockchain", "language": "zh", "limit": 12, "require_keyword": True},
+    {"name": "链上追踪", "channel": "ai_9684xtpa", "category": "blockchain", "language": "zh", "limit": 10, "require_keyword": True},
+    {"name": "Hacker News 中文", "channel": "hackernewscn", "category": "ai", "language": "zh", "limit": 10, "require_keyword": True},
+]
+
+AI_KEYWORDS = (
+    "ai", "artificial intelligence", "gpu", "compute", "computing", "depin",
+    "nvidia", "amd", "openai", "anthropic", "deepseek", "llm", "language model",
+    "cloud", "data center", "datacenter", "chip", "chips", "hbm", "training",
+    "inference", "agent", "agents", "超级算力", "算力", "人工智能", "大模型",
+    "显卡", "芯片", "英伟达", "数据中心", "云计算", "智能体", "推理", "训练",
+    "量子计算", "液冷",
+)
+BLOCKCHAIN_KEYWORDS = (
+    "bitcoin", "btc", "ethereum", "eth", "crypto", "blockchain", "web3",
+    "defi", "nft", "stablecoin", "token", "wallet", "chain", "solana",
+    "binance", "coinbase", "mining", "hashrate", "staking", "etf",
+    "比特币", "以太坊", "区块链", "加密货币", "数字货币", "稳定币", "钱包",
+    "交易所", "挖矿", "矿机", "质押", "链上", "公链",
+)
+
+
+def env(name: str, default: str = "") -> str:
+    return str(os.environ.get(name, default)).strip()
+
+
+def beijing_now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+
+
+def iso_utc(value: dt.datetime) -> str:
+    return value.astimezone(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def clean_text(value: Any) -> str:
+    if value is None:
+        return ""
+    text = BeautifulSoup(str(value), "html.parser").get_text(" ")
+    text = html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def normalize_for_hash(value: str) -> str:
+    return re.sub(r"[\W_]+", "", value.lower())[:120]
+
+
+def item_id(title: str) -> str:
+    return hashlib.sha1(normalize_for_hash(title).encode("utf-8")).hexdigest()[:24]
+
+
+def normalize_link(value: str, base: str = "") -> str:
+    raw = html.unescape(str(value or "").strip())
+    if not raw:
+        return ""
+    if raw.startswith("//"):
+        raw = "https:" + raw
+    if base:
+        raw = urljoin(base, raw)
+    if not re.match(r"^https?://", raw, re.I):
+        return ""
+    parts = urlsplit(raw)
+    query = "&".join(
+        part for part in parts.query.split("&")
+        if part and not part.lower().startswith(("utm_", "fbclid=", "gclid="))
+    )
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, query, ""))
+
+
+def ensure_https(value: str) -> str:
+    raw = str(value or "").strip()
+    if raw.startswith("//"):
+        raw = "https:" + raw
+    if raw.startswith("http://"):
+        raw = "https://" + raw[len("http://"):]
+    return raw if raw.startswith("https://") else ""
+
+
+def first_image_from_html(value: str, base: str = "") -> str:
+    if not value:
+        return ""
+    soup = BeautifulSoup(str(value), "html.parser")
+    image = soup.find("img")
+    if not image:
+        return ""
+    return ensure_https(normalize_link(image.get("src") or image.get("data-src") or "", base))
+
+
+def entry_image(entry: Any, base: str = "") -> str:
+    candidates: list[str] = []
+    for key in ("media_content", "media_thumbnail"):
+        for media in entry.get(key) or []:
+            if isinstance(media, dict) and media.get("url"):
+                candidates.append(str(media["url"]))
+    for link in entry.get("links") or []:
+        if isinstance(link, dict) and link.get("rel") == "enclosure" and link.get("href"):
+            if not link.get("type") or str(link.get("type")).startswith("image"):
+                candidates.append(str(link["href"]))
+    for enclosure in entry.get("enclosures") or []:
+        if isinstance(enclosure, dict) and enclosure.get("href"):
+            candidates.append(str(enclosure["href"]))
+    image = entry.get("image")
+    if isinstance(image, dict) and image.get("href"):
+        candidates.append(str(image["href"]))
+    for candidate in candidates:
+        url = ensure_https(normalize_link(candidate, base))
+        if url:
+            return url
+    summary = entry.get("summary") or entry.get("description") or ""
+    content = ""
+    if isinstance(entry.get("content"), list) and entry["content"]:
+        content = str(entry["content"][0].get("value") or "")
+    return first_image_from_html(summary, base) or first_image_from_html(content, base)
+
+
+def source_label(entry: Any, feed_name: str) -> str:
+    source = entry.get("source")
+    if isinstance(source, dict):
+        title = clean_text(source.get("title"))
+        if title and title.lower() not in ("google news", "google新闻", "google 新闻"):
+            return title
+    return feed_name
+
+
+def is_mainly_chinese(text: str) -> bool:
+    return len(re.findall(r"[\u4e00-\u9fff]", text or "")) >= 4
+
+
+def classify(item: dict[str, Any]) -> str:
+    text = f"{item.get('title', '')} {item.get('summary', '')}"
+    if any(contains_keyword(text, keyword) for keyword in AI_KEYWORDS):
+        return "ai"
+    if any(contains_keyword(text, keyword) for keyword in BLOCKCHAIN_KEYWORDS):
+        return "blockchain"
+    if item.get("hint") in ("ai", "blockchain"):
+        return item["hint"]
+    return "blockchain"
+
+
+def contains_keyword(text: str, keyword: str) -> bool:
+    lowered = (text or "").lower()
+    word = keyword.lower()
+    if re.fullmatch(r"[a-z0-9][a-z0-9 .+\-]*", word):
+        return re.search(r"(?<![a-z0-9])" + re.escape(word) + r"(?![a-z0-9])", lowered) is not None
+    return word in lowered
+
+
+def has_topic(text: str) -> bool:
+    return any(contains_keyword(text, keyword) for keyword in AI_KEYWORDS + BLOCKCHAIN_KEYWORDS)
+
+
+def fetch_feed(feed: dict[str, Any], max_age_days: int) -> list[dict[str, Any]]:
+    print(f"[feed] {feed['name']}", flush=True)
+    try:
+        response = requests.get(feed["url"], headers=HEADERS, timeout=20)
+        response.raise_for_status()
+        parsed = feedparser.parse(response.content)
+    except Exception as error:  # noqa: BLE001
+        print(f"  skipped: {error}", flush=True)
+        return []
+    now = beijing_now().astimezone(dt.timezone.utc)
+    items: list[dict[str, Any]] = []
+    for entry in parsed.entries[: feed.get("limit", 10)]:
+        title = clean_text(entry.get("title"))
+        raw_link = entry.get("link") or ""
+        link = normalize_link(raw_link, feed["url"])
+        if not title or not link:
+            continue
+        source = source_label(entry, feed["name"])
+        if source and title.endswith(f" - {source}"):
+            title = title[: -len(source) - 3].strip()
+        raw_summary = entry.get("summary") or ""
+        if isinstance(entry.get("content"), list) and entry["content"]:
+            raw_summary = entry["content"][0].get("value") or raw_summary
+        summary = clean_text(raw_summary)
+        is_google = bool(feed.get("google"))
+        if summary and normalize_for_hash(summary).startswith(normalize_for_hash(title)[:40]):
+            # Google News often repeats the title and source as its description.
+            if len(summary) <= len(title) + len(source) + 30:
+                summary = ""
+        if is_google and ("comprehensive up-to-date news coverage" in summary.lower()
+                          or "aggregated from sources all over the world by google news" in summary.lower()):
+            summary = ""
+        image = "" if is_google else entry_image(entry, feed["url"])
+        if feed.get("require_keyword") and not has_topic(f"{title} {summary}"):
+            continue
+        published = entry.get("published_parsed") or entry.get("updated_parsed")
+        if published:
+            published_at = dt.datetime.fromtimestamp(calendar.timegm(published), tz=dt.timezone.utc)
+        else:
+            published_at = now
+        if max_age_days > 0 and published_at < now - dt.timedelta(days=max_age_days):
+            continue
+        items.append({
+            "id": item_id(title),
+            "category": "",
+            "hint": feed.get("category", ""),
+            "title": title,
+            "summary": summary[:700],
+            "source": source,
+            "link": link,
+            "image": image,
+            "publishedAt": iso_utc(published_at),
+            "language": feed.get("language", ""),
+        })
+    print(f"  {len(items)} candidates", flush=True)
+    return items
+
+
+def telegram_title_and_summary(text: str) -> tuple[str, str]:
+    raw = re.sub(r"\s+", " ", text or "").strip()
+    if not raw:
+        return "", ""
+    title = ""
+    summary = raw
+    match = re.match(r"^【([^】]+)】(.*)$", raw)
+    if match:
+        title = match.group(1).strip()
+        summary = match.group(2).strip() or raw
+    else:
+        embedded = re.match(r"^(.+?)\s*【[^】]+】(.*)$", raw)
+        if embedded:
+            title = clean_text(embedded.group(1))
+            summary = raw
+        else:
+            title = re.split(r"[。！？\n]", raw, maxsplit=1)[0][:90]
+            summary = raw
+    if title in ("快讯", "公告", "新闻") or len(title) < 4:
+        cleaned = re.sub(r"^【(?:快讯|公告|新闻)】\s*", "", raw)
+        title = re.split(r"[。！？\n]", cleaned, maxsplit=1)[0][:90]
+        summary = cleaned
+    return clean_text(title), clean_text(summary)
+
+
+def fetch_telegram(source: dict[str, Any], max_age_days: int) -> list[dict[str, Any]]:
+    channel = source["channel"]
+    print(f"[telegram] @{channel}", flush=True)
+    try:
+        response = requests.get(f"https://t.me/s/{channel}", headers=HEADERS, timeout=20)
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text, "html.parser")
+    except Exception as error:  # noqa: BLE001
+        print(f"  skipped: {error}", flush=True)
+        return []
+    now = beijing_now().astimezone(dt.timezone.utc)
+    items: list[dict[str, Any]] = []
+    for wrap in soup.select(".tgme_widget_message_wrap")[-source.get("limit", 10):]:
+        text_node = wrap.select_one(".tgme_widget_message_text")
+        if not text_node:
+            continue
+        full_text = text_node.get_text(" ", strip=True)
+        if len(full_text) < 20:
+            continue
+        title, summary = telegram_title_and_summary(full_text)
+        if not title:
+            continue
+        if source.get("require_keyword") and not has_topic(f"{title} {summary}"):
+            continue
+        link_node = wrap.select_one(".tgme_widget_message_date")
+        link = normalize_link(link_node.get("href") if link_node else "")
+        if not link:
+            continue
+        time_node = wrap.select_one("time[datetime]")
+        published_at = now
+        if time_node and time_node.get("datetime"):
+            try:
+                published_at = dt.datetime.fromisoformat(time_node["datetime"].replace("Z", "+00:00"))
+            except ValueError:
+                published_at = now
+        if max_age_days > 0 and published_at < now - dt.timedelta(days=max_age_days):
+            continue
+        image = ""
+        photo = wrap.select_one(".tgme_widget_message_photo_wrap")
+        if photo:
+            match = re.search(r'''url\(['"]?([^'")]+)['"]?\)''', photo.get("style") or "")
+            if match:
+                image = ensure_https(normalize_link(match.group(1)))
+        items.append({
+            "id": item_id(title),
+            "category": "",
+            "hint": source.get("category", ""),
+            "title": title,
+            "summary": summary[:700],
+            "source": source["name"],
+            "link": link,
+            "image": image,
+            "publishedAt": iso_utc(published_at),
+            "language": source.get("language", "zh"),
+        })
+    print(f"  {len(items)} candidates", flush=True)
+    return items
+
+
+def github_headers(token: str) -> dict[str, str]:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "NEO-Wallet-News-Bot",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
+def github_get(url: str, token: str) -> Any:
+    response = requests.get(url, headers=github_headers(token), timeout=30)
+    if response.status_code >= 400:
+        raise RuntimeError(f"GitHub GET {url} returned {response.status_code}: {response.text[:300]}")
+    return response.json()
+
+
+def parse_release_body(body: str) -> list[dict[str, Any]]:
+    match = re.search(
+        r"<!--\s*" + MARKER_START + r"\s*([\s\S]*?)\s*" + MARKER_END + r"\s*-->",
+        str(body or ""),
+    )
+    if not match:
+        return []
+    try:
+        payload = json.loads(match.group(1))
+    except json.JSONDecodeError:
+        return []
+    if isinstance(payload, list):
+        return [item for item in payload if isinstance(item, dict)]
+    if isinstance(payload, dict) and isinstance(payload.get("items"), list):
+        return [item for item in payload["items"] if isinstance(item, dict)]
+    return []
+
+
+def fetch_history(repo: str, prefix: str, token: str) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for page in range(1, 51):
+        url = f"{GITHUB_API}/repos/{repo}/releases?per_page=100&page={page}"
+        releases = github_get(url, token)
+        if not isinstance(releases, list):
+            raise RuntimeError("GitHub releases returned invalid data")
+        for release in releases:
+            if (
+                not release
+                or release.get("draft")
+                or release.get("prerelease")
+                or not str(release.get("tag_name") or "").startswith(prefix)
+            ):
+                continue
+            items.extend(parse_release_body(release.get("body") or ""))
+        if len(releases) < 100:
+            break
+    print(f"[history] {len(items)} previously pushed items", flush=True)
+    return items
+
+
+def call_ai_selector(candidates: list[dict[str, Any]], max_items: int) -> list[dict[str, str]]:
+    token = env("NEWS_AI_API_KEY") or env("GITHUB_TOKEN")
+    if env("NEWS_AI_ENABLED", "1").lower() in ("0", "false", "no") or not token:
+        return []
+    endpoint = env("NEWS_AI_ENDPOINT", DEFAULT_AI_ENDPOINT).rstrip("/")
+    if not endpoint.endswith("/chat/completions"):
+        endpoint += "/chat/completions"
+    model = env("NEWS_AI_MODEL", DEFAULT_AI_MODEL)
+    model_candidates = []
+    for item in candidates[:40]:
+        title = item.get("title", "")
+        model_candidates.append({
+            "id": item["id"],
+            "source": item.get("source", ""),
+            "title": title,
+            "summary": item.get("summary", "")[:300],
+            "publishedAt": item.get("publishedAt", ""),
+        })
+    system = (
+        "You are a careful bilingual editor for NEO Wallet. Select up to "
+        f"{max_items} fresh, substantive news items. Classify each as ai (AI "
+        "computing, GPU, data centers, DePIN, AI infrastructure) or blockchain "
+        "(crypto, Web3, public chains, on-chain markets). Keep original titles "
+        "and summaries; do not rewrite or translate them. Reject duplicates, "
+        "advertisements and low-signal listicles. Return only JSON: "
+        '{"items":[{"id":"candidate-id","category":"ai"}]}.'
+    )
+    prompt = json.dumps(
+        {
+            "max_items": max_items,
+            "candidates": model_candidates,
+        },
+        ensure_ascii=False,
+    )
+    try:
+        response = requests.post(
+            endpoint,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            json={
+                "model": model,
+                "temperature": 0.15,
+                "max_tokens": 900,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+            },
+            timeout=60,
+        )
+        if response.status_code >= 400:
+            raise RuntimeError(f"AI endpoint returned {response.status_code}: {response.text[:200]}")
+        data = response.json()
+        content = data["choices"][0]["message"]["content"]
+        if not isinstance(content, str):
+            return []
+        content = content.strip()
+        if content.startswith("```"):
+            content = re.sub(r"^```(?:json)?\s*", "", content)
+            content = re.sub(r"\s*```$", "", content)
+        parsed = json.loads(content)
+        picks = parsed.get("items") if isinstance(parsed, dict) else []
+        if not isinstance(picks, list):
+            return []
+        result = []
+        for pick in picks:
+            if isinstance(pick, dict) and pick.get("id") and pick.get("category") in ("ai", "blockchain"):
+                result.append({"id": str(pick["id"]), "category": pick["category"]})
+        print(f"[ai] selected {len(result)} items with {model}", flush=True)
+        return result[:max_items]
+    except Exception as error:  # noqa: BLE001
+        print(f"[ai] unavailable, using keyword fallback: {error}", flush=True)
+        return []
+
+
+def select_items(candidates: list[dict[str, Any]], max_items: int) -> list[dict[str, Any]]:
+    ai_picks = call_ai_selector(candidates, max_items)
+    scoring = {candidate["id"]: candidate for candidate in candidates}
+    target_ai = max(1, max_items // 2)
+    target_chain = max(1, max_items - target_ai) if max_items > 1 else 0
+    selected: list[dict[str, Any]] = []
+    used: set[str] = set()
+    counts = {"ai": 0, "blockchain": 0}
+    targets = {"ai": target_ai, "blockchain": target_chain}
+
+    def add(candidate: dict[str, Any], category: str) -> None:
+        if candidate["id"] in used or len(selected) >= max_items:
+            return
+        candidate["category"] = category
+        selected.append(candidate)
+        used.add(candidate["id"])
+        counts[category] += 1
+
+    for pick in ai_picks:
+        candidate = scoring.get(pick["id"])
+        category = pick.get("category")
+        if not candidate or category not in ("ai", "blockchain"):
+            continue
+        if counts[category] >= targets[category]:
+            continue
+        add(candidate, category)
+
+    fallback = []
+    for candidate in candidates:
+        if candidate["id"] in used:
+            continue
+        candidate["category"] = classify(candidate)
+        fallback.append(candidate)
+
+    for category in ("ai", "blockchain"):
+        for candidate in fallback:
+            if counts[category] >= targets[category] or len(selected) >= max_items:
+                break
+            if candidate["id"] in used or candidate["category"] != category:
+                continue
+            add(candidate, category)
+
+    for candidate in fallback:
+        if len(selected) >= max_items:
+            break
+        if candidate["id"] in used:
+            continue
+        add(candidate, candidate["category"])
+
+    selected.sort(key=lambda item: item.get("publishedAt", ""), reverse=True)
+    return selected
+
+def ensure_language_balance(selected: list[dict[str, Any]], candidates: list[dict[str, Any]], max_items: int) -> list[dict[str, Any]]:
+    """Keep at least one Chinese-language item in each section when available."""
+    for category in ("ai", "blockchain"):
+        if any(item.get("category") == category and item.get("language") == "zh" for item in selected):
+            continue
+        used = {item["id"] for item in selected}
+        pool = []
+        for candidate in candidates:
+            if candidate["id"] in used or candidate.get("language") != "zh":
+                continue
+            candidate["category"] = candidate.get("category") or classify(candidate)
+            if candidate["category"] == category:
+                pool.append(candidate)
+        if not pool:
+            continue
+        pool.sort(
+            key=lambda item: (
+                bool(item.get("image")) + bool(item.get("summary")),
+                item.get("publishedAt", ""),
+            ),
+            reverse=True,
+        )
+        if len(selected) < max_items:
+            selected.append(pool[0])
+            continue
+        same_category = [
+            item for item in selected
+            if item.get("category") == category and item.get("language") != "zh"
+        ]
+        if not same_category:
+            continue
+        replacement = min(same_category, key=lambda item: item.get("publishedAt", ""))
+        index = selected.index(replacement)
+        selected[index] = pool[0]
+    selected.sort(key=lambda item: item.get("publishedAt", ""), reverse=True)
+    return selected
+
+
+def fetch_page_meta(url: str) -> dict[str, str]:
+    if "news.google.com" in url or "t.me/" in url:
+        return {"image": "", "description": ""}
+    try:
+        response = requests.get(url, headers=HEADERS, timeout=10, allow_redirects=True)
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text, "html.parser")
+        image = ""
+        for selector, attribute in (
+            ('meta[property="og:image"]', "content"),
+            ('meta[name="twitter:image"]', "content"),
+            ('link[rel="image_src"]', "href"),
+        ):
+            node = soup.select_one(selector)
+            if node and node.get(attribute):
+                image = ensure_https(normalize_link(node.get(attribute), response.url))
+                if image:
+                    break
+        description = ""
+        for selector, attribute in (
+            ('meta[name="description"]', "content"),
+            ('meta[property="og:description"]', "content"),
+        ):
+            node = soup.select_one(selector)
+            if node and node.get(attribute):
+                description = clean_text(node.get(attribute))
+                if description:
+                    break
+        return {"image": image, "description": description}
+    except Exception:
+        return {"image": "", "description": ""}
+
+
+def enrich_items(items: list[dict[str, Any]]) -> None:
+    def work(item: dict[str, Any]) -> None:
+        needs_summary = not item.get("summary")
+        needs_image = not item.get("image")
+        if not needs_summary and not needs_image:
+            return
+        meta = fetch_page_meta(item["link"])
+        if needs_image and meta.get("image"):
+            item["image"] = meta["image"]
+        if needs_summary and meta.get("description"):
+            item["summary"] = meta["description"][:700]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(work, items))
+
+
+def make_release_body(items: list[dict[str, Any]], generated_at: dt.datetime) -> str:
+    items = [{key: value for key, value in item.items() if key != "hint"} for item in items]
+    lines = [f"## NEO 新闻 · {generated_at.strftime('%Y-%m-%d %H:%M')} (UTC+8)", ""]
+    for category, heading in (("ai", "AI 算力"), ("blockchain", "区块链")):
+        section = [item for item in items if item.get("category") == category]
+        if not section:
+            continue
+        lines.extend([f"### {heading}", ""])
+        for item in section:
+            title = str(item.get("title") or "").replace("[", "\\[").replace("]", "\\]")
+            lines.append(f"- **[{title}]({item.get('link', '')})**")
+            meta = " · ".join(part for part in [item.get("source", ""), item.get("publishedAt", "")] if part)
+            if meta:
+                lines.append(f"  {meta}")
+            if item.get("summary"):
+                lines.append(f"  {item['summary']}")
+        lines.append("")
+    payload = {
+        "generatedAt": iso_utc(generated_at),
+        "items": items,
+    }
+    lines.extend([
+        "<!--",
+        MARKER_START,
+        json.dumps(payload, ensure_ascii=False, indent=2),
+        MARKER_END,
+        "-->",
+    ])
+    return "\n".join(lines).strip() + "\n"
+
+
+def create_release(repo: str, token: str, items: list[dict[str, Any]], generated_at: dt.datetime) -> str:
+    if not token:
+        raise RuntimeError("GITHUB_TOKEN is required to publish a news release")
+    tag_prefix = env("NEWS_TAG_PREFIX", DEFAULT_TAG_PREFIX)
+    tag = f"{tag_prefix}{generated_at.strftime('%Y%m%d-%H%M%S')}"
+    title = f"NEO 新闻 · {generated_at.strftime('%Y-%m-%d %H:%M')}"
+    body = make_release_body(items, generated_at)
+    payload = {
+        "tag_name": tag,
+        "target_commitish": env("GITHUB_REF_NAME", "main"),
+        "name": title,
+        "body": body,
+        "draft": False,
+        "prerelease": False,
+        "make_latest": "false",
+    }
+    response = requests.post(
+        f"{GITHUB_API}/repos/{repo}/releases",
+        headers={**github_headers(token), "Content-Type": "application/json"},
+        json=payload,
+        timeout=30,
+    )
+    if response.status_code >= 400:
+        raise RuntimeError(f"GitHub release create returned {response.status_code}: {response.text[:400]}")
+    data = response.json()
+    return str(data.get("html_url") or tag)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Collect and publish NEO news releases")
+    parser.add_argument("--dry-run", action="store_true", help="Print the selected items without publishing")
+    parser.add_argument("--max-items", type=int, default=int(env("NEWS_MAX_ITEMS", "10")))
+    parser.add_argument("--max-age-days", type=int, default=int(env("NEWS_MAX_AGE_DAYS", "14")))
+    args = parser.parse_args()
+
+    repo = env("NEWS_REPO") or env("GITHUB_REPOSITORY") or DEFAULT_REPO
+    token = env("GITHUB_TOKEN")
+    if repo == DEFAULT_REPO and env("GITHUB_REPOSITORY") and env("GITHUB_REPOSITORY") != DEFAULT_REPO:
+        # The workflow runs inside the target repository; use it unless explicitly overridden.
+        repo = env("GITHUB_REPOSITORY")
+
+    tag_prefix = env("NEWS_TAG_PREFIX", DEFAULT_TAG_PREFIX)
+    history = fetch_history(repo, tag_prefix, token)
+    seen_ids = {str(item.get("id") or "") for item in history}
+    seen_links = {str(item.get("link") or "") for item in history if item.get("link")}
+    candidates: list[dict[str, Any]] = []
+    batch_ids: set[str] = set()
+    batch_links: set[str] = set()
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda feed: fetch_feed(feed, args.max_age_days), FEEDS))
+        results.extend(
+            list(pool.map(lambda source: fetch_telegram(source, args.max_age_days), TELEGRAM_SOURCES))
+        )
+    for group in results:
+        for item in group:
+            if item["id"] in seen_ids or item["id"] in batch_ids:
+                continue
+            if item["link"] in seen_links or item["link"] in batch_links:
+                continue
+            batch_ids.add(item["id"])
+            batch_links.add(item["link"])
+            candidates.append(item)
+    candidates.sort(key=lambda item: item.get("publishedAt", ""), reverse=True)
+    print(f"[candidates] {len(candidates)} new items after dedupe", flush=True)
+    if not candidates:
+        print("No new news items; skipping release.", flush=True)
+        return 0
+    selected = select_items(candidates, max(1, args.max_items))
+    selected = ensure_language_balance(selected, candidates, max(1, args.max_items))
+    enrich_items(selected)
+    generated_at = beijing_now()
+    if args.dry_run:
+        print(json.dumps({"generatedAt": iso_utc(generated_at), "items": selected}, ensure_ascii=False, indent=2))
+        return 0
+    url = create_release(repo, token, selected, generated_at)
+    print(f"Published {len(selected)} items: {url}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:  # noqa: BLE001
+        print(f"ERROR: {exc}", file=sys.stderr, flush=True)
+        raise
