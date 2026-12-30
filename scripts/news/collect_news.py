@@ -186,13 +186,48 @@ def clean_text(value: Any) -> str:
 def strip_title_prefix(title: str, summary: str) -> str:
     title = clean_text(title)
     summary = clean_text(summary)
-    if not title or not summary or not summary.startswith(title):
+    if not title or not summary:
         return summary
-    return summary[len(title):].lstrip(" 。，,.：:】】\n")
+    for prefix in (f"【{title}】", title):
+        if summary.startswith(prefix):
+            return summary[len(prefix):].lstrip(" 。，,.：:】】\n")
+    return summary
 
 
 def normalize_for_hash(value: str) -> str:
     return re.sub(r"[\W_]+", "", value.lower())[:120]
+
+
+def title_tokens(title: str) -> list[str]:
+    text = str(title or "").lower()
+    words = re.findall(r"[a-z0-9]+", text)
+    chinese = re.findall(r"[\u4e00-\u9fff]", text)
+    stop = {
+        "a", "an", "the", "is", "are", "was", "were", "to", "of", "for", "and",
+        "in", "on", "at", "with", "new", "says", "after", "from", "by", "as",
+        "its", "about", "will", "may", "can", "could", "more", "than", "year",
+        "today", "s", "t", "2026", "2025", "2027",
+    }
+    return [word for word in words if word not in stop] + chinese
+
+
+def titles_are_similar(left: str, right: str) -> bool:
+    a = normalize_for_hash(left)
+    b = normalize_for_hash(right)
+    if not a or not b:
+        return False
+    if a == b or (len(a) > 20 and SequenceMatcher(None, a, b).ratio() >= 0.94):
+        return True
+    ta = title_tokens(left)
+    tb = title_tokens(right)
+    if len(ta) < 4 or len(tb) < 4:
+        return False
+    overlap = set(ta) & set(tb)
+    if len(overlap) < 4:
+        return False
+    # A shared leading entity plus at least four shared meaningful tokens is
+    # almost always the same story republished by another outlet.
+    return ta[:2] == tb[:2]
 
 
 def item_id(title: str) -> str:
@@ -854,19 +889,14 @@ def main() -> int:
             batch_ids.add(item["id"])
             batch_links.add(item["link"])
             candidates.append(item)
-    history_titles = [normalize_for_hash(item.get("title", "")) for item in history if item.get("title")]
+    history_titles = [str(item.get("title") or "") for item in history if item.get("title")]
     deduped: list[dict[str, Any]] = []
     seen_titles = list(history_titles)
     for candidate in candidates:
-        title_key = normalize_for_hash(candidate.get("title", ""))
-        if any(title_key == old for old in seen_titles):
+        title = candidate.get("title", "")
+        if any(titles_are_similar(title, old) for old in seen_titles):
             continue
-        if len(title_key) > 20 and any(
-            SequenceMatcher(None, title_key, old).ratio() >= 0.94
-            for old in seen_titles if len(old) > 20
-        ):
-            continue
-        seen_titles.append(title_key)
+        seen_titles.append(title)
         deduped.append(candidate)
     candidates = deduped
     candidates.sort(key=lambda item: item.get("publishedAt", ""), reverse=True)
