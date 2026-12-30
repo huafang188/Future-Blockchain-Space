@@ -20,6 +20,8 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
+
+import certifi
 from typing import Any
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
@@ -38,6 +40,9 @@ HEADERS = {
         "(KHTML, like Gecko) Chrome/122.0 Safari/537.36 NEO-News/1.0"
     )
 }
+if not os.environ.get("SSL_CERT_FILE"):
+    os.environ["SSL_CERT_FILE"] = certifi.where()
+
 MARKER_START = "NEO_NEWS_JSON_START"
 MARKER_END = "NEO_NEWS_JSON_END"
 
@@ -549,17 +554,36 @@ def fetch_history(repo: str, prefix: str, token: str) -> list[dict[str, Any]]:
     return items
 
 
+def parse_ai_json(content: str) -> Any:
+    text = str(content or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    start = text.find("{")
+    if start >= 0:
+        try:
+            value, _ = json.JSONDecoder().raw_decode(text[start:])
+            return value
+        except json.JSONDecodeError:
+            pass
+    raise ValueError("AI response did not contain a JSON object")
+
+
 def call_ai_selector(candidates: list[dict[str, Any]], max_items: int) -> list[dict[str, str]]:
     if env("NEWS_AI_ENABLED", "1").lower() in ("0", "false", "no"):
         return []
     token = env("NEWS_AI_API_KEY") or env("GITHUB_TOKEN")
     model_candidates = []
-    for item in candidates[:40]:
+    for item in candidates[:30]:
         model_candidates.append({
             "id": item["id"],
             "source": item.get("source", ""),
             "title": item.get("title", ""),
-            "summary": item.get("summary", "")[:300],
+            "summary": item.get("summary", "")[:220],
             "publishedAt": item.get("publishedAt", ""),
         })
     system = (
@@ -576,6 +600,18 @@ def call_ai_selector(candidates: list[dict[str, Any]], max_items: int) -> list[d
             "max_items": max_items,
             "candidates": model_candidates,
         },
+        ensure_ascii=False,
+    )
+    keyless_candidates = [
+        {
+            "id": item["id"],
+            "title": item.get("title", ""),
+            "summary": item.get("summary", "")[:80],
+        }
+        for item in candidates[:10]
+    ]
+    keyless_prompt = json.dumps(
+        {"max_items": max_items, "candidates": keyless_candidates},
         ensure_ascii=False,
     )
     providers: list[tuple[str, str, str, str]] = []
@@ -606,8 +642,6 @@ def call_ai_selector(candidates: list[dict[str, Any]], max_items: int) -> list[d
             env("NEWS_POLLINATIONS_MODEL", "openai/gpt-5.4-nano"),
             pollinations_key,
         ))
-    if not providers:
-        return []
     for provider_name, endpoint, model, api_key in providers:
         try:
             headers = {
@@ -637,10 +671,7 @@ def call_ai_selector(candidates: list[dict[str, Any]], max_items: int) -> list[d
             if not isinstance(content, str):
                 raise ValueError("missing message content")
             content = content.strip()
-            if content.startswith("```"):
-                content = re.sub(r"^```(?:json)?\s*", "", content)
-                content = re.sub(r"\s*```$", "", content)
-            parsed = json.loads(content)
+            parsed = parse_ai_json(content)
             picks = parsed.get("items") if isinstance(parsed, dict) else []
             if not isinstance(picks, list):
                 raise ValueError("missing items array")
@@ -654,6 +685,36 @@ def call_ai_selector(candidates: list[dict[str, Any]], max_items: int) -> list[d
             return result[:max_items]
         except Exception as error:  # noqa: BLE001
             print(f"[ai] {provider_name}/{model} unavailable: {error}", flush=True)
+    if env("NEWS_AI_KEYLESS_ENABLED", "1").lower() not in ("0", "false", "no"):
+        try:
+            import llmf
+            reply = llmf.chat(
+                keyless_prompt,
+                system=system,
+                model=env("NEWS_AI_KEYLESS_MODEL", "fast"),
+                max_tokens=700,
+                temperature=0.15,
+                json=True,
+            )
+            content = str(reply).strip()
+            try:
+                parsed = parse_ai_json(content)
+            except Exception:
+                print(f"[ai] keyless raw response: {content[:300]!r}", flush=True)
+                raise
+            picks = parsed.get("items") if isinstance(parsed, dict) else []
+            if isinstance(picks, list):
+                result = []
+                for pick in picks:
+                    if isinstance(pick, dict) and pick.get("id") and pick.get("category") in ("ai", "blockchain"):
+                        result.append({"id": str(pick["id"]), "category": pick["category"]})
+                if result:
+                    provider_name = getattr(reply, "provider", "keyless")
+                    model = getattr(reply, "model", "best")
+                    print(f"[ai] selected {len(result)} items with keyless {provider_name}/{model}", flush=True)
+                    return result[:max_items]
+        except Exception as error:  # noqa: BLE001
+            print(f"[ai] keyless provider unavailable: {error}", flush=True)
     print("[ai] all providers unavailable; using keyword fallback", flush=True)
     return []
 
@@ -683,6 +744,15 @@ def select_items(candidates: list[dict[str, Any]], max_items: int) -> list[dict[
         if counts[category] >= targets[category]:
             continue
         add(candidate, category)
+
+    # When the AI actually produced a curated set, keep it.  Filling every
+    # remaining slot with keyword candidates tends to add a second language
+    # version of the same story (for example an English and a Chinese NRG
+    # article).  The language-balance pass below still guarantees Chinese
+    # coverage in each section.
+    if selected:
+        selected.sort(key=lambda item: item.get("publishedAt", ""), reverse=True)
+        return selected
 
     fallback = []
     for candidate in candidates:
