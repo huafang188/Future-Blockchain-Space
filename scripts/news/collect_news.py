@@ -19,6 +19,7 @@ import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from difflib import SequenceMatcher
 from typing import Any
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
@@ -29,8 +30,8 @@ from bs4 import BeautifulSoup
 GITHUB_API = "https://api.github.com"
 DEFAULT_REPO = "huafang188/Future-Blockchain-Space"
 DEFAULT_TAG_PREFIX = "news-"
-DEFAULT_AI_ENDPOINT = "https://models.github.ai/inference"
-DEFAULT_AI_MODEL = "openai/gpt-4o-mini"
+DEFAULT_AI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai"
+DEFAULT_AI_MODEL = "gemini-2.0-flash"
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -268,13 +269,21 @@ def is_mainly_chinese(text: str) -> bool:
 
 
 def classify(item: dict[str, Any]) -> str:
-    text = f"{item.get('title', '')} {item.get('summary', '')}"
+    title = str(item.get("title", ""))
+    hint = item.get("hint")
+    ai_title = any(contains_keyword(title, keyword) for keyword in AI_KEYWORDS)
+    chain_title = any(contains_keyword(title, keyword) for keyword in BLOCKCHAIN_KEYWORDS)
+    if hint in ("ai", "blockchain"):
+        if ai_title and not chain_title:
+            return "ai"
+        if chain_title and not ai_title:
+            return "blockchain"
+        return hint
+    text = f"{title} {item.get('summary', '')}"
     if any(contains_keyword(text, keyword) for keyword in AI_KEYWORDS):
         return "ai"
     if any(contains_keyword(text, keyword) for keyword in BLOCKCHAIN_KEYWORDS):
         return "blockchain"
-    if item.get("hint") in ("ai", "blockchain"):
-        return item["hint"]
     return "blockchain"
 
 
@@ -368,8 +377,13 @@ def telegram_title_and_summary(text: str) -> tuple[str, str]:
             summary = raw
     if title in ("快讯", "公告", "新闻") or len(title) < 4:
         cleaned = re.sub(r"^【(?:快讯|公告|新闻)】\s*", "", raw)
-        title = re.split(r"[。！？\n]", cleaned, maxsplit=1)[0][:90]
-        summary = cleaned
+        nested = re.match(r"^【([^】]+)】(.*)$", cleaned)
+        if nested:
+            title = nested.group(1).strip()
+            summary = nested.group(2).strip() or cleaned
+        else:
+            title = re.split(r"【|金色财经报道|[。！？\n]", cleaned, maxsplit=1)[0][:90]
+            summary = cleaned
     return clean_text(title), clean_text(summary)
 
 
@@ -491,20 +505,15 @@ def fetch_history(repo: str, prefix: str, token: str) -> list[dict[str, Any]]:
 
 
 def call_ai_selector(candidates: list[dict[str, Any]], max_items: int) -> list[dict[str, str]]:
-    token = env("NEWS_AI_API_KEY") or env("GITHUB_TOKEN")
-    if env("NEWS_AI_ENABLED", "1").lower() in ("0", "false", "no") or not token:
+    if env("NEWS_AI_ENABLED", "1").lower() in ("0", "false", "no"):
         return []
-    endpoint = env("NEWS_AI_ENDPOINT", DEFAULT_AI_ENDPOINT).rstrip("/")
-    if not endpoint.endswith("/chat/completions"):
-        endpoint += "/chat/completions"
-    model = env("NEWS_AI_MODEL", DEFAULT_AI_MODEL)
+    token = env("NEWS_AI_API_KEY") or env("GITHUB_TOKEN")
     model_candidates = []
     for item in candidates[:40]:
-        title = item.get("title", "")
         model_candidates.append({
             "id": item["id"],
             "source": item.get("source", ""),
-            "title": title,
+            "title": item.get("title", ""),
             "summary": item.get("summary", "")[:300],
             "publishedAt": item.get("publishedAt", ""),
         })
@@ -524,49 +533,84 @@ def call_ai_selector(candidates: list[dict[str, Any]], max_items: int) -> list[d
         },
         ensure_ascii=False,
     )
-    try:
-        response = requests.post(
+    providers: list[tuple[str, str, str, str]] = []
+    custom_endpoint = env("NEWS_AI_ENDPOINT")
+    if custom_endpoint:
+        endpoint = custom_endpoint.rstrip("/")
+        if not endpoint.endswith("/chat/completions"):
+            endpoint += "/chat/completions"
+        providers.append((
+            "custom",
             endpoint,
-            headers={
-                "Authorization": f"Bearer {token}",
+            env("NEWS_AI_MODEL", DEFAULT_AI_MODEL),
+            env("NEWS_AI_API_KEY") or token,
+        ))
+    gemini_key = env("GEMINI_API_KEY") or env("GOOGLE_API_KEY")
+    if gemini_key:
+        providers.append((
+            "gemini",
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            env("NEWS_GEMINI_MODEL", DEFAULT_AI_MODEL),
+            gemini_key,
+        ))
+    pollinations_key = env("POLLINATIONS_API_KEY")
+    if pollinations_key:
+        providers.append((
+            "pollinations",
+            "https://gen.pollinations.ai/v1/chat/completions",
+            env("NEWS_POLLINATIONS_MODEL", "openai/gpt-5.4-nano"),
+            pollinations_key,
+        ))
+    if not providers:
+        return []
+    for provider_name, endpoint, model, api_key in providers:
+        try:
+            headers = {
                 "Content-Type": "application/json",
                 "Accept": "application/json",
-            },
-            json={
-                "model": model,
-                "temperature": 0.15,
-                "max_tokens": 900,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": prompt},
-                ],
-            },
-            timeout=60,
-        )
-        if response.status_code >= 400:
-            raise RuntimeError(f"AI endpoint returned {response.status_code}: {response.text[:200]}")
-        data = response.json()
-        content = data["choices"][0]["message"]["content"]
-        if not isinstance(content, str):
-            return []
-        content = content.strip()
-        if content.startswith("```"):
-            content = re.sub(r"^```(?:json)?\s*", "", content)
-            content = re.sub(r"\s*```$", "", content)
-        parsed = json.loads(content)
-        picks = parsed.get("items") if isinstance(parsed, dict) else []
-        if not isinstance(picks, list):
-            return []
-        result = []
-        for pick in picks:
-            if isinstance(pick, dict) and pick.get("id") and pick.get("category") in ("ai", "blockchain"):
-                result.append({"id": str(pick["id"]), "category": pick["category"]})
-        print(f"[ai] selected {len(result)} items with {model}", flush=True)
-        return result[:max_items]
-    except Exception as error:  # noqa: BLE001
-        print(f"[ai] unavailable, using keyword fallback: {error}", flush=True)
-        return []
-
+            }
+            if api_key:
+                headers["Authorization"] = f"Bearer {api_key}"
+            response = requests.post(
+                endpoint,
+                headers=headers,
+                json={
+                    "model": model,
+                    "temperature": 0.15,
+                    "max_tokens": 900,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": prompt},
+                    ],
+                },
+                timeout=60,
+            )
+            if response.status_code >= 400:
+                raise RuntimeError(f"returned {response.status_code}: {response.text[:200]}")
+            data = response.json()
+            content = data["choices"][0]["message"]["content"]
+            if not isinstance(content, str):
+                raise ValueError("missing message content")
+            content = content.strip()
+            if content.startswith("```"):
+                content = re.sub(r"^```(?:json)?\s*", "", content)
+                content = re.sub(r"\s*```$", "", content)
+            parsed = json.loads(content)
+            picks = parsed.get("items") if isinstance(parsed, dict) else []
+            if not isinstance(picks, list):
+                raise ValueError("missing items array")
+            result = []
+            for pick in picks:
+                if isinstance(pick, dict) and pick.get("id") and pick.get("category") in ("ai", "blockchain"):
+                    result.append({"id": str(pick["id"]), "category": pick["category"]})
+            if not result:
+                raise ValueError("selected no valid items")
+            print(f"[ai] selected {len(result)} items with {provider_name}/{model}", flush=True)
+            return result[:max_items]
+        except Exception as error:  # noqa: BLE001
+            print(f"[ai] {provider_name}/{model} unavailable: {error}", flush=True)
+    print("[ai] all providers unavailable; using keyword fallback", flush=True)
+    return []
 
 def select_items(candidates: list[dict[str, Any]], max_items: int) -> list[dict[str, Any]]:
     ai_picks = call_ai_selector(candidates, max_items)
@@ -800,6 +844,21 @@ def main() -> int:
             batch_ids.add(item["id"])
             batch_links.add(item["link"])
             candidates.append(item)
+    history_titles = [normalize_for_hash(item.get("title", "")) for item in history if item.get("title")]
+    deduped: list[dict[str, Any]] = []
+    seen_titles = list(history_titles)
+    for candidate in candidates:
+        title_key = normalize_for_hash(candidate.get("title", ""))
+        if any(title_key == old for old in seen_titles):
+            continue
+        if len(title_key) > 20 and any(
+            SequenceMatcher(None, title_key, old).ratio() >= 0.94
+            for old in seen_titles if len(old) > 20
+        ):
+            continue
+        seen_titles.append(title_key)
+        deduped.append(candidate)
+    candidates = deduped
     candidates.sort(key=lambda item: item.get("publishedAt", ""), reverse=True)
     print(f"[candidates] {len(candidates)} new items after dedupe", flush=True)
     if not candidates:
