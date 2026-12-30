@@ -37,6 +37,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEWS_AI_ENABLED: '1'
+          NEWS_AI_KEYLESS_ENABLED: '1'
+          NEWS_AI_KEYLESS_MODEL: fast
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
           NEWS_MAX_ITEMS: ${{ github.event.inputs.max_items || '10' }}
