@@ -1,0 +1,43 @@
+name: NEO News
+
+on:
+  schedule:
+    - cron: '17 0,12 * * *' # 08:17 and 20:17 Beijing time
+  workflow_dispatch:
+    inputs:
+      max_items:
+        description: Maximum items in this release
+        required: false
+        default: '10'
+
+permissions:
+  contents: write
+  models: read
+
+concurrency:
+  group: neo-news
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r scripts/news/requirements.txt
+
+      - name: Collect and publish news
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEWS_AI_ENABLED: '1'
+          NEWS_AI_MODEL: openai/gpt-4o-mini
+          NEWS_MAX_ITEMS: ${{ github.event.inputs.max_items || '10' }}
+        run: python scripts/news/collect_news.py
