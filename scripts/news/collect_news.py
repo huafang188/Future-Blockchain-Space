@@ -570,6 +570,12 @@ def parse_ai_json(content: str) -> Any:
             return value
         except json.JSONDecodeError:
             pass
+    pairs = re.findall(
+        r'\{\s*"id"\s*:\s*"([^"]+)"\s*,\s*"category"\s*:\s*"(ai|blockchain)"\s*\}',
+        text,
+    )
+    if pairs:
+        return {"items": [{"id": item_id, "category": category} for item_id, category in pairs]}
     raise ValueError("AI response did not contain a JSON object")
 
 
@@ -692,7 +698,7 @@ def call_ai_selector(candidates: list[dict[str, Any]], max_items: int) -> list[d
                 keyless_prompt,
                 system=system,
                 model=env("NEWS_AI_KEYLESS_MODEL", "fast"),
-                max_tokens=700,
+                max_tokens=1200,
                 temperature=0.15,
                 json=True,
             )
@@ -751,6 +757,8 @@ def select_items(candidates: list[dict[str, Any]], max_items: int) -> list[dict[
     # article).  The language-balance pass below still guarantees Chinese
     # coverage in each section.
     if selected:
+        for item in selected:
+            item["category"] = classify(item)
         selected.sort(key=lambda item: item.get("publishedAt", ""), reverse=True)
         return selected
 
