@@ -183,6 +183,14 @@ def clean_text(value: Any) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def strip_title_prefix(title: str, summary: str) -> str:
+    title = clean_text(title)
+    summary = clean_text(summary)
+    if not title or not summary or not summary.startswith(title):
+        return summary
+    return summary[len(title):].lstrip(" 。，,.：:】】\n")
+
+
 def normalize_for_hash(value: str) -> str:
     return re.sub(r"[\W_]+", "", value.lower())[:120]
 
@@ -331,6 +339,7 @@ def fetch_feed(feed: dict[str, Any], max_age_days: int) -> list[dict[str, Any]]:
         if is_google and ("comprehensive up-to-date news coverage" in summary.lower()
                           or "aggregated from sources all over the world by google news" in summary.lower()):
             summary = ""
+        summary = strip_title_prefix(title, summary)
         image = "" if is_google else entry_image(entry, feed["url"])
         if feed.get("require_keyword") and not has_topic(f"{title} {summary}"):
             continue
@@ -409,6 +418,7 @@ def fetch_telegram(source: dict[str, Any], max_age_days: int) -> list[dict[str, 
         title, summary = telegram_title_and_summary(full_text)
         if not title:
             continue
+        summary = strip_title_prefix(title, summary)
         if source.get("require_keyword") and not has_topic(f"{title} {summary}"):
             continue
         link_node = wrap.select_one(".tgme_widget_message_date")
