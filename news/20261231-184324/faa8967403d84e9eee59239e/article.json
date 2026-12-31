@@ -1,0 +1,11 @@
+{
+  "id": "faa8967403d84e9eee59239e",
+  "title": "Claude 桌面端缓存证据曝光：聊天标题被送往 Sift 反欺诈 GitHub 上出现仓库 claude-sift-beacon-evidence，公开了从 macOS 版 Cl",
+  "summary": "aude Desktop 本地简单缓存中提取的原始文件，声称 Anthropic 通过 s-cdn.anthropic.com 的 CNAME cloaking 加载第三方反欺诈服务 Sift Science（解析至 hexagon-cdn.com）。 原文： https://readhacker.news/s/7dagL 评论： https://readhacker.news/c/7dagL",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9870",
+  "publishedAt": "2026-12-31T10:40:59Z",
+  "language": "zh",
+  "content": "aude Desktop 本地简单缓存中提取的原始文件，声称 Anthropic 通过 s-cdn.anthropic.com 的 CNAME cloaking 加载第三方反欺诈服务 Sift Science（解析至 hexagon-cdn.com）。 原文： https://readhacker.news/s/7dagL 评论： https://readhacker.news/c/7dagL",
+  "images": []
+}
