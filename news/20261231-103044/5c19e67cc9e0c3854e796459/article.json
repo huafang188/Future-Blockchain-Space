@@ -1,0 +1,11 @@
+{
+  "id": "5c19e67cc9e0c3854e796459",
+  "title": "NIST 加速淘汰 RSA 与 ECC，2040 年全面转向后量子加密 NIST 更新《加密算法转换》页面，称量子计算与近期密码分析进展让向 PQC 迁移更紧迫",
+  "summary": "P-256、Ed25519 等 384 位以下椭圆曲线即刻弃用，2027 年底禁用，P-384 及 RSA 2028 年底弃用，2032 年底量子脆弱公钥算法全面禁用，转向 ML-KEM、ML-DSA 与 SLH-DSA。 原文： https://readhacker.news/s/7d8Rn 评论： https://readhacker.news/c/7d8Rn",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9857",
+  "publishedAt": "2026-12-31T00:14:04Z",
+  "language": "zh",
+  "content": "P-256、Ed25519 等 384 位以下椭圆曲线即刻弃用，2027 年底禁用，P-384 及 RSA 2028 年底弃用，2032 年底量子脆弱公钥算法全面禁用，转向 ML-KEM、ML-DSA 与 SLH-DSA。 原文： https://readhacker.news/s/7d8Rn 评论： https://readhacker.news/c/7d8Rn",
+  "images": []
+}
