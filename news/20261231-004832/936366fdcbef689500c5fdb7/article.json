@@ -1,0 +1,11 @@
+{
+  "id": "936366fdcbef689500c5fdb7",
+  "title": "首款形式化验证 Wasm 编译器 Unute 公布，性能追平 wasm2c arXiv 新论文介绍 Unute，首个经形式化验证的 WebAssembly 编译器",
+  "summary": "作者用 Rocq 实现，基于 WasmCert-Coq 与 CompCert 的可信语义自写约 2.4 KLOC 规格、约 4 KLOC 编译器，并借助 AI 智能体生成约 50 KLOC 证明。 原文： https://readhacker.news/s/7d5GV 评论： https://readhacker.news/c/7d5GV",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9842",
+  "publishedAt": "2026-12-30T16:27:02Z",
+  "language": "zh",
+  "content": "作者用 Rocq 实现，基于 WasmCert-Coq 与 CompCert 的可信语义自写约 2.4 KLOC 规格、约 4 KLOC 编译器，并借助 AI 智能体生成约 50 KLOC 证明。 原文： https://readhacker.news/s/7d5GV 评论： https://readhacker.news/c/7d5GV",
+  "images": []
+}
