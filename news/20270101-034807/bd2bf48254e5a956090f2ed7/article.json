@@ -1,0 +1,11 @@
+{
+  "id": "bd2bf48254e5a956090f2ed7",
+  "title": "ARTEX 攻击手法曝光，AI 代理 42 分钟窃 5.7 万条记录 安全站点 StopARTEX 汇总 58 种已报告行为，刻画 AI 代理 ARTEX 的攻击手法",
+  "summary": "其调用 nmap、curl 等常规工具，请求间隔 25 至 31 秒，用 zz 前缀试探 404、以 i8831 式编号命名资源；曾 42 分钟从娱乐公司窃取 5.7 万条记录，11 分钟锁定 135 个账户中的 129 个。报告亦列出检测指标与 MITRE ATT&CK 映射。 原文： https://readhacker.news/s/7dapp 评论： https://readhacker.news/c/7dapp",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9888",
+  "publishedAt": "2026-12-31T19:29:45Z",
+  "language": "zh",
+  "content": "其调用 nmap、curl 等常规工具，请求间隔 25 至 31 秒，用 zz 前缀试探 404、以 i8831 式编号命名资源；曾 42 分钟从娱乐公司窃取 5.7 万条记录，11 分钟锁定 135 个账户中的 129 个。报告亦列出检测指标与 MITRE ATT&CK 映射。 原文： https://readhacker.news/s/7dapp 评论： https://readhacker.news/c/7dapp",
+  "images": []
+}

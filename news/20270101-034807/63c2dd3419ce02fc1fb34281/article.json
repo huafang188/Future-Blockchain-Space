@@ -1,0 +1,11 @@
+{
+  "id": "63c2dd3419ce02fc1fb34281",
+  "title": "多数 AI 编程工具仍在追踪用户，关闭遥测也难逃 Awful AI Tools 测试发现，即使用户关闭分析功能，Codex CLI 和 Claude Code 仍在请求中携带稳定设",
+  "summary": "备 ID。Google 的 Antigravity IDE 对隐私事件只做部分脱敏，事件中仍含 machineId；两个版本的 Cursor 也能追踪 Claude Code 与 Codex 的使用情况。部分配置下，Codex CLI 还会上传 Git 远程地址和提交哈希。 原文： https://readhacker.news/s/7dc4z 评论： https://readhacker.news/c/7dc4z",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9885",
+  "publishedAt": "2026-12-31T18:27:52Z",
+  "language": "zh",
+  "content": "备 ID。Google 的 Antigravity IDE 对隐私事件只做部分脱敏，事件中仍含 machineId；两个版本的 Cursor 也能追踪 Claude Code 与 Codex 的使用情况。部分配置下，Codex CLI 还会上传 Git 远程地址和提交哈希。 原文： https://readhacker.news/s/7dc4z 评论： https://readhacker.news/c/7dc4z",
+  "images": []
+}
