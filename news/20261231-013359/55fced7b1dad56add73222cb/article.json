@@ -1,0 +1,14 @@
+{
+  "id": "55fced7b1dad56add73222cb",
+  "title": "Zcash co-founder aims to make privacy proofs quantum-resistant within weeks",
+  "summary": "The proposed Hinoki upgrade would replace the cryptographic proofs underpinning Zcash’s Ironwood shielded pool with quantum-resistant alternatives.",
+  "source": "Cointelegraph",
+  "link": "https://cointelegraph.com/news/zcash-co-founder-quantum-proof-private-transactions-weeks",
+  "publishedAt": "2026-12-30T13:48:57Z",
+  "language": "en",
+  "content": "The proposed Hinoki upgrade would replace the cryptographic proofs underpinning Zcash’s Ironwood shielded pool with quantum-resistant alternatives. Zcash co-founder Sean Bowe aims to make all of Zcash’s zk-SNARKs quantum-resistant within the next few weeks. The proposed Hinoki upgrade would replace elliptic-curve cryptography with hash-based cryptography designed to withstand attacks from future quantum computers. More than 90% of Zcash’s shielded supply is held in Ironwood, the newest shielded pool, according to blockchain explorer AtlasZEC. AI-generated, editor-reviewed Zcash co-founder Sean Bowe aims to replace the cryptographic proofs that secure private transactions with quantum-resistant alternatives within weeks. “We are making all of Zcash’s zk-SNARKs post-quantum within the next few weeks,” Bowe said Tuesday on X. Zk-SNARKs are a type of zero-knowledge proof that allows Zcash to verify private transactions without revealing the sender, recipient or transaction amount. The proposal, dubbed Hinoki, would replace the elliptic-curve cryptography used in these proofs with hash-based cryptography designed to withstand attacks from future quantum computers. Bowe’s announcement comes nearly two weeks after Zcash introduced a new type of transparent address secured by quantum-resistant signatures as part of its NU8 upgrade on Dec. 17. Unlike shielded addresses, transparent addresses make transaction details publicly visible on the blockchain. About 28.8% of the Zcash ( ZEC ) supply, or 4.93 million tokens worth $4.7 billion, is currently in shielded pools, according to blockchain explorer AtlasZEC . More than 90% of that shielded supply, or 4.46 million ZEC worth $4.2 billion, is in Ironwood, Zcash’s newest shielded pool. Related: Zcash updates Zebra, clears key hurdle for quantum-resistant payments Start your day with crypto news and analysis for a professional audience. Post-Quantum Cryptography Here’s what happened in crypto today Ethereum researcher claims AI advance that could weaken crypto wallet security Bittensor co-founder pledges to repay users after $39M hack",
+  "images": [
+    "https://raw.githubusercontent.com/huafang188/Future-Blockchain-Space/news-assets/news/20261231-013359/55fced7b1dad56add73222cb/image-1.jpg",
+    "https://raw.githubusercontent.com/huafang188/Future-Blockchain-Space/news-assets/news/20261231-013359/55fced7b1dad56add73222cb/image-2.jpg"
+  ]
+}
