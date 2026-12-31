@@ -22,12 +22,15 @@ from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 
 import certifi
+from io import BytesIO
 from typing import Any
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import feedparser
 import requests
 from bs4 import BeautifulSoup
+from gnews_decoder import decode as decode_google_news
+from PIL import Image, ImageFile, ImageOps
 
 GITHUB_API = "https://api.github.com"
 DEFAULT_REPO = "huafang188/Future-Blockchain-Space"
@@ -42,6 +45,9 @@ HEADERS = {
 }
 if not os.environ.get("SSL_CERT_FILE"):
     os.environ["SSL_CERT_FILE"] = certifi.where()
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True
+Image.MAX_IMAGE_PIXELS = 40_000_000
 
 MARKER_START = "NEO_NEWS_JSON_START"
 MARKER_END = "NEO_NEWS_JSON_END"
@@ -514,6 +520,71 @@ def github_get(url: str, token: str) -> Any:
     return response.json()
 
 
+def github_request(method: str, url: str, token: str, payload: Any = None) -> Any:
+    response = requests.request(
+        method,
+        url,
+        headers={**github_headers(token), "Content-Type": "application/json"},
+        json=payload,
+        timeout=40,
+    )
+    if response.status_code >= 400:
+        raise RuntimeError(f"GitHub {method} {url} returned {response.status_code}: {response.text[:400]}")
+    return response.json() if response.content else {}
+
+
+def ensure_news_asset_branch(repo: str, token: str, branch: str) -> None:
+    url = f"{GITHUB_API}/repos/{repo}/git/ref/heads/{branch}"
+    response = requests.get(url, headers=github_headers(token), timeout=30)
+    if response.status_code == 200:
+        return
+    if response.status_code != 404:
+        raise RuntimeError(f"GitHub branch lookup returned {response.status_code}: {response.text[:200]}")
+    main = github_get(f"{GITHUB_API}/repos/{repo}/git/ref/heads/main", token)
+    github_request("POST", f"{GITHUB_API}/repos/{repo}/git/refs", token, {
+        "ref": f"refs/heads/{branch}",
+        "sha": main["object"]["sha"],
+    })
+
+
+def commit_news_assets(repo: str, token: str, branch: str, files: list[tuple[str, bytes]], message: str) -> None:
+    if not files:
+        return
+    ensure_news_asset_branch(repo, token, branch)
+    ref = github_get(f"{GITHUB_API}/repos/{repo}/git/ref/heads/{branch}", token)
+    head_sha = ref["object"]["sha"]
+    commit = github_get(f"{GITHUB_API}/repos/{repo}/git/commits/{head_sha}", token)
+    base_tree = commit["tree"]["sha"]
+
+    def upload_blob(entry: tuple[str, bytes]) -> tuple[str, str]:
+        path, data = entry
+        import base64
+        result = github_request("POST", f"{GITHUB_API}/repos/{repo}/git/blobs", token, {
+            "content": base64.b64encode(data).decode("ascii"),
+            "encoding": "base64",
+        })
+        return path, result["sha"]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        blobs = list(pool.map(upload_blob, files))
+    tree = github_request("POST", f"{GITHUB_API}/repos/{repo}/git/trees", token, {
+        "base_tree": base_tree,
+        "tree": [
+            {"path": path, "mode": "100644", "type": "blob", "sha": sha}
+            for path, sha in blobs
+        ],
+    })
+    new_commit = github_request("POST", f"{GITHUB_API}/repos/{repo}/git/commits", token, {
+        "message": message,
+        "tree": tree["sha"],
+        "parents": [head_sha],
+    })
+    github_request("PATCH", f"{GITHUB_API}/repos/{repo}/git/refs/heads/{branch}", token, {
+        "sha": new_commit["sha"],
+        "force": False,
+    })
+
+
 def parse_release_body(body: str) -> list[dict[str, Any]]:
     match = re.search(
         r"<!--\s*" + MARKER_START + r"\s*([\s\S]*?)\s*" + MARKER_END + r"\s*-->",
@@ -858,24 +929,222 @@ def fetch_page_meta(url: str) -> dict[str, str]:
         return {"image": "", "description": ""}
 
 
-def enrich_items(items: list[dict[str, Any]]) -> None:
+def resolve_publisher_url(url: str) -> str:
+    if "news.google.com" not in str(url or ""):
+        return url
+    try:
+        decoded = decode_google_news(url)
+        if isinstance(decoded, str) and decoded.startswith(("http://", "https://")):
+            return decoded
+    except Exception:
+        pass
+    return url
+
+
+def fetch_article_page(url: str) -> tuple[str, str]:
+    response = requests.get(url, headers=HEADERS, timeout=18, allow_redirects=True)
+    response.raise_for_status()
+    if not response.encoding or response.encoding.lower() == "iso-8859-1":
+        response.encoding = response.apparent_encoding
+    return response.text, response.url
+
+
+def extract_article_page(html_text: str, url: str) -> tuple[str, list[str]]:
+    soup = BeautifulSoup(html_text, "html.parser")
+    for bad in soup.select(
+        "script, style, noscript, nav, header, footer, aside, form, iframe, svg, canvas, template, "
+        "[aria-hidden='true'], .advertisement, .ads, .ad, [class*='advert'], [id*='advert'], "
+        "[class*='cookie'], [class*='newsletter'], [class*='social'], [class*='share']"
+    ):
+        bad.decompose()
+
+    meta_images: list[str] = []
+    for selector, attribute in (
+        ('meta[property="og:image"]', "content"),
+        ('meta[name="twitter:image"]', "content"),
+        ('link[rel="image_src"]', "href"),
+    ):
+        for node in soup.select(selector):
+            value = node.get(attribute)
+            image = ensure_https(normalize_link(value, url)) if value else ""
+            if image and image not in meta_images:
+                meta_images.append(image)
+
+    candidates = soup.select("article, main, [role='main']")
+    if not candidates:
+        candidates = soup.select("div")
+    best = None
+    best_score = 0
+    for candidate in candidates:
+        score = sum(len(clean_text(p.get_text(" ", strip=True))) for p in candidate.find_all("p", recursive=True))
+        if candidate.name == "article" and score > 0:
+            score += 200
+        if score > best_score:
+            best = candidate
+            best_score = score
+    if best is None or best_score < 200:
+        best = soup.body or soup
+
+    blocks: list[str] = []
+    seen: set[str] = set()
+    total = 0
+    for node in best.find_all(["p", "h2", "h3", "h4", "blockquote", "li"], recursive=True):
+        if node.find_parent(["nav", "footer", "header", "aside"]):
+            continue
+        text = clean_text(node.get_text(" ", strip=True))
+        if len(text) < 20 or text in seen:
+            continue
+        seen.add(text)
+        blocks.append(text)
+        total += len(text)
+        if total >= 20000:
+            break
+    content = "\n\n".join(blocks)
+    if len(content) < 200:
+        paragraphs = []
+        for node in soup.find_all("p", recursive=True):
+            text = clean_text(node.get_text(" ", strip=True))
+            if len(text) >= 40 and text not in paragraphs:
+                paragraphs.append(text)
+            if sum(len(p) for p in paragraphs) >= 20000:
+                break
+        content = "\n\n".join(paragraphs)
+        if content and (best is None or best_score < 200):
+            best = soup.body or soup
+
+    images: list[str] = list(meta_images)
+    if best is not None:
+        for node in best.find_all("img", recursive=True):
+            value = node.get("src") or node.get("data-src") or node.get("data-original") or node.get("data-lazy-src")
+            if not value and node.get("srcset"):
+                value = str(node.get("srcset")).split(",")[0].strip().split(" ")[0]
+            image = ensure_https(normalize_link(value, url)) if value else ""
+            if not image or image in images:
+                continue
+            lower = image.lower()
+            if any(part in lower for part in ("logo", "icon", "avatar", "author", "sprite", "/ad/", "ads.")):
+                continue
+            if lower.endswith(".svg"):
+                continue
+            images.append(image)
+    # Prefer feed/og images and cap the work.
+    return content.strip(), images[:6]
+
+
+def download_article_image(url: str) -> bytes:
+    try:
+        response = requests.get(url, headers=HEADERS, timeout=15, stream=True, allow_redirects=True)
+        response.raise_for_status()
+        content_type = (response.headers.get("content-type") or "").lower()
+        if content_type and not content_type.startswith("image/"):
+            raise ValueError("not an image")
+        chunks = []
+        total = 0
+        for chunk in response.iter_content(65536):
+            if not chunk:
+                continue
+            total += len(chunk)
+            if total > 8_000_000:
+                raise ValueError("image too large")
+            chunks.append(chunk)
+        raw = b"".join(chunks)
+        image = Image.open(BytesIO(raw))
+        image = ImageOps.exif_transpose(image)
+        if image.width < 280 or image.height < 160:
+            raise ValueError("image too small")
+        image = image.convert("RGB")
+        image.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+        output = BytesIO()
+        image.save(output, format="JPEG", quality=80, optimize=True)
+        return output.getvalue()
+    except Exception:
+        return b""
+
+
+def prepare_articles(items: list[dict[str, Any]]) -> None:
     def work(item: dict[str, Any]) -> None:
-        needs_summary = not item.get("summary")
-        needs_image = not item.get("image")
-        if not needs_summary and not needs_image:
-            return
-        meta = fetch_page_meta(item["link"])
-        if needs_image and meta.get("image"):
-            item["image"] = meta["image"]
-        if needs_summary and meta.get("description"):
-            item["summary"] = meta["description"][:700]
+        link = resolve_publisher_url(item.get("link", ""))
+        item["link"] = link
+        content = str(item.get("summary") or "")
+        image_urls: list[str] = []
+        if item.get("image"):
+            image_urls.append(str(item["image"]))
+        if "t.me/" not in link:
+            try:
+                html_text, final_url = fetch_article_page(link)
+                item["link"] = final_url
+                extracted, images = extract_article_page(html_text, final_url)
+                if extracted:
+                    content = extracted
+                image_urls.extend(images)
+            except Exception:
+                pass
+        content = strip_title_prefix(item.get("title", ""), content)
+        if len(content) > 20000:
+            content = content[:20000]
+        item["content"] = content or str(item.get("summary") or "")
+        deduped_urls: list[str] = []
+        for image_url in image_urls:
+            image_url = ensure_https(image_url)
+            if image_url and image_url not in deduped_urls:
+                deduped_urls.append(image_url)
+        image_bytes: list[bytes] = []
+        for image_url in deduped_urls:
+            if len(image_bytes) >= 2:
+                break
+            image_data = download_article_image(image_url)
+            if image_data:
+                image_bytes.append(image_data)
+        item["_image_bytes"] = image_bytes
+        item["imageCount"] = len(image_bytes)
+        print(f"[article] {item.get('title', '')[:70]} · text={len(item['content'])} images={len(image_bytes)}", flush=True)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(work, items))
 
 
+def publish_news_assets(repo: str, token: str, items: list[dict[str, Any]], generated_at: dt.datetime) -> None:
+    if not token:
+        raise RuntimeError("GITHUB_TOKEN is required to publish news article assets")
+    branch = env("NEWS_ASSET_BRANCH", "news-assets")
+    stamp = generated_at.strftime("%Y%m%d-%H%M%S")
+    files: list[tuple[str, bytes]] = []
+    for item in items:
+        image_urls: list[str] = []
+        for index, image_data in enumerate(item.get("_image_bytes") or []):
+            path = f"news/{stamp}/{item['id']}/image-{index + 1}.jpg"
+            files.append((path, image_data))
+            image_urls.append(f"https://raw.githubusercontent.com/{repo}/{branch}/{path}")
+        article = {
+            "id": item.get("id", ""),
+            "title": item.get("title", ""),
+            "summary": item.get("summary", ""),
+            "source": item.get("source", ""),
+            "link": item.get("link", ""),
+            "publishedAt": item.get("publishedAt", ""),
+            "language": item.get("language", ""),
+            "content": item.get("content", ""),
+            "images": image_urls,
+        }
+        article_path = f"news/{stamp}/{item['id']}/article.json"
+        files.append((article_path, json.dumps(article, ensure_ascii=False, indent=2).encode("utf-8")))
+        item["images"] = image_urls
+        item["image"] = image_urls[0] if image_urls else item.get("image", "")
+        item["contentUrl"] = f"https://raw.githubusercontent.com/{repo}/{branch}/{article_path}"
+        item.pop("_image_bytes", None)
+    commit_news_assets(repo, token, branch, files, f"news: add article assets for {stamp}")
+
+
+
 def make_release_body(items: list[dict[str, Any]], generated_at: dt.datetime) -> str:
-    items = [{key: value for key, value in item.items() if key != "hint"} for item in items]
+    items = [
+        {
+            key: value
+            for key, value in item.items()
+            if key not in ("hint", "content", "imageCount") and not key.startswith("_")
+        }
+        for item in items
+    ]
     lines = [f"## NEO 新闻 · {generated_at.strftime('%Y-%m-%d %H:%M')} (UTC+8)", ""]
     for category, heading in (("ai", "AI 算力"), ("blockchain", "区块链")):
         section = [item for item in items if item.get("category") == category]
@@ -984,11 +1253,16 @@ def main() -> int:
         return 0
     selected = select_items(candidates, max(1, args.max_items))
     selected = ensure_language_balance(selected, candidates, max(1, args.max_items))
-    enrich_items(selected)
+    prepare_articles(selected)
     generated_at = beijing_now()
     if args.dry_run:
-        print(json.dumps({"generatedAt": iso_utc(generated_at), "items": selected}, ensure_ascii=False, indent=2))
+        preview = [
+            {key: value for key, value in item.items() if not key.startswith("_")}
+            for item in selected
+        ]
+        print(json.dumps({"generatedAt": iso_utc(generated_at), "items": preview}, ensure_ascii=False, indent=2))
         return 0
+    publish_news_assets(repo, token, selected, generated_at)
     url = create_release(repo, token, selected, generated_at)
     print(f"Published {len(selected)} items: {url}", flush=True)
     return 0
