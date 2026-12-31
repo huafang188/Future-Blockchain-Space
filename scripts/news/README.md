@@ -8,7 +8,7 @@ This folder publishes the daily NEO news feed used by the wallet's 学院/新闻
 - Images: RSS/Telegram images are kept where present; article page metadata is used only for non-Google/non-Telegram links. Items without a usable image get a local category fallback in the app.
 - Safety: news releases use `make_latest=false`, so they never replace the wallet update release and never appear in the wallet announcement feed.
 
-The workflow runs twice a day at 08:17 and 20:17 Beijing time and can also be started from the Actions tab. It works without any extra secrets using the repository `GITHUB_TOKEN`. The keyless LLM uses public no-key endpoints, so only public news titles/summaries are sent to it; if those endpoints are unavailable the pipeline automatically falls back to keyword classification. No Gemini key is required. Optional environment values:
+The workflow runs every 3 hours (8 times a day) and can also be started from the Actions tab. It works without any extra secrets using the repository `GITHUB_TOKEN`. The keyless LLM uses public no-key endpoints, so only public news titles/summaries are sent to it; if those endpoints are unavailable the pipeline automatically falls back to keyword classification. No Gemini key is required. Optional environment values:
 
 - `NEWS_AI_KEYLESS_ENABLED` (default `1`) and `NEWS_AI_KEYLESS_MODEL` (default `fast`)
 - `GEMINI_API_KEY` / `NEWS_GEMINI_MODEL` (optional, default `gemini-2.0-flash`)
