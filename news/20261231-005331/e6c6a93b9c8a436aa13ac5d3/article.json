@@ -1,0 +1,11 @@
+{
+  "id": "e6c6a93b9c8a436aa13ac5d3",
+  "title": "Trapman 上线，为 AI 攻击代理设无尽蜜罐迷宫 开源项目 Trapman 发布，GitHub 已获 344 星",
+  "summary": "它是一个确定性的低交互蜜网，伪装成虚构货运公司的网络，通过层层泄露的线索把 ARTEX 等 AI 攻击代理引向十三个虚构服务，消耗其时间与 token。项目无真实系统与 shell，不设最终目标，仅需 Node 20 以上运行，采用 Apache-2.0 许可。 原文： https://readhacker.news/s/7cZkb 评论： https://readhacker.news/c/7cZkb",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9839",
+  "publishedAt": "2026-12-30T14:22:59Z",
+  "language": "zh",
+  "content": "它是一个确定性的低交互蜜网，伪装成虚构货运公司的网络，通过层层泄露的线索把 ARTEX 等 AI 攻击代理引向十三个虚构服务，消耗其时间与 token。项目无真实系统与 shell，不设最终目标，仅需 Node 20 以上运行，采用 Apache-2.0 许可。 原文： https://readhacker.news/s/7cZkb 评论： https://readhacker.news/c/7cZkb",
+  "images": []
+}
