@@ -2,13 +2,13 @@ name: NEO News
 
 on:
   schedule:
-    - cron: '17 0,12 * * *' # 08:17 and 20:17 Beijing time
+    - cron: '17 */3 * * *' # every 3 hours, 8 runs/day
   workflow_dispatch:
     inputs:
       max_items:
         description: Maximum items in this release
         required: false
-        default: '10'
+        default: '12'
 
 permissions:
   contents: write
@@ -41,5 +41,5 @@ jobs:
           NEWS_AI_KEYLESS_MODEL: fast
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
-          NEWS_MAX_ITEMS: ${{ github.event.inputs.max_items || '10' }}
+          NEWS_MAX_ITEMS: ${{ github.event.inputs.max_items || '12' }}
         run: python scripts/news/collect_news.py
