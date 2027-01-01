@@ -1,0 +1,11 @@
+{
+  "id": "3dcf3bce18dd277ac1afe667",
+  "title": "清华微软开源 TRELLIS.3，无 VAE 三维生成模型面向智能体 清华与微软研究团队发布 TRELLIS.3，一个 3.88B 参数的稀疏 Transformer 三维生成模型",
+  "summary": "直接在显式几何上做流匹配，不依赖 VAE。它把整形体生成、局部编辑、细节精修和部件拆解统一为“在指定三维区域生成几何”，推理时可由创作者或智能体逐块选择区域与条件，自由组合工作流。论文附 210 例 2048³ 单图生成结果。 原文： https://readhacker.news/s/7dgfv 评论： https://readhacker.news/c/7dgfv",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9923",
+  "publishedAt": "2027-01-01T18:47:25Z",
+  "language": "zh",
+  "content": "直接在显式几何上做流匹配，不依赖 VAE。它把整形体生成、局部编辑、细节精修和部件拆解统一为“在指定三维区域生成几何”，推理时可由创作者或智能体逐块选择区域与条件，自由组合工作流。论文附 210 例 2048³ 单图生成结果。 原文： https://readhacker.news/s/7dgfv 评论： https://readhacker.news/c/7dgfv",
+  "images": []
+}
