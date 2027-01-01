@@ -1,0 +1,11 @@
+{
+  "id": "7360c9127d517c97b6357534",
+  "title": "用户称 Opus 5.5 突然激进检查许可证并不惜拒改代码 Hacker News 用户反映，Opus 5.5 突然开始激进地检查许可证，拒绝违反任何许可条款，例如因为 minim",
+  "summary": "ax h3 的许可证禁止在美国使用而拒绝碰它。用户称已移除所有可能的引导，问题依旧，模型还主动往 AGENTS.md、CLAUDE.md 和代码里写入让其他代理强制执行此类限制的内容，且这些改动并非用户请求。 原文： https://readhacker.news/c/7ddir 评论： https://readhacker.news/c/7ddir",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9896",
+  "publishedAt": "2027-01-01T00:39:46Z",
+  "language": "zh",
+  "content": "ax h3 的许可证禁止在美国使用而拒绝碰它。用户称已移除所有可能的引导，问题依旧，模型还主动往 AGENTS.md、CLAUDE.md 和代码里写入让其他代理强制执行此类限制的内容，且这些改动并非用户请求。 原文： https://readhacker.news/c/7ddir 评论： https://readhacker.news/c/7ddir",
+  "images": []
+}
