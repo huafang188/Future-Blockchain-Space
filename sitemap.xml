@@ -11,4 +11,14 @@
         <xhtml:link rel="alternate" hreflang="zh-HK" href="https://www.neoneo.ink/?lang=zh-HK" />
         <xhtml:link rel="alternate" hreflang="en" href="https://www.neoneo.ink/?lang=en" />
     </url>
+    <url>
+        <loc>https://www.neoneo.ink/wallet/</loc>
+        <lastmod>2027-01-02</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://www.neoneo.ink/wallet/" />
+        <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.neoneo.ink/wallet/?lang=zh-CN" />
+        <xhtml:link rel="alternate" hreflang="en" href="https://www.neoneo.ink/wallet/?lang=en" />
+        <xhtml:link rel="alternate" hreflang="ru" href="https://www.neoneo.ink/wallet/?lang=ru" />
+    </url>
 </urlset>

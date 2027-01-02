@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEO Wallet — 把资产握在自己手里</title>
+    <meta name="description" content="NEO Wallet 是为 NEO 生态打造的自托管多链钱包。NEOC、BSC、Solana、TON 资产管理、闪兑与跨链、DApp 连接，以及学院、新闻、商城、AI 算力服务器和游戏等生态体验，都在一个 App 里完成。">
+    <meta name="keywords" content="NEO Wallet,NEO生态,自托管钱包,多链钱包,NEOC,BSC,Solana,TON,NRY,加密钱包">
+    <meta name="robots" content="index,follow">
+    <meta name="theme-color" content="#050807">
+    <link rel="canonical" href="https://www.neoneo.ink/wallet/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NEO Wallet">
+    <meta property="og:url" content="https://www.neoneo.ink/wallet/">
+    <meta property="og:title" content="NEO Wallet — 把资产握在自己手里，把 NEO 生态装进口袋">
+    <meta property="og:description" content="NEO Wallet 是为 NEO 生态打造的自托管多链钱包。">
+    <meta property="og:image" content="https://www.neoneo.ink/assets/neo-wallet-logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NEO Wallet — 把资产握在自己手里，把 NEO 生态装进口袋">
+    <meta name="twitter:description" content="NEO Wallet 是为 NEO 生态打造的自托管多链钱包。">
+    <meta name="twitter:image" content="https://www.neoneo.ink/assets/neo-wallet-logo.png">
+    <link rel="icon" type="image/png" href="../assets/neo-wallet-logo.png">
+    <link rel="apple-touch-icon" href="../assets/neo-wallet-logo.png">
+    <link rel="alternate" hreflang="x-default" href="https://www.neoneo.ink/wallet/">
+    <link rel="alternate" hreflang="zh-CN" href="https://www.neoneo.ink/wallet/?lang=zh-CN">
+    <link rel="alternate" hreflang="en" href="https://www.neoneo.ink/wallet/?lang=en">
+    <link rel="alternate" hreflang="ru" href="https://www.neoneo.ink/wallet/?lang=ru">
+    <link rel="preload" as="image" href="../assets/neo-wallet-logo.png">
+    <link rel="stylesheet" href="wallet.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+    <div class="bg-noise"></div>
+</div>
+
+<header class="site-nav">
+    <div class="nav-inner">
+        <a class="brand" href="/">
+            <img src="../assets/neo-wallet-logo.png" alt="NEO Wallet" width="32" height="32">
+            <span class="brand-name">NEO Wallet</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+            <a href="#features" data-i18n="nav_features">特性</a>
+            <a href="#whatsnew" data-i18n="nav_whatsnew">更新</a>
+            <a href="#security" data-i18n="nav_security">安全</a>
+            <a href="#download" data-i18n="nav_download">下载</a>
+        </nav>
+
+        <div class="nav-right">
+            <div class="lang" role="group" aria-label="Language">
+                <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+                <button type="button" data-lang="en" aria-pressed="false">EN</button>
+                <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+            </div>
+            <a class="btn btn-primary btn-sm nav-cta" href="https://app.fosal.fit/api/wallet/update/download?tag=wallet-v3.5.0&amp;asset=NEO-Wallet.apk" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+                <span data-i18n="nav_cta">下载 APK</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- ============ Hero ============ -->
+    <section class="hero">
+        <div class="hero-copy reveal">
+            <ul class="chips">
+                <li data-i18n="hero_k1">自托管</li>
+                <li data-i18n="hero_k2">多链</li>
+                <li data-i18n="hero_k3">本地加密</li>
+                <li data-i18n="hero_k4">14 种语言</li>
+            </ul>
+            <h1 class="hero-title">
+                <span class="line" data-i18n="hero_title_1">把资产握在自己手里，</span>
+                <span class="line accent" data-i18n="hero_title_2">把 NEO 生态装进口袋</span>
+            </h1>
+            <p class="lead lead-strong" data-i18n="hero_desc_1">NEO Wallet 是为 NEO 生态打造的自托管多链钱包。</p>
+            <p class="lead" data-i18n="hero_desc_2">NEOC、BSC、Solana、TON 资产管理、闪兑与跨链、DApp 连接，以及学院、新闻、商城、AI 算力服务器和游戏等生态体验，都在一个 App 里完成。</p>
+            <div class="hero-cta">
+                <a class="btn btn-primary btn-lg" href="https://app.fosal.fit/api/wallet/update/download?tag=wallet-v3.5.0&amp;asset=NEO-Wallet.apk" download>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+                    <span data-i18n="hero_cta">下载 NEO Wallet</span>
+                </a>
+                <a class="btn btn-ghost btn-lg" href="#features" data-i18n="hero_cta2">了解特性</a>
+            </div>
+            <p class="hero-note" data-i18n="hero_note">当前提供 Android 安装包。</p>
+        </div>
+
+        <div class="hero-visual reveal" role="img" aria-label="NEO Wallet app preview">
+            <div class="phone-glow" aria-hidden="true"></div>
+            <div class="phone" aria-hidden="true">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                    <div class="p-status">
+                        <span>9:41</span>
+                        <span class="p-status-icons"><i></i><i></i><i></i></span>
+                    </div>
+                    <div class="p-top">
+                        <img class="p-logo" src="../assets/neo-wallet-logo.png" alt="">
+                        <div class="p-top-text">
+                            <span class="p-label" data-i18n="mock_total">总资产</span>
+                            <strong class="p-total">$12,480.52</strong>
+                        </div>
+                        <span class="p-chip">NEOC</span>
+                    </div>
+                    <div class="p-actions">
+                        <div class="p-act">
+                            <span class="p-act-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M17 7H9"/><path d="M17 7v8"/></svg></span>
+                            <span data-i18n="mock_send">转账</span>
+                        </div>
+                        <div class="p-act">
+                            <span class="p-act-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M7 17h8"/><path d="M7 17V9"/></svg></span>
+                            <span data-i18n="mock_receive">收款</span>
+                        </div>
+                        <div class="p-act">
+                            <span class="p-act-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg></span>
+                            <span data-i18n="mock_swap">闪兑</span>
+                        </div>
+                        <div class="p-act">
+                            <span class="p-act-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14.5 14.5 9.5"/><path d="M8 12l-2 2a2.8 2.8 0 0 0 4 4l2-2"/><path d="M16 12l2-2a2.8 2.8 0 0 0-4-4l-2 2"/></svg></span>
+                            <span data-i18n="mock_bridge">跨链</span>
+                        </div>
+                    </div>
+                    <div class="p-assets">
+                        <div class="p-asset">
+                            <img src="../assets/neoc.webp" alt="">
+                            <div class="p-asset-main"><b>NEOC</b><span>1,240.50</span></div>
+                            <div class="p-asset-side"><b>$4,590.20</b><span class="up">+2.4%</span></div>
+                        </div>
+                        <div class="p-asset">
+                            <img src="../assets/NEO.webp" alt="">
+                            <div class="p-asset-main"><b>NEO</b><span>320.00</span></div>
+                            <div class="p-asset-side"><b>$415.81</b><span class="up">+1.8%</span></div>
+                        </div>
+                        <div class="p-asset">
+                            <img src="../assets/NRY.webp" alt="">
+                            <div class="p-asset-main"><b>NRY</b><span>50,000.00</span></div>
+                            <div class="p-asset-side"><b>$468.00</b><span class="down">-0.6%</span></div>
+                        </div>
+                        <div class="p-asset">
+                            <img src="../assets/NCL.webp" alt="">
+                            <div class="p-asset-main"><b>NCL</b><span>12.40</span></div>
+                            <div class="p-asset-side"><b>$3,574.48</b><span class="up">+2.9%</span></div>
+                        </div>
+                    </div>
+                    <div class="p-tab">
+                        <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h2"/></svg><em data-i18n="mock_tab_wallet">钱包</em></span>
+                        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/></svg><em data-i18n="mock_tab_market">行情</em></span>
+                        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><em data-i18n="mock_tab_mine">我的</em></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ Features ============ -->
+    <section id="features" class="section">
+        <header class="section-head reveal">
+            <span class="kicker">01 — <span data-i18n="features_kicker">特性</span></span>
+            <h2 class="section-title" data-i18n="features_title">一个钱包，连接资产与生态</h2>
+        </header>
+        <div class="bento">
+            <article class="f-card span-3 reveal">
+                <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg></div>
+                <h3 data-i18n="f1_title">多链资产，一屏掌握</h3>
+                <p data-i18n="f1_desc">从 NEOC 到 BSC、Solana、TON，资产、余额与链上信息集中展示。需要跨链时，BSC、Solana、TON 资产也可以进入 NEO 生态。</p>
+            </article>
+            <article class="f-card span-3 reveal">
+                <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9"/><path d="M17 12v3"/><path d="M21 12v4"/></svg></div>
+                <h3 data-i18n="f2_title">钥匙在自己手里</h3>
+                <p data-i18n="f2_desc">助记词与私钥加密保存在本机，不托管给平台。转账、兑换、跨链和 DApp 签名前，都会再次验证身份。</p>
+            </article>
+            <article class="f-card span-2 reveal">
+                <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></svg></div>
+                <h3 data-i18n="f3_title">每一步，都有明确状态</h3>
+                <p data-i18n="f3_desc">交易前核对地址、数量和费用；交易后明确区分“区块确认中”“已上链”和“执行失败”，不把等待中的交易说成成功。</p>
+            </article>
+            <article class="f-card span-2 reveal">
+                <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h2"/><path d="M3 10h18"/></svg></div>
+                <h3 data-i18n="f4_title">多钱包，也有条理</h3>
+                <p data-i18n="f4_desc">一个 PIN 管理多个独立钱包。</p>
+            </article>
+            <article class="f-card span-2 reveal">
+                <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14.5 14.5 9.5"/><path d="M8 12l-2 2a2.8 2.8 0 0 0 4 4l2-2"/><path d="M16 12l2-2a2.8 2.8 0 0 0-4-4l-2 2"/></svg></div>
+                <h3 data-i18n="f5_title">DApp 连接更顺手</h3>
+                <p data-i18n="f5_desc">内置 DApp 浏览器，支持 WalletConnect。连接 BSC、Solana、TON 生态应用时，每次签名与交易都由你确认。</p>
+            </article>
+            <article class="f-card span-6 reveal">
+                <div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></div>
+                <h3 data-i18n="f6_title">NEO 生态，一站触达</h3>
+                <p data-i18n="f6_desc">NEO 学院、新闻、商城、NRY 质押挖矿、AI 算力服务器与游戏，从资产到应用，不必在多个入口之间来回切换。</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- ============ What's new ============ -->
+    <section id="whatsnew" class="section">
+        <header class="section-head reveal">
+            <span class="kicker">02 — <span data-i18n="whatsnew_kicker">更新</span></span>
+            <h2 class="section-title" data-i18n="whatsnew_title">NEO Wallet 3.5.0：更轻、更稳、更清楚</h2>
+        </header>
+        <div class="changelog">
+            <article class="w-item reveal">
+                <span class="w-num">01</span>
+                <div>
+                    <h3 data-i18n="w1_t">打开更快</h3>
+                    <p data-i18n="w1_d">生态二级页按需加载，列表采用增量渲染和延迟渲染，减少首屏等待。</p>
+                </div>
+            </article>
+            <article class="w-item reveal">
+                <span class="w-num">02</span>
+                <div>
+                    <h3 data-i18n="w2_t">弱网更稳</h3>
+                    <p data-i18n="w2_d">读取请求自动重试，慢 RPC 自动超时并切换节点。</p>
+                </div>
+            </article>
+            <article class="w-item reveal">
+                <span class="w-num">03</span>
+                <div>
+                    <h3 data-i18n="w3_t">状态更准</h3>
+                    <p data-i18n="w3_d">链上交易清晰显示区块确认中、已上链或执行失败。</p>
+                </div>
+            </article>
+            <article class="w-item reveal">
+                <span class="w-num">04</span>
+                <div>
+                    <h3 data-i18n="w4_t">钱包更自主</h3>
+                    <p data-i18n="w4_d">多钱包名称与头像仅保存在本机，支持单个钱包删除。</p>
+                </div>
+            </article>
+            <article class="w-item wide reveal">
+                <span class="w-num">05</span>
+                <div>
+                    <h3 data-i18n="w5_t">语言更友好</h3>
+                    <p data-i18n="w5_d">支持 14 种界面语言，包括阿拉伯语、维吾尔语的 RTL 布局，并支持大字体、键盘焦点与读屏操作。</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- ============ Security ============ -->
+    <section id="security" class="section">
+        <header class="section-head reveal">
+            <span class="kicker">03 — <span data-i18n="security_kicker">安全</span></span>
+            <h2 class="section-title" data-i18n="security_title">安全，不是一句口号</h2>
+        </header>
+        <div class="sec-grid">
+            <article class="sec-card reveal">
+                <div class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg></div>
+                <h3 data-i18n="s1_t">本地加密存储</h3>
+                <p data-i18n="s1_d">助记词和私钥加密保存在本机。</p>
+            </article>
+            <article class="sec-card reveal">
+                <div class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 1 9 9c0 2-1 3.5-2.6 3.5-1.4 0-2.4-.9-2.4-2.2 0-1 .7-1.6.7-2.6a2.8 2.8 0 0 0-5.6 0c0 1 .7 1.6.7 2.6 0 1.3-1 2.2-2.4 2.2C8 15.5 7 14 7 12"/><path d="M12 12v9"/></svg></div>
+                <h3 data-i18n="s2_t">多重身份验证</h3>
+                <p data-i18n="s2_d">PIN、指纹/面容，以及敏感操作前的二次验证。</p>
+            </article>
+            <article class="sec-card reveal">
+                <div class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/><circle cx="19" cy="18" r="2"/></svg></div>
+                <h3 data-i18n="s3_t">透明操作流程</h3>
+                <p data-i18n="s3_d">交易前展示关键详情，交易后保留明确状态。</p>
+            </article>
+            <article class="sec-card reveal">
+                <div class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M19 4v3"/><path d="M17.5 5.5h3"/></svg></div>
+                <h3 data-i18n="s4_t">本地资料控制</h3>
+                <p data-i18n="s4_d">钱包名称、头像等个性化信息不上传、不同步。</p>
+            </article>
+        </div>
+
+        <div class="callout reveal" role="note">
+            <span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4"/><path d="M12 17.2v.1"/></svg></span>
+            <p data-i18n="sec_warn">请离线备份助记词：任何人拿到助记词，都可能控制你的资产。</p>
+        </div>
+        <p class="disclaimer reveal" data-i18n="sec_disclaimer">NEO Wallet 不托管用户资产，不承诺投资收益，也不替用户做投资决定。</p>
+    </section>
+
+    <!-- ============ Download ============ -->
+    <section id="download" class="section">
+        <div class="download-panel reveal">
+            <div class="download-glow" aria-hidden="true"></div>
+            <span class="kicker">04 — <span data-i18n="download_kicker">下载</span></span>
+            <h2 class="section-title" data-i18n="download_title">现在，开始掌握自己的钱包</h2>
+            <p class="download-desc" data-i18n="download_desc">当前提供 Android 安装包。</p>
+            <a class="btn btn-primary btn-xl" href="https://app.fosal.fit/api/wallet/update/download?tag=wallet-v3.5.0&amp;asset=NEO-Wallet.apk" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+                <span data-i18n="download_btn">下载 NEO Wallet（APK）</span>
+            </a>
+            <p class="download-ver"><span class="dot"></span>NEO Wallet 3.5.0 · Android</p>
+            <p class="risk" data-i18n="download_risk">数字资产价格有波动，钱包使用也存在网络与设备风险。请妥善备份助记词，不要向任何人透露；下载安装包后建议核对 SHA-256 校验值。</p>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <img src="../assets/neo-wallet-logo.png" alt="" width="24" height="24">
+            <span>NEO Wallet</span>
+            <span class="footer-sep">·</span>
+            <span class="footer-note" data-i18n="footer_note">自托管多链钱包 · NEO 生态</span>
+        </div>
+        <div class="footer-links">
+            <a href="/" data-i18n="footer_home">返回官网</a>
+            <span class="footer-copy">© 2027 NEO Wallet</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    document.documentElement.classList.add('js');
+
+
+    var I18N = {
+        zh: {
+            meta_title: 'NEO Wallet — 把资产握在自己手里',
+            meta_desc: 'NEO Wallet 是为 NEO 生态打造的自托管多链钱包。NEOC、BSC、Solana、TON 资产管理、闪兑与跨链、DApp 连接，以及学院、新闻、商城、AI 算力服务器和游戏等生态体验，都在一个 App 里完成。',
+            nav_features: '特性', nav_whatsnew: '更新', nav_security: '安全', nav_download: '下载', nav_cta: '下载 APK',
+            hero_k1: '自托管', hero_k2: '多链', hero_k3: '本地加密', hero_k4: '14 种语言',
+            hero_title_1: '把资产握在自己手里，', hero_title_2: '把 NEO 生态装进口袋',
+            hero_desc_1: 'NEO Wallet 是为 NEO 生态打造的自托管多链钱包。',
+            hero_desc_2: 'NEOC、BSC、Solana、TON 资产管理、闪兑与跨链、DApp 连接，以及学院、新闻、商城、AI 算力服务器和游戏等生态体验，都在一个 App 里完成。',
+            hero_cta: '下载 NEO Wallet', hero_cta2: '了解特性', hero_note: '当前提供 Android 安装包。',
+            mock_total: '总资产', mock_send: '转账', mock_receive: '收款', mock_swap: '闪兑', mock_bridge: '跨链',
+            mock_tab_wallet: '钱包', mock_tab_market: '行情', mock_tab_mine: '我的',
+            features_kicker: '特性', features_title: '一个钱包，连接资产与生态',
+            f1_title: '多链资产，一屏掌握', f1_desc: '从 NEOC 到 BSC、Solana、TON，资产、余额与链上信息集中展示。需要跨链时，BSC、Solana、TON 资产也可以进入 NEO 生态。',
+            f2_title: '钥匙在自己手里', f2_desc: '助记词与私钥加密保存在本机，不托管给平台。转账、兑换、跨链和 DApp 签名前，都会再次验证身份。',
+            f3_title: '每一步，都有明确状态', f3_desc: '交易前核对地址、数量和费用；交易后明确区分“区块确认中”“已上链”和“执行失败”，不把等待中的交易说成成功。',
+            f4_title: '多钱包，也有条理', f4_desc: '一个 PIN 管理多个独立钱包。',
+            f5_title: 'DApp 连接更顺手', f5_desc: '内置 DApp 浏览器，支持 WalletConnect。连接 BSC、Solana、TON 生态应用时，每次签名与交易都由你确认。',
+            f6_title: 'NEO 生态，一站触达', f6_desc: 'NEO 学院、新闻、商城、NRY 质押挖矿、AI 算力服务器与游戏，从资产到应用，不必在多个入口之间来回切换。',
+            whatsnew_kicker: '更新', whatsnew_title: 'NEO Wallet 3.5.0：更轻、更稳、更清楚',
+            w1_t: '打开更快', w1_d: '生态二级页按需加载，列表采用增量渲染和延迟渲染，减少首屏等待。',
+            w2_t: '弱网更稳', w2_d: '读取请求自动重试，慢 RPC 自动超时并切换节点。',
+            w3_t: '状态更准', w3_d: '链上交易清晰显示区块确认中、已上链或执行失败。',
+            w4_t: '钱包更自主', w4_d: '多钱包名称与头像仅保存在本机，支持单个钱包删除。',
+            w5_t: '语言更友好', w5_d: '支持 14 种界面语言，包括阿拉伯语、维吾尔语的 RTL 布局，并支持大字体、键盘焦点与读屏操作。',
+            security_kicker: '安全', security_title: '安全，不是一句口号',
+            s1_t: '本地加密存储', s1_d: '助记词和私钥加密保存在本机。',
+            s2_t: '多重身份验证', s2_d: 'PIN、指纹/面容，以及敏感操作前的二次验证。',
+            s3_t: '透明操作流程', s3_d: '交易前展示关键详情，交易后保留明确状态。',
+            s4_t: '本地资料控制', s4_d: '钱包名称、头像等个性化信息不上传、不同步。',
+            sec_warn: '请离线备份助记词：任何人拿到助记词，都可能控制你的资产。',
+            sec_disclaimer: 'NEO Wallet 不托管用户资产，不承诺投资收益，也不替用户做投资决定。',
+            download_kicker: '下载', download_title: '现在，开始掌握自己的钱包',
+            download_desc: '当前提供 Android 安装包。', download_btn: '下载 NEO Wallet（APK）',
+            download_risk: '数字资产价格有波动，钱包使用也存在网络与设备风险。请妥善备份助记词，不要向任何人透露；下载安装包后建议核对 SHA-256 校验值。',
+            footer_note: '自托管多链钱包 · NEO 生态', footer_home: '返回官网'
+        },
+        en: {
+            meta_title: 'NEO Wallet — Keep your assets in your hands',
+            meta_desc: 'NEO Wallet is a self-custodial multi-chain wallet built for the NEO ecosystem. Manage assets on NEOC, BSC, Solana and TON, swap and bridge across chains, connect to DApps, and explore Academy, News, Store, AI compute servers and games — all in one app.',
+            nav_features: 'Features', nav_whatsnew: 'What’s new', nav_security: 'Security', nav_download: 'Download', nav_cta: 'Download APK',
+            hero_k1: 'Self-custody', hero_k2: 'Multi-chain', hero_k3: 'Local encryption', hero_k4: '14 languages',
+            hero_title_1: 'Keep your assets in your hands,', hero_title_2: 'put the NEO ecosystem in your pocket',
+            hero_desc_1: 'NEO Wallet is a self-custodial multi-chain wallet built for the NEO ecosystem.',
+            hero_desc_2: 'Asset management on NEOC, BSC, Solana and TON, instant swaps and cross-chain, DApp connections, plus Academy, News, Store, AI compute servers and games — all in one app.',
+            hero_cta: 'Download NEO Wallet', hero_cta2: 'Explore features', hero_note: 'Currently available as an Android APK.',
+            mock_total: 'Total assets', mock_send: 'Send', mock_receive: 'Receive', mock_swap: 'Swap', mock_bridge: 'Bridge',
+            mock_tab_wallet: 'Wallet', mock_tab_market: 'Market', mock_tab_mine: 'Profile',
+            features_kicker: 'Features', features_title: 'One wallet, connecting assets and the ecosystem',
+            f1_title: 'Multi-chain assets, one screen', f1_desc: 'From NEOC to BSC, Solana and TON — assets, balances and on-chain information in one place. When you need to cross chains, BSC, Solana and TON assets can also enter the NEO ecosystem.',
+            f2_title: 'Your keys stay with you', f2_desc: 'Recovery phrases and private keys are encrypted and stored locally, never held by the platform. Identity is verified again before transfers, swaps, cross-chain moves and DApp signatures.',
+            f3_title: 'A clear status at every step', f3_desc: 'Check the address, amount and fees before sending. Afterwards, clearly distinguish “confirming”, “on-chain” and “failed” — a pending transaction is never presented as successful.',
+            f4_title: 'Multiple wallets, neatly organized', f4_desc: 'Manage multiple independent wallets with a single PIN.',
+            f5_title: 'Smoother DApp connections', f5_desc: 'A built-in DApp browser with WalletConnect support. When you connect to apps in the BSC, Solana and TON ecosystems, you confirm every signature and transaction.',
+            f6_title: 'The NEO ecosystem, one place', f6_desc: 'NEO Academy, News, Store, NRY staking, AI compute servers and games — from assets to apps, without switching between multiple entry points.',
+            whatsnew_kicker: 'What’s new', whatsnew_title: 'NEO Wallet 3.5.0: lighter, steadier, clearer',
+            w1_t: 'Faster launch', w1_d: 'Secondary ecosystem pages load on demand; lists use incremental and deferred rendering to reduce first-screen waiting.',
+            w2_t: 'Steadier on weak networks', w2_d: 'Read requests retry automatically; slow RPCs time out and switch nodes automatically.',
+            w3_t: 'More accurate status', w3_d: 'On-chain transactions clearly show confirming, on-chain or failed.',
+            w4_t: 'More control over your wallets', w4_d: 'Names and avatars for multiple wallets are stored only on this device, and individual wallets can be deleted.',
+            w5_t: 'Friendlier languages', w5_d: '14 interface languages, including RTL layouts for Arabic and Uyghur, plus large text, keyboard focus and screen-reader support.',
+            security_kicker: 'Security', security_title: 'Security is not a slogan',
+            s1_t: 'Local encrypted storage', s1_d: 'Recovery phrases and private keys are encrypted and stored on your device.',
+            s2_t: 'Multi-factor verification', s2_d: 'PIN, fingerprint/face, and secondary verification before sensitive actions.',
+            s3_t: 'Transparent flow', s3_d: 'Key details are shown before a transaction, with a clear status kept afterwards.',
+            s4_t: 'Local profile control', s4_d: 'Wallet names, avatars and other personalization are never uploaded or synced.',
+            sec_warn: 'Back up your recovery phrase offline: anyone who gets it can control your assets.',
+            sec_disclaimer: 'NEO Wallet does not custody user assets, does not promise investment returns, and does not make investment decisions for users.',
+            download_kicker: 'Download', download_title: 'Now, take control of your wallet',
+            download_desc: 'Currently available as an Android APK.', download_btn: 'Download NEO Wallet (APK)',
+            download_risk: 'Digital asset prices fluctuate, and using a wallet carries network and device risks. Back up your recovery phrase safely and never share it with anyone; after downloading the installer, verify its SHA-256 checksum.',
+            footer_note: 'Self-custodial multi-chain wallet · NEO ecosystem', footer_home: 'Back to website'
+        },
+        ru: {
+            meta_title: 'NEO Wallet — активы всегда под вашим контролем',
+            meta_desc: 'NEO Wallet — некастодиальный мультичейн-кошелёк, созданный для экосистемы NEO. Управление активами в NEOC, BSC, Solana и TON, мгновенный обмен и кросс-чейн переводы, подключение к DApp, а также Академия, новости, магазин, AI-серверы вычислений и игры — всё в одном приложении.',
+            nav_features: 'Возможности', nav_whatsnew: 'Что нового', nav_security: 'Безопасность', nav_download: 'Скачать', nav_cta: 'Скачать APK',
+            hero_k1: 'Самостоятельное хранение', hero_k2: 'Мультичейн', hero_k3: 'Локальное шифрование', hero_k4: '14 языков',
+            hero_title_1: 'Активы — в ваших руках,', hero_title_2: 'экосистема NEO — в кармане',
+            hero_desc_1: 'NEO Wallet — некастодиальный мультичейн-кошелёк, созданный для экосистемы NEO.',
+            hero_desc_2: 'Управление активами в NEOC, BSC, Solana и TON, мгновенный обмен и кросс-чейн переводы, подключение к DApp, а также Академия, новости, магазин, AI-серверы вычислений и игры — всё в одном приложении.',
+            hero_cta: 'Скачать NEO Wallet', hero_cta2: 'Возможности', hero_note: 'Сейчас доступен Android APK.',
+            mock_total: 'Всего активов', mock_send: 'Отправить', mock_receive: 'Получить', mock_swap: 'Обмен', mock_bridge: 'Мост',
+            mock_tab_wallet: 'Кошелёк', mock_tab_market: 'Рынок', mock_tab_mine: 'Профиль',
+            features_kicker: 'Возможности', features_title: 'Один кошелёк — активы и экосистема',
+            f1_title: 'Мультичейн-активы на одном экране', f1_desc: 'От NEOC до BSC, Solana и TON — активы, балансы и данные блокчейна в одном месте. При необходимости активы BSC, Solana и TON также могут перейти в экосистему NEO.',
+            f2_title: 'Ключи остаются у вас', f2_desc: 'Секретная фраза и приватные ключи шифруются и хранятся на устройстве, платформа их не хранит. Перед переводами, обменом, кросс-чейн операциями и подписью DApp выполняется повторная проверка личности.',
+            f3_title: 'Понятный статус на каждом шаге', f3_desc: 'Перед отправкой проверьте адрес, сумму и комиссию. После — чётко различайте «подтверждается», «в сети» и «ошибка выполнения»: ожидающая транзакция никогда не называется успешной.',
+            f4_title: 'Несколько кошельков — и порядок', f4_desc: 'Управляйте несколькими независимыми кошельками с одним PIN.',
+            f5_title: 'Удобное подключение DApp', f5_desc: 'Встроенный браузер DApp с поддержкой WalletConnect. При подключении к приложениям экосистем BSC, Solana и TON вы подтверждаете каждую подпись и транзакцию.',
+            f6_title: 'Экосистема NEO в одном месте', f6_desc: 'Академия NEO, новости, магазин, стейкинг NRY, AI-серверы вычислений и игры — от активов до приложений без переключения между разными входами.',
+            whatsnew_kicker: 'Что нового', whatsnew_title: 'NEO Wallet 3.5.0: легче, стабильнее, понятнее',
+            w1_t: 'Быстрее запуск', w1_d: 'Второстепенные страницы экосистемы загружаются по мере необходимости, а списки используют инкрементальный и отложенный рендеринг, сокращая ожидание первого экрана.',
+            w2_t: 'Стабильнее в слабой сети', w2_d: 'Запросы на чтение повторяются автоматически, а медленные RPC отключаются по тайм-ауту и переключаются на другой узел.',
+            w3_t: 'Точнее статус', w3_d: 'Транзакции в сети явно показывают «подтверждается», «в сети» или «ошибка выполнения».',
+            w4_t: 'Больше контроля над кошельками', w4_d: 'Названия и аватары кошельков хранятся только на устройстве, отдельные кошельки можно удалить.',
+            w5_t: 'Доступнее языки', w5_d: '14 языков интерфейса, включая RTL-раскладку для арабского и уйгурского, а также крупный шрифт, фокус с клавиатуры и поддержку экранных дикторов.',
+            security_kicker: 'Безопасность', security_title: 'Безопасность — не лозунг',
+            s1_t: 'Локальное шифрованное хранилище', s1_d: 'Секретная фраза и приватные ключи шифруются и хранятся на устройстве.',
+            s2_t: 'Многофакторная проверка', s2_d: 'PIN, отпечаток или лицо, а также повторная проверка перед чувствительными операциями.',
+            s3_t: 'Прозрачный процесс', s3_d: 'До транзакции показываются ключевые детали, после — сохраняется понятный статус.',
+            s4_t: 'Локальный контроль данных', s4_d: 'Названия кошельков, аватары и другая персонализация не загружаются и не синхронизируются.',
+            sec_warn: 'Храните секретную фразу офлайн: любой, кто её получит, сможет распоряжаться вашими активами.',
+            sec_disclaimer: 'NEO Wallet не хранит активы пользователей, не обещает инвестиционный доход и не принимает инвестиционные решения за пользователей.',
+            download_kicker: 'Скачать', download_title: 'Начните управлять своим кошельком уже сейчас',
+            download_desc: 'Сейчас доступен Android APK.', download_btn: 'Скачать NEO Wallet (APK)',
+            download_risk: 'Цены на цифровые активы колеблются, а использование кошелька связано с сетевыми рисками и рисками устройства. Надёжно храните секретную фразу и никому её не сообщайте; после скачивания установщика рекомендуем проверить контрольную сумму SHA-256.',
+            footer_note: 'Некастодиальный мультичейн-кошелёк · Экосистема NEO', footer_home: 'На главный сайт'
+        }
+    };
+
+    var LANGS = ['zh', 'en', 'ru'];
+
+    function resolveLang(value) {
+        if (!value) return null;
+        var v = String(value).toLowerCase();
+        if (v.indexOf('ru') === 0) return 'ru';
+        if (v.indexOf('zh') === 0) return 'zh';
+        if (v.indexOf('en') === 0) return 'en';
+        return null;
+    }
+
+    function detectLang() {
+        var q = null;
+        try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+        var l = resolveLang(q);
+        if (l) return l;
+        var stored = null;
+        try { stored = localStorage.getItem('neo_wallet_lang') || localStorage.getItem('fbs_lang'); } catch (e) {}
+        l = resolveLang(stored);
+        if (l) return l;
+        return resolveLang(navigator.language) || 'zh';
+    }
+
+    function setMeta(selector, content) {
+        var el = document.querySelector(selector);
+        if (el) el.setAttribute('content', content);
+    }
+
+    function applyLang(lang, persist) {
+        if (LANGS.indexOf(lang) < 0) lang = 'zh';
+        var dict = I18N[lang];
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+        document.title = dict.meta_title;
+        setMeta('meta[name="description"]', dict.meta_desc);
+        setMeta('meta[property="og:title"]', dict.meta_title);
+        setMeta('meta[property="og:description"]', dict.meta_desc);
+        setMeta('meta[name="twitter:title"]', dict.meta_title);
+        setMeta('meta[name="twitter:description"]', dict.meta_desc);
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            var key = el.getAttribute('data-i18n');
+            if (Object.prototype.hasOwnProperty.call(dict, key)) {
+                el.textContent = dict[key];
+            }
+        });
+
+        document.querySelectorAll('.lang [data-lang]').forEach(function (btn) {
+            var on = btn.getAttribute('data-lang') === lang;
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+
+        if (persist) {
+            try { localStorage.setItem('neo_wallet_lang', lang); } catch (e) {}
+        }
+    }
+
+    document.querySelectorAll('.lang [data-lang]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            applyLang(btn.getAttribute('data-lang'), true);
+        });
+    });
+
+    applyLang(detectLang(), false);
+
+    var revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+        revealEls.forEach(function (el, i) {
+            el.style.transitionDelay = Math.min(i % 4, 3) * 70 + 'ms';
+            io.observe(el);
+        });
+    } else {
+        revealEls.forEach(function (el) { el.classList.add('in'); });
+    }
+})();
+</script>
+</body>
+</html>
