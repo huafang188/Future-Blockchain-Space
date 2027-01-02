@@ -1,0 +1,11 @@
+{
+  "id": "569e6a16a2b43451f15001c2",
+  "title": "乱序执行模拟器 OoOpsie 上线，逐周期演示 CPU 乱序运行 Hacker News 上的 Show HN 项目 OoOpsie 是一个乱序流水线模拟器与交互式浏览器，可逐周",
+  "summary": "期观察现代 CPU 如何一边等内存一边乱序执行，并演示分支预测与错误预测后的丢弃还原。项目提供 3D 芯片视图、流水线图、寄存器别名表与缓存可视化，还给出 Spectre 泄漏路径和面向初学者的引导。它不是真实 CPU，但时序数据基于真实核心。 原文： https://readhacker.news/s/7dfvy 评论： https://readhacker.news/c/7dfvy",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9935",
+  "publishedAt": "2027-01-02T01:00:47Z",
+  "language": "zh",
+  "content": "期观察现代 CPU 如何一边等内存一边乱序执行，并演示分支预测与错误预测后的丢弃还原。项目提供 3D 芯片视图、流水线图、寄存器别名表与缓存可视化，还给出 Spectre 泄漏路径和面向初学者的引导。它不是真实 CPU，但时序数据基于真实核心。 原文： https://readhacker.news/s/7dfvy 评论： https://readhacker.news/c/7dfvy",
+  "images": []
+}
