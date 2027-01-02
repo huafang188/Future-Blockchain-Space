@@ -1,0 +1,11 @@
+{
+  "id": "d5771f35a390f15d147f4f5d",
+  "title": "Blood 语言宣传数据遭质疑，基准测试被指严重夸大 一篇 Hacker News 热帖逐条核查 AI 生成语言 Blood 的营销数据，称其宣称的\"比 libghostty 快",
+  "summary": "60%\"在公开测试中仅为 12%–25%，且 Unicode 场景反慢 2.6 倍；压缩库\"快 40%\"实为换用 Zstandard 算法，与语言特性无关；JSON 解析在统一编译选项后优势从 20% 缩至 8%，且仅一个语料胜出。作者认为这些数据更多是营销话术而非真实基准测试。 原文： https://readhacker.news/s/7diL5 评论： https://readhacker.news/c/7diL5",
+  "source": "Hacker News 中文",
+  "link": "https://t.me/hackernewscn/9945",
+  "publishedAt": "2027-01-02T09:47:45Z",
+  "language": "zh",
+  "content": "60%\"在公开测试中仅为 12%–25%，且 Unicode 场景反慢 2.6 倍；压缩库\"快 40%\"实为换用 Zstandard 算法，与语言特性无关；JSON 解析在统一编译选项后优势从 20% 缩至 8%，且仅一个语料胜出。作者认为这些数据更多是营销话术而非真实基准测试。 原文： https://readhacker.news/s/7diL5 评论： https://readhacker.news/c/7diL5",
+  "images": []
+}
